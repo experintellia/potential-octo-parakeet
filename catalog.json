@@ -1,0 +1,17 @@
+{
+  "_comment": "Starting set: experintellia's own apps. The build fetches each repo's newest non-draft GitHub release that has the asset, and serves the .xdc from this site. Optional per entry: asset (file name, default: the release's only .xdc), name/description (override manifest/repo description), category, tags (curated).",
+  "apps": [
+    { "repo": "experintellia/md-docs", "category": "office" },
+    { "repo": "experintellia/Halvsies", "category": "organisation" },
+    { "repo": "experintellia/ordered-shopping-list", "category": "organisation" },
+    {
+      "repo": "experintellia/data_dealer", "asset": "data-dealer-casual.xdc", "category": "game",
+      "description": "Revived Data Dealer as a standalone webxdc game. Casual build: smaller download (~5.5 MiB)."
+    },
+    {
+      "repo": "experintellia/data_dealer", "asset": "data-dealer-hq.xdc", "category": "game",
+      "name": "Data Dealer HQ",
+      "description": "Revived Data Dealer as a standalone webxdc game. HQ build: lossless art (~14 MiB)."
+    }
+  ]
+}
