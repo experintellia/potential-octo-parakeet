@@ -14,7 +14,7 @@ on a real device. Nothing here has been tested on a phone yet; the test store's
 |---|---|---|---|
 | **Store set as Delta Chat's App Picker URL**, tap “Get” | ✅ should work (source) ❓ device test | ✅ should work (source) ❓ device test | ❓ not checked |
 | Browser/PWA download, then “open” the file | ❌ Delta Chat has no “open” handler for files | ❌ no document types registered (confirmed on device: Get downloads, Delta Chat doesn't open) | ✅ already works (per experintellia) |
-| Browser/PWA **Web Share API** with the `.xdc` | ❌ probably blocked by Chrome's file type allowlist ❓ | Safari allows sharing `.xdc` ✅; ❓ whether Delta Chat is offered in the sheet | n/a |
+| Browser/PWA **Web Share API** with the `.xdc` | ❌ probably blocked by Chrome's file type allowlist ❓ | Safari allows sharing `.xdc` ✅; Delta Chat offered only *sometimes* ❓ which payload | n/a |
 | Download, then share from the Files app to Delta Chat | ✅ Delta Chat accepts any file via share ❓ file name kept? | ❓ maybe, depends on the type identifiers Files provides | n/a |
 
 So the store should be built to work **inside Delta Chat's app picker** first, and as a
@@ -99,8 +99,19 @@ for a “custom store” audience, but it's not a one-tap install from the open 
   shows up in the share sheet. ✅
 - Tapping **Get** (plain link to `md-docs.xdc`) downloads the file but **does not open Delta Chat**.
   ✅ Matches the source reading: Delta Chat registers no document type for `.xdc` on iOS.
-- Still to test: **Share…** (is Delta Chat in the sheet?), sharing the downloaded file from the
-  Files app, the installed PWA, and the App Picker URL path.
+- Delta Chat **does show up, but only sometimes**, in both the "Open in" sheet and the share sheet.
+  Not yet known which payload makes it appear. Likely factors:
+  - the share extension only activates when *every* attachment conforms to image, audio, movie,
+    plain text or URL. A shared file usually only qualifies if iOS also attaches a
+    `public.file-url` (from the Files app) or the share is just a URL;
+  - when it appears for a URL share, Delta Chat would send a **link**, not the app. When it
+    receives a file URL ending in `.xdc`, its code marks it as a webxdc app;
+  - the MIME type Safari uses to pick the type identifier for a Web Share `File`.
+  The store's **Share lab** (in the test report box) now shares the same app as a `File` with
+  three MIME types, with a title, and as a plain URL, and logs each result.
+- Still to test: the Share lab variants (does Delta Chat appear, and does the app arrive as a
+  working mini app?), sharing the downloaded file from the Files app, the installed PWA, and the
+  App Picker URL path.
 
 ## 3. Desktop
 

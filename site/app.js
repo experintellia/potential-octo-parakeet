@@ -176,11 +176,50 @@ function renderApps(apps) {
   }
 }
 
+// ---------- share lab: find out which share payload makes Delta Chat show up ----------
+const SHARE_VARIANTS = [
+  ["file webxdc+zip", (blob, app) => ({ files: [new File([blob], `${app.id}.xdc`, { type: "application/webxdc+zip" })] })],
+  ["file octet-stream", (blob, app) => ({ files: [new File([blob], `${app.id}.xdc`, { type: "application/octet-stream" })] })],
+  ["file zip", (blob, app) => ({ files: [new File([blob], `${app.id}.xdc`, { type: "application/zip" })] })],
+  ["file + title", (blob, app) => ({ files: [new File([blob], `${app.id}.xdc`, { type: "application/webxdc+zip" })], title: app.name })],
+  ["url of .xdc", (blob, app) => ({ url: new URL(app.xdc, location.href).href })],
+];
+let labBlob = null;
+async function setupShareLab(apps) {
+  if (!shareApi["navigator.share"] || env.probablyDeltaChatPicker) return;
+  const app = apps.find((a) => a.id === "ordered-shopping-list") || apps.reduce((a, b) => (a.size <= b.size ? a : b));
+  try {
+    labBlob = await (await fetch(app.xdc)).blob();
+  } catch (e) {
+    note(`share lab: ${e}`);
+    return;
+  }
+  const box = $("#share-lab-buttons");
+  for (const [label, make] of SHARE_VARIANTS) {
+    const b = document.createElement("button");
+    b.className = "secondary small";
+    b.textContent = label;
+    b.addEventListener("click", async () => {
+      const data = make(labBlob, app);
+      const can = navigator.canShare ? navigator.canShare(data) : "n/a";
+      try {
+        await navigator.share(data);
+        note(`lab ${label}: canShare=${can}, shared (which app? did it arrive as a working app?)`);
+      } catch (e) {
+        note(`lab ${label}: canShare=${can}, ${e.name}: ${e.message}`);
+      }
+    });
+    box.append(b);
+  }
+  $("#share-lab").hidden = false;
+}
+
 async function loadApps() {
   try {
     const res = await fetch("apps.json", { cache: "no-cache" });
     const data = await res.json();
     renderApps(data.apps);
+    setupShareLab(data.apps);
   } catch (e) {
     $("#apps").innerHTML = "<li>Could not load apps.</li>";
     note(`apps.json: ${e}`);
