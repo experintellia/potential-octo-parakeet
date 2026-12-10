@@ -13,8 +13,8 @@ on a real device. Nothing here has been tested on a phone yet; the test store's
 | Path | Android | iOS | Desktop |
 |---|---|---|---|
 | **Store set as Delta Chat's App Picker URL**, tap “Get” | ✅ should work (source) ❓ device test | ✅ should work (source) ❓ device test | ❓ not checked |
-| Browser/PWA download, then “open” the file | ❌ Delta Chat has no “open” handler for files | ❌ no document types registered | ✅ already works (per experintellia) |
-| Browser/PWA **Web Share API** with the `.xdc` | ❌ probably blocked by Chrome's file type allowlist ❓ | ❓ likely Delta Chat isn't offered in the share sheet | n/a |
+| Browser/PWA download, then “open” the file | ❌ Delta Chat has no “open” handler for files | ❌ no document types registered (confirmed on device: Get downloads, Delta Chat doesn't open) | ✅ already works (per experintellia) |
+| Browser/PWA **Web Share API** with the `.xdc` | ❌ probably blocked by Chrome's file type allowlist ❓ | Safari allows sharing `.xdc` ✅; ❓ whether Delta Chat is offered in the sheet | n/a |
 | Download, then share from the Files app to Delta Chat | ✅ Delta Chat accepts any file via share ❓ file name kept? | ❓ maybe, depends on the type identifiers Files provides | n/a |
 
 So the store should be built to work **inside Delta Chat's app picker** first, and as a
@@ -88,6 +88,19 @@ for a “custom store” audience, but it's not a one-tap install from the open 
     The test report logs what happens.
 - Installed (home screen) PWAs on iOS have had trouble with file downloads in the past. ❓ Test
   “Get” both in Safari and in the installed PWA.
+
+## Device test results
+
+### iOS 18.7, Safari (not installed as PWA), 2026-12-10
+
+- `navigator.share` and `navigator.canShare` exist. `canShare` says **yes** for a `.xdc` file with
+  `application/webxdc+zip`, `application/octet-stream` and `application/zip`, and for a `.zip`.
+  So Safari has no file type allowlist in the way; the open question is only whether Delta Chat
+  shows up in the share sheet. ✅
+- Tapping **Get** (plain link to `md-docs.xdc`) downloads the file but **does not open Delta Chat**.
+  ✅ Matches the source reading: Delta Chat registers no document type for `.xdc` on iOS.
+- Still to test: **Share…** (is Delta Chat in the sheet?), sharing the downloaded file from the
+  Files app, the installed PWA, and the App Picker URL path.
 
 ## 3. Desktop
 
