@@ -1,11 +1,9 @@
 #!/usr/bin/env python3
 """Build the store catalog: site/apps/* and site/apps.json.
 
-Two sources:
-- catalog.json: real apps, fetched from each repo's newest GitHub release that has
-  the .xdc asset, and served from this site (same origin, so Web Share and the
-  Delta Chat app picker both work without CORS or redirect surprises).
-- apps-src/<id>/: tiny test apps, zipped here, for testing the install path.
+Apps come from catalog.json: each repo's newest GitHub release that has the .xdc
+asset is fetched and served from this site (same origin, so Web Share and the
+Delta Chat app picker both work without CORS or redirect surprises).
 
 For every app it reads manifest.toml and the icon out of the .xdc and detects
 which webxdc APIs the code uses, turning that into tags. That detection only
@@ -25,7 +23,6 @@ import urllib.request
 import zipfile
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-SRC = ROOT / "apps-src"
 OUT = ROOT / "site" / "apps"
 
 # API call pattern -> tag shown in the store
@@ -36,7 +33,6 @@ API_TAGS = {
     r"\bsendToChat\s*\(": "send-to-chat",
     r"\bimportFiles\s*\(": "file-import",
 }
-FIXED_DATE = (2026, 1, 1, 0, 0, 0)  # reproducible zips for test apps
 
 
 def http_get(url: str, accept: str = "application/json") -> bytes:
@@ -83,7 +79,6 @@ def write_app(app_id: str, data: bytes, meta: dict) -> dict:
         "source_code_url": info["manifest"].get("source_code_url") or meta.get("source_code_url"),
         "version": meta.get("version"),
         "released": meta.get("released"),
-        "section": meta.get("section", "apps"),
         "xdc": f"apps/{app_id}.xdc",
         "icon": icon_path,
         "size": len(data),
@@ -129,28 +124,11 @@ def build_catalog_apps() -> list[dict]:
     return apps
 
 
-def build_test_apps() -> list[dict]:
-    apps = []
-    for app_dir in sorted(p for p in SRC.iterdir() if p.is_dir()):
-        buf = io.BytesIO()
-        with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
-            for f in sorted(app_dir.rglob("*")):
-                if f.is_file() and f.name != "store.json":
-                    info = zipfile.ZipInfo(str(f.relative_to(app_dir)), FIXED_DATE)
-                    info.compress_type = zipfile.ZIP_DEFLATED
-                    z.writestr(info, f.read_bytes())
-        meta = json.loads((app_dir / "store.json").read_text())
-        meta["section"] = "test"
-        apps.append(write_app(app_dir.name, buf.getvalue(), meta))
-    return apps
-
-
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
-    print("catalog apps:")
     apps = build_catalog_apps()
-    print("test apps:")
-    apps += build_test_apps()
+    if not apps:
+        sys.exit("no apps could be fetched")
     (ROOT / "site" / "apps.json").write_text(json.dumps({"apps": apps}, indent=2) + "\n")
 
 
