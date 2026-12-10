@@ -121,11 +121,7 @@ function tagEl(text, detected) {
 }
 
 function renderApps(apps) {
-  renderList($("#apps"), apps.filter((a) => a.section !== "test"));
-  renderList($("#test-apps"), apps.filter((a) => a.section === "test"));
-}
-
-function renderList(ul, apps) {
+  const ul = $("#apps");
   ul.innerHTML = "";
   for (const app of apps) {
     const li = document.createElement("li");

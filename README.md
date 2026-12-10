@@ -27,8 +27,7 @@ dragging them in from a file browser mostly works, except in the Flatpak build.)
 - `site/`: a tiny installable PWA (plain HTML/JS, no build step) that lists the apps,
   with a “Get” link, a “Share…” button (Web Share API with files) and a
   platform test report you can copy.
-- `apps-src/`: three tiny test mini apps (plain, shared state, realtime) for testing the install path.
-- `scripts/build_apps.py`: fetches the catalog releases, zips the test apps, writes
+- `scripts/build_apps.py`: fetches the catalog releases, writes
   `site/apps.json`, and tags each app by detected webxdc API usage (a first sketch of
   the tagging idea: it shows an API is called, not that the feature is good).
 - `.github/workflows/pages.yml`: builds and deploys `site/` to GitHub Pages on push to `main`
