@@ -1,0 +1,38 @@
+:root {
+  --bg: #f1faee; --fg: #1d3557; --muted: #5c6b7a; --card: #fff; --accent: #e63946; --line: #d8e2dc;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #10161f; --fg: #e8eef4; --muted: #9aa8b6; --card: #18212d; --line: #2a3644; }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; padding: env(safe-area-inset-top) 1rem 2rem; font: 16px/1.45 system-ui, -apple-system, sans-serif;
+  background: var(--bg); color: var(--fg); max-width: 44rem; margin-inline: auto;
+}
+header { padding: 1rem 0 .5rem; }
+h1 { margin: 0; font-size: 1.6rem; }
+h2 { font-size: 1.15rem; margin: 1.5rem 0 .5rem; }
+.card h2 { margin-top: 0; }
+.sub, .hint { color: var(--muted); margin: .25rem 0; }
+.hint { font-size: .9rem; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: .75rem; padding: 1rem; margin: 1rem 0; }
+.apps { list-style: none; padding: 0; margin: 0; display: grid; gap: .75rem; }
+.app { display: grid; grid-template-columns: 56px 1fr; gap: .75rem; background: var(--card); border: 1px solid var(--line); border-radius: .75rem; padding: .75rem; }
+.app img { width: 56px; height: 56px; border-radius: 12px; }
+.app h3 { margin: 0; font-size: 1.05rem; }
+.app p { margin: .2rem 0 .4rem; color: var(--muted); font-size: .92rem; }
+.tags { display: flex; flex-wrap: wrap; gap: .3rem; margin-bottom: .5rem; }
+.tag { font-size: .75rem; padding: .1rem .5rem; border-radius: 999px; border: 1px solid var(--line); }
+.tag.detected { border-style: dashed; }
+.actions { display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; }
+a.get, button {
+  font: inherit; font-weight: 600; border: 0; border-radius: .5rem; padding: .45rem .9rem; cursor: pointer;
+  background: var(--fg); color: var(--bg); text-decoration: none; display: inline-block;
+}
+button.secondary { background: transparent; color: var(--fg); border: 1px solid var(--line); }
+button.small { padding: .2rem .6rem; font-size: .85rem; }
+code { word-break: break-all; }
+pre { white-space: pre-wrap; word-break: break-word; font-size: .78rem; background: var(--bg); padding: .75rem; border-radius: .5rem; max-height: 22rem; overflow: auto; }
+footer { margin-top: 2rem; font-size: .9rem; }
+footer a { color: var(--muted); }

@@ -1,0 +1,37 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shared Counter</title>
+  <script src="webxdc.js"></script>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 2rem; text-align: center; }
+    button { font-size: 2rem; padding: .5rem 1.5rem; border-radius: .5rem; }
+    #count { font-size: 4rem; margin: 1rem 0; }
+    li { list-style: none; color: #888; }
+    @media (prefers-color-scheme: dark) { body { background: #111; color: #eee; } }
+  </style>
+</head>
+<body>
+  <div id="count">0</div>
+  <button id="plus">+1</button>
+  <ul id="log"></ul>
+  <script>
+    // Every tap is sent to everyone in the chat via webxdc.sendUpdate.
+    let count = 0;
+    const log = document.getElementById("log");
+    window.webxdc.setUpdateListener((update) => {
+      count += 1;
+      document.getElementById("count").textContent = count;
+      const li = document.createElement("li");
+      li.textContent = update.payload.name + " tapped";
+      log.prepend(li);
+    }, 0);
+    document.getElementById("plus").onclick = () => {
+      const name = window.webxdc.selfName;
+      window.webxdc.sendUpdate({ payload: { name } }, name + " tapped +1");
+    };
+  </script>
+</body>
+</html>
