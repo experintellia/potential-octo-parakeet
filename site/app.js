@@ -1,4 +1,4 @@
-// xdc test store: plain JS, no build step.
+// xdc store: plain JS, no build step.
 // Keep this page free of in-page navigation (only .xdc links and external links):
 // inside Delta Chat's Android app picker every non-.xdc navigation is opened in the
 // external browser, and on iOS only same-host navigation is allowed.
@@ -64,22 +64,6 @@ function renderReport() {
   $("#report").textContent = lines.join("\n");
 }
 
-function renderContext() {
-  let html;
-  if (env.probablyDeltaChatPicker) {
-    html = `<b>You seem to be inside Delta Chat's app picker.</b> Tap <b>Get</b> to attach an app to the chat.`;
-  } else if (env.isAndroid) {
-    html = `<b>Android browser.</b> <b>Get</b> downloads the .xdc. <b>Share</b> tries to hand it to Delta Chat via the share sheet` +
-      (!shareApi["navigator.share"] ? ` but this browser has no Web Share API.` : bestShareMime ? "." : ` but this browser says it can't share .xdc files.`) +
-      ` The app picker setup below is the most reliable path.`;
-  } else if (env.isIOS) {
-    html = `<b>iOS.</b> <b>Share</b> tries the share sheet; <b>Get</b> downloads to Files. Delta Chat may not show up as a target (see docs). The app picker setup below is the most reliable path.`;
-  } else {
-    html = `<b>Desktop.</b> <b>Get</b> downloads the .xdc; open it with Delta Chat Desktop or drag it into a chat.`;
-  }
-  $("#context").innerHTML = html;
-}
-
 // ---------- apps ----------
 // navigator.share() needs a fresh user gesture. Safari in particular rejects it if we
 // await a network fetch first, so the .xdc files are fetched ahead of time.
@@ -112,68 +96,142 @@ async function shareApp(app) {
   }
 }
 
-function tagEl(text, detected) {
+function tagEl(text, cls) {
   const s = document.createElement("span");
-  s.className = "tag" + (detected ? " detected" : "");
+  s.className = "tag" + (cls ? ` ${cls}` : "");
   s.textContent = text;
-  if (detected) s.title = "detected from webxdc API usage in the source";
+  if (cls === "detected") s.title = "detected from webxdc API usage in the app's code";
   return s;
 }
 
-function renderApps(apps) {
-  const ul = $("#apps");
-  ul.innerHTML = "";
-  for (const app of apps) {
-    const li = document.createElement("li");
-    li.className = "app";
+function formatSize(bytes) {
+  const kb = bytes / 1024;
+  return kb > 1024 ? `${(kb / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(kb))} KB`;
+}
 
-    const img = document.createElement("img");
-    img.src = app.icon || "icons/icon-192.png";
-    img.alt = "";
-    li.append(img);
+function appItem(app) {
+  const li = document.createElement("li");
+  li.className = "app";
 
-    const body = document.createElement("div");
-    const h = document.createElement("h3");
-    h.textContent = app.name;
-    const p = document.createElement("p");
-    p.textContent = app.description;
-    const tags = document.createElement("div");
-    tags.className = "tags";
-    tags.append(tagEl(app.category, false));
-    for (const t of app.tags) tags.append(tagEl(t, false));
-    for (const t of app.detected_tags) tags.append(tagEl(t, true));
+  const main = document.createElement("div");
+  main.className = "app-main";
 
-    const actions = document.createElement("div");
-    actions.className = "actions";
-    // Plain link, no `download` attribute: Delta Chat's picker intercepts navigations to *.xdc.
-    const get = document.createElement("a");
-    get.className = "get";
-    get.href = app.xdc;
-    get.textContent = "Get";
-    get.addEventListener("click", () => note(`get ${app.id}: tapped link ${app.xdc}`));
-    actions.append(get);
+  const img = document.createElement("img");
+  img.src = app.icon || "icons/icon-192.png";
+  img.alt = "";
+  img.loading = "lazy";
 
-    if (shareApi["navigator.share"] && !env.probablyDeltaChatPicker) {
-      const share = document.createElement("button");
-      share.className = "secondary";
-      share.textContent = "Share…";
-      share.addEventListener("click", () => shareApp(app));
-      actions.append(share);
-      // Big apps aren't preloaded (Data Dealer HQ is ~14 MiB); for those, Share fetches on tap,
-      // which Chrome usually tolerates and Safari may reject for lack of a fresh user gesture.
-      if (app.size < PRELOAD_LIMIT) preload(app);
-    }
-    const size = document.createElement("span");
-    size.className = "hint";
-    const kb = app.size / 1024;
-    size.textContent = [app.version, app.released, kb > 1024 ? `${(kb / 1024).toFixed(1)} MB` : `${kb.toFixed(0)} KB`]
-      .filter(Boolean).join(" · ");
-    actions.append(size);
+  // The text area toggles details. It's a button-like div, not a link: no navigation in the picker.
+  const text = document.createElement("div");
+  text.className = "app-text";
+  text.tabIndex = 0;
+  text.setAttribute("role", "button");
+  text.setAttribute("aria-expanded", "false");
+  const h = document.createElement("h3");
+  h.textContent = app.name;
+  const p = document.createElement("p");
+  p.className = "desc";
+  p.textContent = app.description;
+  const tags = document.createElement("div");
+  tags.className = "tags";
+  tags.append(tagEl(app.category, "cat"));
+  for (const t of app.tags) tags.append(tagEl(t));
+  for (const t of app.detected_tags) tags.append(tagEl(t, "detected"));
+  text.append(h, p, tags);
+  const toggle = () => {
+    const open = li.classList.toggle("open");
+    text.setAttribute("aria-expanded", String(open));
+  };
+  text.addEventListener("click", toggle);
+  text.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); }
+  });
 
-    body.append(h, p, tags, actions);
-    li.append(body);
-    ul.append(li);
+  // Plain link, no `download` attribute: Delta Chat's picker intercepts navigations to *.xdc.
+  const get = document.createElement("a");
+  get.className = "get";
+  get.href = app.xdc;
+  get.textContent = "Get";
+  get.setAttribute("aria-label", `Get ${app.name}`);
+  get.addEventListener("click", () => note(`get ${app.id}: tapped link ${app.xdc}`));
+
+  main.append(img, text, get);
+
+  const details = document.createElement("div");
+  details.className = "details";
+  const meta = document.createElement("div");
+  meta.textContent = [app.version, app.released, formatSize(app.size)].filter(Boolean).join(" · ");
+  details.append(meta);
+  const actions = document.createElement("div");
+  actions.className = "actions";
+  if (app.source_code_url) {
+    const src = document.createElement("a");
+    src.href = app.source_code_url;
+    src.textContent = "Source code";
+    actions.append(src);
   }
+  if (shareApi["navigator.share"] && !env.probablyDeltaChatPicker) {
+    const share = document.createElement("button");
+    share.className = "secondary small";
+    share.textContent = "Share…";
+    share.addEventListener("click", () => shareApp(app));
+    actions.append(share);
+    // Big apps aren't preloaded (Data Dealer HQ is ~14 MiB); for those, Share fetches on tap,
+    // which Chrome usually tolerates and Safari may reject for lack of a fresh user gesture.
+    if (app.size < PRELOAD_LIMIT) preload(app);
+  }
+  details.append(actions);
+
+  li.append(main, details);
+  return li;
+}
+
+// ---------- catalog view: search + category filter ----------
+let allApps = [];
+let category = "all";
+
+function matches(app, q) {
+  if (category !== "all" && app.category !== category) return false;
+  if (!q) return true;
+  const hay = [app.name, app.description, app.category, ...app.tags, ...app.detected_tags].join(" ").toLowerCase();
+  return q.split(/\s+/).every((w) => hay.includes(w));
+}
+
+function renderApps() {
+  const q = $("#search").value.trim().toLowerCase();
+  const filtering = q !== "" || category !== "all";
+  const shown = allApps.filter((a) => matches(a, q));
+  // Editor's picks get their own section when browsing; while filtering, one combined list.
+  const picks = filtering ? [] : shown.filter((a) => a.featured);
+  const rest = filtering ? shown : shown.filter((a) => !a.featured);
+
+  $("#picks-section").hidden = picks.length === 0;
+  $("#picks").replaceChildren(...picks.map(appItem));
+  $("#all-title").textContent = filtering ? `${shown.length} result${shown.length === 1 ? "" : "s"}` : "All apps";
+  const list = $("#apps");
+  if (rest.length) list.replaceChildren(...rest.map(appItem));
+  else {
+    const li = document.createElement("li");
+    li.className = "empty";
+    li.textContent = "No apps match.";
+    list.replaceChildren(li);
+  }
+}
+
+function renderCategories() {
+  const cats = ["all", ...new Set(allApps.map((a) => a.category))];
+  $("#categories").replaceChildren(...cats.map((c) => {
+    const b = document.createElement("button");
+    b.className = "chip";
+    b.textContent = c;
+    b.setAttribute("aria-pressed", String(c === category));
+    b.addEventListener("click", () => {
+      category = c;
+      for (const x of $("#categories").children) x.setAttribute("aria-pressed", String(x === b));
+      renderApps();
+    });
+    return b;
+  }));
 }
 
 // ---------- share lab: find out which share payload makes Delta Chat show up ----------
@@ -218,10 +276,12 @@ async function loadApps() {
   try {
     const res = await fetch("apps.json", { cache: "no-cache" });
     const data = await res.json();
-    renderApps(data.apps);
+    allApps = data.apps;
+    renderCategories();
+    renderApps();
     setupShareLab(data.apps);
   } catch (e) {
-    $("#apps").innerHTML = "<li>Could not load apps.</li>";
+    $("#apps").innerHTML = '<li class="empty">Could not load apps.</li>';
     note(`apps.json: ${e}`);
   }
 }
@@ -259,9 +319,34 @@ $("#install").addEventListener("click", async () => {
 window.addEventListener("appinstalled", () => note("installed as PWA"));
 if (env.isIOS && !env.standalone && !env.iosWebView) $("#ios-install").hidden = false;
 
+// ---------- setup banner ----------
+// Shown in the browser, not inside Delta Chat's picker. Hidden by default once the store
+// is installed as an app or the banner was dismissed; the footer link brings it back.
+function setupBanner() {
+  if (env.probablyDeltaChatPicker) {
+    $("#show-setup").hidden = true;
+    return;
+  }
+  const mine = env.isAndroid || env.isIOS ? "mobile" : "desktop";
+  document.querySelector(`.platform[data-platform="${mine}"]`).classList.add("mine");
+  let dismissed = false;
+  try { dismissed = localStorage.getItem("setup-hidden") === "1"; } catch {}
+  $("#setup").hidden = dismissed || env.standalone;
+  $("#hide-setup").addEventListener("click", () => {
+    $("#setup").hidden = true;
+    try { localStorage.setItem("setup-hidden", "1"); } catch {}
+  });
+  $("#show-setup").addEventListener("click", () => {
+    $("#setup").hidden = false;
+    $("#setup").scrollIntoView({ behavior: "smooth" });
+  });
+}
+
 // ---------- init ----------
 const pickerUrl = new URL("./", location.href).href;
 $("#picker-url").textContent = pickerUrl;
+$("#search").addEventListener("input", renderApps);
+setupBanner();
 $("#copy-url").addEventListener("click", (e) => copy(pickerUrl, e.target));
 $("#copy-report").addEventListener("click", (e) => copy($("#report").textContent, e.target));
 
@@ -271,6 +356,5 @@ if ("serviceWorker" in navigator && !env.probablyDeltaChatPicker) {
   navigator.serviceWorker.register("sw.js").catch((e) => note(`service worker failed: ${e}`));
 }
 
-renderContext();
 renderReport();
 loadApps();

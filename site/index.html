@@ -3,7 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>xdc test store</title>
+  <title>xdc store</title>
+  <meta name="description" content="Hand-picked webxdc mini apps for Delta Chat.">
   <meta name="theme-color" content="#1d3557">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon-192.png">
@@ -13,34 +14,65 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header>
-    <h1>xdc test store</h1>
-    <p class="sub">Prototype. Tests whether tapping an app gets it into Delta Chat.</p>
-    <button id="install" hidden>Install this store</button>
-    <p id="ios-install" class="hint" hidden>To install on iOS: tap Share, then “Add to Home Screen”.</p>
+  <header class="top">
+    <img src="icons/icon-192.png" alt="" class="logo">
+    <div>
+      <h1>xdc store <span class="pill">prototype</span></h1>
+      <p class="tagline">Hand-picked mini apps for Delta Chat</p>
+    </div>
   </header>
 
   <main>
-    <section id="context" class="card"></section>
+    <section id="setup" class="banner" hidden>
+      <div class="banner-head">
+        <h2>Use this store in Delta Chat</h2>
+        <button id="hide-setup" class="icon-btn" aria-label="Hide">✕</button>
+      </div>
+      <p>Paste this address in Delta Chat under <b>Settings → Advanced → App Picker URL</b>.
+        Then the apps below show up when you attach an app to a chat.</p>
+      <div class="url-row">
+        <code id="picker-url"></code>
+        <button id="copy-url" class="small">Copy</button>
+      </div>
+      <div class="platforms">
+        <div class="platform" data-platform="desktop">
+          <h3>Desktop</h3>
+          <p>Delta Chat Desktop reads the app list from <code>xdcget-lock.json</code> at this address.
+            You can also tap <b>Get</b> here and open the file with Delta Chat or drag it into a chat.</p>
+        </div>
+        <div class="platform" data-platform="mobile">
+          <h3>Android &amp; iOS</h3>
+          <p>Delta Chat shows this page inside its app picker. Tapping <b>Get</b> there attaches the app
+            to the chat.</p>
+        </div>
+      </div>
+      <div class="install-row">
+        <button id="install" hidden>Install store as app</button>
+        <p id="ios-install" class="hint" hidden>Install on iPhone: tap Share, then “Add to Home Screen”.</p>
+      </div>
+    </section>
+
+    <div class="toolbar">
+      <input id="search" type="search" placeholder="Search apps" autocomplete="off" aria-label="Search apps">
+      <div id="categories" class="chips" role="group" aria-label="Category"></div>
+    </div>
+
+    <section id="picks-section">
+      <h2 class="section-title">Editor's picks</h2>
+      <ul id="picks" class="apps picks"></ul>
+    </section>
 
     <section>
-      <h2>Apps</h2>
-      <ul id="apps" class="apps"><li>Loading…</li></ul>
-      <p class="hint">Dashed tags are detected from the webxdc APIs an app's code calls. They say a feature is used, not that it works well.</p>
+      <h2 class="section-title" id="all-title">All apps</h2>
+      <ul id="apps" class="apps"><li class="empty">Loading…</li></ul>
+      <p class="hint legend"><span class="tag detected">dashed</span> tags are detected from the webxdc
+        APIs an app's code calls. They show a feature is used, not that it works well.</p>
     </section>
 
-
-    <section class="card">
-      <h2>Use as Delta Chat app picker</h2>
-      <p>This is the path most likely to work on Android and iOS today. In Delta Chat open
-        <b>Settings → Advanced → App Picker URL</b> and paste:</p>
-      <p><code id="picker-url"></code> <button id="copy-url" class="small">Copy</button></p>
-      <p class="hint">Then in a chat, tap the attach button → Apps. Tapping “Get” on an app there should attach it to the chat. Grocery Board (~100 KB) is a good first test.</p>
-    </section>
-
-    <section class="card">
-      <h2>Platform test report</h2>
-      <p class="hint">Try “Get” and “Share” on an app, then copy this report into the project thread.</p>
+    <details class="card" id="test">
+      <summary>Platform test</summary>
+      <p class="hint">For testing how apps get into Delta Chat. Try “Get” and “Share” on an app,
+        then copy this report into the project thread.</p>
       <div id="share-lab" hidden>
         <p class="hint">Share lab: shares Grocery Board in different ways. For each, note whether Delta Chat
           is offered and whether it arrives in the chat as a working app, a plain file or a link.</p>
@@ -48,11 +80,12 @@
       </div>
       <pre id="report"></pre>
       <button id="copy-report" class="small">Copy report</button>
-    </section>
+    </details>
   </main>
 
   <footer>
-    <a href="https://github.com/experintellia/potential-octo-parakeet" id="repo-link">Source on GitHub</a>
+    <a href="https://github.com/experintellia/potential-octo-parakeet">Source on GitHub</a>
+    · <button id="show-setup" class="linklike">Add to Delta Chat</button>
   </footer>
 
   <script src="app.js"></script>

@@ -1,7 +1,7 @@
 {
-  "name": "xdc test store",
+  "name": "xdc store",
   "short_name": "xdc store",
-  "description": "Prototype app store for webxdc mini apps. Testing install paths into Delta Chat.",
+  "description": "Hand-picked webxdc mini apps for Delta Chat (prototype).",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

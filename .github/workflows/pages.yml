@@ -26,11 +26,13 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
-      - name: Fetch app releases and build apps.json
+      - id: pages
+        uses: actions/configure-pages@v6
+      - name: Fetch app releases, build apps.json and xdcget-lock.json
         run: python3 scripts/build_apps.py
         env:
           GITHUB_TOKEN: ${{ github.token }}
-      - uses: actions/configure-pages@v6
+          STORE_BASE_URL: ${{ steps.pages.outputs.base_url }}
       - uses: actions/upload-pages-artifact@v5
         with:
           path: site

@@ -9,7 +9,12 @@ For every app it reads manifest.toml and the icon out of the .xdc and detects
 which webxdc APIs the code uses, turning that into tags. That detection only
 greps the bundled code: it can be fooled, and it can't tell whether a feature works.
 
+It also writes site/xdcget-lock.json, the list format Delta Chat Desktop's app
+picker reads (it appends "xdcget-lock.json" to the configured App Picker URL).
+
 Stdlib only, so it runs in CI without installs. Set GITHUB_TOKEN to avoid API rate limits.
+Set STORE_BASE_URL to the public URL of site/ (CI does), so the desktop list has absolute
+download URLs.
 """
 import hashlib
 import io
@@ -77,8 +82,10 @@ def write_app(app_id: str, data: bytes, meta: dict) -> dict:
         "tags": meta.get("tags", []),
         "detected_tags": info["detected_tags"],
         "source_code_url": info["manifest"].get("source_code_url") or meta.get("source_code_url"),
+        "featured": bool(meta.get("featured")),
         "version": meta.get("version"),
         "released": meta.get("released"),
+        "released_at": meta.get("released_at"),
         "xdc": f"apps/{app_id}.xdc",
         "icon": icon_path,
         "size": len(data),
@@ -117,6 +124,7 @@ def build_catalog_apps() -> list[dict]:
                 "source_code_url": repo_info["html_url"],
                 "version": release["tag_name"],
                 "released": release["published_at"][:10],
+                "released_at": release["published_at"],
             }
             apps.append(write_app(app_id, data, meta))
         except Exception as e:  # one broken repo shouldn't take the store down
@@ -124,12 +132,50 @@ def build_catalog_apps() -> list[dict]:
     return apps
 
 
+# Delta Chat Desktop only has "tool" and "game" tabs; everything else shows under "home" only.
+DESKTOP_CATEGORY = {"game": "game"}
+
+
+def write_desktop_lock(apps: list[dict]) -> None:
+    """Write site/xdcget-lock.json for Delta Chat Desktop's app picker.
+
+    Desktop sorts this list by `date`, newest first, and ignores the file order,
+    so editor's picks can't be pinned to the top without changing dates.
+    Desktop also always loads icons from its default store, not from here.
+    """
+    base = os.environ.get("STORE_BASE_URL", "https://experintellia.github.io/potential-octo-parakeet/")
+    if not base.endswith("/"):
+        base += "/"
+    lock = []
+    for a in apps:
+        first_sentence = a["description"].split(". ")[0].rstrip(".")
+        lock.append({
+            "app_id": a["id"],
+            "tag_name": a["version"] or "",
+            "url": base + a["xdc"],
+            "date": a["released_at"] or "",
+            "description": a["description"],
+            "short_description": first_sentence,
+            "source_code_url": a["source_code_url"],
+            "name": a["name"],
+            "category": DESKTOP_CATEGORY.get(a["category"], "tool"),
+            "cache_relname": f"{a['id']}.xdc",
+            "size": a["size"],
+            "icon_relname": f"{a['id']}.png",
+        })
+    (ROOT / "site" / "xdcget-lock.json").write_text(json.dumps(lock, indent=2) + "\n")
+
+
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     apps = build_catalog_apps()
     if not apps:
         sys.exit("no apps could be fetched")
+    # editor's picks first, then newest release first
+    apps = [a for a in apps if a["featured"]] + sorted(
+        (a for a in apps if not a["featured"]), key=lambda a: a["released_at"] or "", reverse=True)
     (ROOT / "site" / "apps.json").write_text(json.dumps({"apps": apps}, indent=2) + "\n")
+    write_desktop_lock(apps)
 
 
 if __name__ == "__main__":

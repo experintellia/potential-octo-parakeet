@@ -58,6 +58,8 @@ Counterpoints raised there, worth keeping in mind:
   realtime-only multiplayer experience.
 - **Curated collections** next to the automatic tags, e.g. "Best for families", "Party games".
 - Sorting and filters: featured, rating, recently updated, downloads, tags.
+- **Accounts and favourites** (later, not now): mark favourite apps on the website so they
+  show at the top of your list in the app picker.
 - **Download counts** as a popularity signal: count each “Get” per app and version
   (total and last 30 days), show it on the listing and use it for sorting. Privacy-friendly:
   only aggregate counters, no IPs or user identifiers stored. Downloads through Delta Chat's
