@@ -5,88 +5,122 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>xdc store</title>
   <meta name="description" content="Hand-picked webxdc mini apps for Delta Chat.">
-  <meta name="theme-color" content="#1d3557">
+  <meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon-192.png">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="xdc store">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header class="top">
-    <img src="icons/icon-192.png" alt="" class="logo">
-    <div>
-      <h1>xdc store <span class="pill">prototype</span></h1>
-      <p class="tagline">Hand-picked mini apps for Delta Chat</p>
-    </div>
-  </header>
-
-  <main>
-    <section id="setup" class="banner" hidden>
-      <div class="banner-head">
-        <h2>Use this store in Delta Chat</h2>
-        <button id="hide-setup" class="icon-btn" aria-label="Hide">✕</button>
+  <div id="home">
+    <header class="top">
+      <div class="top-row">
+        <div>
+          <p class="eyebrow" id="today"></p>
+          <h1>Discover</h1>
+        </div>
+        <img src="icons/icon-192.png" alt="xdc store" class="avatar">
       </div>
-      <p>Paste this address in Delta Chat under <b>Settings → Advanced → App Picker URL</b>.
-        Then the apps below show up when you attach an app to a chat.</p>
+      <label class="search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 3a7.5 7.5 0 0 1 5.96 12.06l4.24 4.24-1.4 1.4-4.24-4.24A7.5 7.5 0 1 1 10.5 3Zm0 2a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11Z"/></svg>
+        <input id="search" type="search" placeholder="Apps, games, tags" autocomplete="off" aria-label="Search apps">
+      </label>
+    </header>
+
+    <main>
+      <div id="browse">
+        <section class="hero" aria-label="Editor's picks">
+          <div id="hero" class="hero-track"></div>
+          <div id="hero-dots" class="dots"></div>
+        </section>
+
+        <button id="setup-banner" class="setup-banner" hidden>
+          <span class="setup-icon">⚡</span>
+          <span><b>Get these apps right inside Delta Chat</b><br><span class="muted">One address, set once. Works on phone and desktop.</span></span>
+          <span class="chev">›</span>
+        </button>
+
+        <div id="rows"></div>
+
+        <section class="block">
+          <div class="block-head"><h2>All apps</h2></div>
+          <ol id="chart" class="chart"></ol>
+        </section>
+      </div>
+
+      <section id="results" class="block" hidden>
+        <div class="block-head"><h2 id="results-title">Results</h2></div>
+        <ol id="results-list" class="chart plain"></ol>
+      </section>
+    </main>
+
+    <footer>
+      <p>A prototype app store for <a href="https://webxdc.org">webxdc</a> mini apps.
+        <a href="https://github.com/experintellia/potential-octo-parakeet">Source</a> ·
+        <button class="linklike" id="open-setup">Add to Delta Chat</button> ·
+        <button class="linklike" id="open-test">Platform test</button></p>
+    </footer>
+  </div>
+
+  <!-- App detail view -->
+  <div id="detail" class="sheet" role="dialog" aria-modal="true" aria-labelledby="d-name" hidden>
+    <div class="sheet-bar">
+      <button class="back" id="detail-back" aria-label="Back">‹ Back</button>
+      <a class="get small" id="d-get-mini" href="#">Get</a>
+    </div>
+    <div class="sheet-body" id="detail-body"></div>
+  </div>
+
+  <!-- Setup -->
+  <div id="setup" class="sheet" role="dialog" aria-modal="true" aria-labelledby="setup-title" hidden>
+    <div class="sheet-bar"><button class="back" data-close aria-label="Back">‹ Back</button></div>
+    <div class="sheet-body pad">
+      <h2 id="setup-title" class="big">Use this store in Delta Chat</h2>
+      <p class="muted">Paste this address in Delta Chat under <b>Settings → Advanced → App Picker URL</b>.
+        Then these apps show up when you attach an app to a chat.</p>
       <div class="url-row">
         <code id="picker-url"></code>
-        <button id="copy-url" class="small">Copy</button>
+        <button id="copy-url" class="pill-btn">Copy</button>
       </div>
       <div class="platforms">
-        <div class="platform" data-platform="desktop">
-          <h3>Desktop</h3>
-          <p>Delta Chat Desktop reads the app list from <code>xdcget-lock.json</code> at this address.
-            You can also tap <b>Get</b> here and open the file with Delta Chat or drag it into a chat.</p>
-        </div>
         <div class="platform" data-platform="mobile">
           <h3>Android &amp; iOS</h3>
-          <p>Delta Chat shows this page inside its app picker. Tapping <b>Get</b> there attaches the app
-            to the chat.</p>
+          <p>Delta Chat shows this store inside its app picker. Tap <b>Get</b> there to attach the app to the chat.</p>
+        </div>
+        <div class="platform" data-platform="desktop">
+          <h3>Desktop</h3>
+          <p>Delta Chat Desktop reads the app list from <code>xdcget-lock.json</code> at the same address.
+            You can also tap <b>Get</b> here, then open the file with Delta Chat or drag it into a chat.</p>
         </div>
       </div>
-      <div class="install-row">
-        <button id="install" hidden>Install store as app</button>
-        <p id="ios-install" class="hint" hidden>Install on iPhone: tap Share, then “Add to Home Screen”.</p>
+      <div id="install-box" hidden>
+        <h3>Install the store</h3>
+        <button id="install" class="get" hidden>Install as app</button>
+        <p id="ios-install" class="muted" hidden>On iPhone: tap Share, then “Add to Home Screen”.</p>
       </div>
-    </section>
-
-    <div class="toolbar">
-      <input id="search" type="search" placeholder="Search apps" autocomplete="off" aria-label="Search apps">
-      <div id="categories" class="chips" role="group" aria-label="Category"></div>
     </div>
+  </div>
 
-    <section id="picks-section">
-      <h2 class="section-title">Editor's picks</h2>
-      <ul id="picks" class="apps picks"></ul>
-    </section>
-
-    <section>
-      <h2 class="section-title" id="all-title">All apps</h2>
-      <ul id="apps" class="apps"><li class="empty">Loading…</li></ul>
-      <p class="hint legend"><span class="tag detected">dashed</span> tags are detected from the webxdc
-        APIs an app's code calls. They show a feature is used, not that it works well.</p>
-    </section>
-
-    <details class="card" id="test">
-      <summary>Platform test</summary>
-      <p class="hint">For testing how apps get into Delta Chat. Try “Get” and “Share” on an app,
+  <!-- Platform test -->
+  <div id="test" class="sheet" role="dialog" aria-modal="true" aria-labelledby="test-title" hidden>
+    <div class="sheet-bar"><button class="back" data-close aria-label="Back">‹ Back</button></div>
+    <div class="sheet-body pad">
+      <h2 id="test-title" class="big">Platform test</h2>
+      <p class="muted">For testing how apps get into Delta Chat. Try “Get” and “Share” on an app,
         then copy this report into the project thread.</p>
       <div id="share-lab" hidden>
-        <p class="hint">Share lab: shares Grocery Board in different ways. For each, note whether Delta Chat
-          is offered and whether it arrives in the chat as a working app, a plain file or a link.</p>
-        <div class="actions" id="share-lab-buttons"></div>
+        <p class="muted">Share lab: shares Grocery Board in different ways. For each, note whether Delta Chat
+          is offered and whether it arrives as a working app, a plain file or a link.</p>
+        <div class="lab-buttons" id="share-lab-buttons"></div>
       </div>
       <pre id="report"></pre>
-      <button id="copy-report" class="small">Copy report</button>
-    </details>
-  </main>
-
-  <footer>
-    <a href="https://github.com/experintellia/potential-octo-parakeet">Source on GitHub</a>
-    · <button id="show-setup" class="linklike">Add to Delta Chat</button>
-  </footer>
+      <button id="copy-report" class="pill-btn">Copy report</button>
+    </div>
+  </div>
 
   <script src="app.js"></script>
 </body>

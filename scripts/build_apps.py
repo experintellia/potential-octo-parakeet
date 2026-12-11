@@ -66,6 +66,12 @@ def inspect_xdc(data: bytes) -> dict:
     return {"manifest": manifest, "icon": icon, "detected_tags": detected}
 
 
+def author_from_url(url: str) -> str:
+    """github.com/<owner>/<repo> -> owner"""
+    parts = url.split("://", 1)[-1].strip("/").split("/")
+    return parts[1] if len(parts) >= 3 else ""
+
+
 def write_app(app_id: str, data: bytes, meta: dict) -> dict:
     info = inspect_xdc(data)
     (OUT / f"{app_id}.xdc").write_bytes(data)
@@ -77,6 +83,7 @@ def write_app(app_id: str, data: bytes, meta: dict) -> dict:
     entry = {
         "id": app_id,
         "name": meta.get("name") or info["manifest"].get("name") or app_id,
+        "subtitle": meta.get("subtitle", ""),
         "description": meta.get("description", ""),
         "category": meta.get("category", "other"),
         "tags": meta.get("tags", []),
@@ -86,6 +93,12 @@ def write_app(app_id: str, data: bytes, meta: dict) -> dict:
         "version": meta.get("version"),
         "released": meta.get("released"),
         "released_at": meta.get("released_at"),
+        "author": author_from_url(info["manifest"].get("source_code_url") or meta.get("source_code_url") or ""),
+        "screenshots": sorted(
+            f"screenshots/{meta.get('screenshots', app_id)}/{f.name}"
+            for f in (ROOT / "site" / "screenshots" / meta.get("screenshots", app_id)).glob("*")
+            if f.suffix in {".png", ".jpg", ".webp"}
+        ) if (ROOT / "site" / "screenshots" / meta.get("screenshots", app_id)).is_dir() else [],
         "xdc": f"apps/{app_id}.xdc",
         "icon": icon_path,
         "size": len(data),
@@ -155,7 +168,7 @@ def write_desktop_lock(apps: list[dict]) -> None:
             "url": base + a["xdc"],
             "date": a["released_at"] or "",
             "description": a["description"],
-            "short_description": first_sentence,
+            "short_description": a["subtitle"] or first_sentence,
             "source_code_url": a["source_code_url"],
             "name": a["name"],
             "category": DESKTOP_CATEGORY.get(a["category"], "tool"),
