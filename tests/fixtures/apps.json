@@ -1,0 +1,416 @@
+{
+ "apps": [
+  {
+   "id": "md-docs",
+   "name": "MD-Docs",
+   "subtitle": "Write markdown together, live",
+   "description": "Collaborative markdown editor for webxdc (CodeMirror 6 + Yjs)\n\nThis paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests.",
+   "category": "office",
+   "tags": [],
+   "behaviour": [
+    "collaborative",
+    "realtime"
+   ],
+   "license": "MIT",
+   "detected_tags": [
+    "realtime",
+    "shared-state"
+   ],
+   "source_code_url": "https://github.com/experintellia/md-docs",
+   "featured": true,
+   "version": "v0.5.0",
+   "released": "2026-10-31",
+   "released_at": "2026-10-31T16:52:11Z",
+   "author": "experintellia",
+   "screenshots": [],
+   "edition": null,
+   "xdc": "apps/md-docs.xdc",
+   "icon": "icons/icon-192.png",
+   "size": 729370,
+   "sha256": "baf3659673f1e72d0f569c79ded311fdb45cd749c4d657c5feae85e0210d4fca"
+  },
+  {
+   "id": "halvsies",
+   "name": "Halvsies",
+   "subtitle": "Split bills with your group",
+   "description": "Bill-splitting webxdc mini-app for Delta Chat: split expenses in a chat, then actually pay up via payment links, IBAN and QR codes.\n\nThis paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests.",
+   "category": "finance",
+   "tags": [
+    "organisation"
+   ],
+   "behaviour": [
+    "collaborative"
+   ],
+   "license": "MIT",
+   "detected_tags": [
+    "file-import",
+    "send-to-chat",
+    "shared-state"
+   ],
+   "source_code_url": "https://github.com/experintellia/Halvsies",
+   "featured": true,
+   "version": "v0.3.0",
+   "released": "2026-10-14",
+   "released_at": "2026-10-14T03:34:40Z",
+   "author": "experintellia",
+   "screenshots": [],
+   "edition": null,
+   "xdc": "apps/halvsies.xdc",
+   "icon": "icons/icon-192.png",
+   "size": 99879,
+   "sha256": "3a1c7f72962dc2418287cd3adaccd54baaa620575f1388a705a92d4779ca319b"
+  },
+  {
+   "id": "data-dealer-casual",
+   "name": "Data Dealer",
+   "subtitle": "Satirical data-trading idle game",
+   "description": "Revived Data Dealer as a standalone webxdc game.\n\nThis paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests.",
+   "category": "game",
+   "tags": [
+    "game:idle",
+    "game:strategy",
+    "education"
+   ],
+   "behaviour": [
+    "highscore"
+   ],
+   "license": null,
+   "detected_tags": [
+    "file-import",
+    "send-to-chat",
+    "shared-state"
+   ],
+   "source_code_url": "https://github.com/experintellia/data_dealer",
+   "featured": false,
+   "version": "v0.5.0",
+   "released": "2026-10-14",
+   "released_at": "2026-10-14T18:53:54Z",
+   "author": "experintellia",
+   "screenshots": [],
+   "edition": {
+    "group": "data-dealer",
+    "label": "Casual",
+    "note": "Compressed graphics, smaller download.",
+    "main": true
+   },
+   "xdc": "apps/data-dealer-casual.xdc",
+   "icon": "icons/icon-192.png",
+   "size": 5653814,
+   "sha256": "22355a6301c9c39740d20f11ac77cc0d8a0386536f8245ed4b96de42f4053978"
+  },
+  {
+   "id": "data-dealer-hq",
+   "name": "Data Dealer HQ",
+   "subtitle": "Lossless graphics edition",
+   "description": "Revived Data Dealer as a standalone webxdc game.\n\nThis paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests.",
+   "category": "game",
+   "tags": [
+    "game:idle",
+    "game:strategy",
+    "education"
+   ],
+   "behaviour": [
+    "highscore"
+   ],
+   "license": null,
+   "detected_tags": [
+    "file-import",
+    "send-to-chat",
+    "shared-state"
+   ],
+   "source_code_url": "https://github.com/experintellia/data_dealer",
+   "featured": false,
+   "version": "v0.5.0",
+   "released": "2026-10-14",
+   "released_at": "2026-10-14T18:53:54Z",
+   "author": "experintellia",
+   "screenshots": [],
+   "edition": {
+    "group": "data-dealer",
+    "label": "HQ",
+    "note": "Lossless graphics for big screens, bigger download."
+   },
+   "xdc": "apps/data-dealer-hq.xdc",
+   "icon": "icons/icon-192.png",
+   "size": 14781275,
+   "sha256": "666edeb9cbbc7903e98fc2d27c126a575c8f3d06453741071ec3efdafe7c5cd1"
+  },
+  {
+   "id": "ordered-shopping-list",
+   "name": "Grocery Board",
+   "subtitle": "A shared shopping list, sorted by aisle",
+   "description": "A grouped shopping list for the whole chat, inspired by Apple's Reminders app. Items are sorted into aisles and can be shown as a list or as columns.\n\nThis paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests.",
+   "category": "organisation",
+   "tags": [],
+   "behaviour": [
+    "collaborative"
+   ],
+   "license": null,
+   "detected_tags": [
+    "file-import",
+    "send-to-chat",
+    "shared-state"
+   ],
+   "source_code_url": "https://github.com/experintellia/ordered-shopping-list",
+   "featured": false,
+   "version": "v0.4.0",
+   "released": "2026-07-20",
+   "released_at": "2026-07-20T19:14:27Z",
+   "author": "experintellia",
+   "screenshots": [],
+   "edition": null,
+   "xdc": "apps/ordered-shopping-list.xdc",
+   "icon": "icons/icon-192.png",
+   "size": 107877,
+   "sha256": "f648b16e07c3925e95830525a0bdce7674de3c9cabc2671b06aaa53b77eff825"
+  },
+  {
+   "id": "test-game-0",
+   "name": "Test Game 0",
+   "subtitle": "A game app for tests",
+   "description": "Collaborative markdown editor for webxdc (CodeMirror 6 + Yjs)\n\nThis paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests.",
+   "category": "game",
+   "tags": [],
+   "behaviour": [
+    "multiplayer"
+   ],
+   "license": "MIT",
+   "detected_tags": [
+    "realtime",
+    "shared-state"
+   ],
+   "source_code_url": "https://github.com/alice/test-0",
+   "featured": true,
+   "version": "v0.5.0",
+   "released": "2026-11-10",
+   "released_at": "2026-11-10T00:00:00Z",
+   "author": "alice",
+   "screenshots": [],
+   "edition": null,
+   "xdc": "apps/test-0.xdc",
+   "icon": "icons/icon-192.png",
+   "size": 729370,
+   "sha256": "baf3659673f1e72d0f569c79ded311fdb45cd749c4d657c5feae85e0210d4fca"
+  },
+  {
+   "id": "test-game-1",
+   "name": "Test Game 1",
+   "subtitle": "A game app for tests",
+   "description": "Collaborative markdown editor for webxdc (CodeMirror 6 + Yjs)\n\nThis paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests.",
+   "category": "game",
+   "tags": [],
+   "behaviour": [
+    "highscore"
+   ],
+   "license": "MIT",
+   "detected_tags": [
+    "realtime",
+    "shared-state"
+   ],
+   "source_code_url": "https://github.com/alice/test-1",
+   "featured": false,
+   "version": "v0.5.0",
+   "released": "2026-11-11",
+   "released_at": "2026-11-11T00:00:00Z",
+   "author": "alice",
+   "screenshots": [],
+   "edition": null,
+   "xdc": "apps/test-1.xdc",
+   "icon": "icons/icon-192.png",
+   "size": 729370,
+   "sha256": "baf3659673f1e72d0f569c79ded311fdb45cd749c4d657c5feae85e0210d4fca"
+  },
+  {
+   "id": "test-game-2",
+   "name": "Test Game 2",
+   "subtitle": "A game app for tests",
+   "description": "Collaborative markdown editor for webxdc (CodeMirror 6 + Yjs)\n\nThis paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests.",
+   "category": "game",
+   "tags": [],
+   "behaviour": [],
+   "license": "MIT",
+   "detected_tags": [
+    "realtime",
+    "shared-state"
+   ],
+   "source_code_url": "https://github.com/bob/test-2",
+   "featured": false,
+   "version": "v0.5.0",
+   "released": "2026-11-12",
+   "released_at": "2026-11-12T00:00:00Z",
+   "author": "bob",
+   "screenshots": [],
+   "edition": null,
+   "xdc": "apps/test-2.xdc",
+   "icon": "icons/icon-192.png",
+   "size": 729370,
+   "sha256": "baf3659673f1e72d0f569c79ded311fdb45cd749c4d657c5feae85e0210d4fca"
+  },
+  {
+   "id": "test-organisation-3",
+   "name": "Test Organisation 3",
+   "subtitle": "A organisation app for tests",
+   "description": "Collaborative markdown editor for webxdc (CodeMirror 6 + Yjs)\n\nThis paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests.",
+   "category": "organisation",
+   "tags": [],
+   "behaviour": [
+    "collaborative"
+   ],
+   "license": "MIT",
+   "detected_tags": [
+    "realtime",
+    "shared-state"
+   ],
+   "source_code_url": "https://github.com/bob/test-3",
+   "featured": false,
+   "version": "v0.5.0",
+   "released": "2026-11-13",
+   "released_at": "2026-11-13T00:00:00Z",
+   "author": "bob",
+   "screenshots": [],
+   "edition": null,
+   "xdc": "apps/test-3.xdc",
+   "icon": "icons/icon-192.png",
+   "size": 729370,
+   "sha256": "baf3659673f1e72d0f569c79ded311fdb45cd749c4d657c5feae85e0210d4fca"
+  },
+  {
+   "id": "test-organisation-4",
+   "name": "Test Organisation 4",
+   "subtitle": "A organisation app for tests",
+   "description": "Collaborative markdown editor for webxdc (CodeMirror 6 + Yjs)\n\nThis paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests.",
+   "category": "organisation",
+   "tags": [],
+   "behaviour": [],
+   "license": "MIT",
+   "detected_tags": [
+    "realtime",
+    "shared-state"
+   ],
+   "source_code_url": "https://github.com/alice/test-4",
+   "featured": false,
+   "version": "v0.5.0",
+   "released": "2026-11-14",
+   "released_at": "2026-11-14T00:00:00Z",
+   "author": "alice",
+   "screenshots": [],
+   "edition": null,
+   "xdc": "apps/test-4.xdc",
+   "icon": "icons/icon-192.png",
+   "size": 729370,
+   "sha256": "baf3659673f1e72d0f569c79ded311fdb45cd749c4d657c5feae85e0210d4fca"
+  },
+  {
+   "id": "test-tool-5",
+   "name": "Test Tool 5",
+   "subtitle": "A tool app for tests",
+   "description": "Collaborative markdown editor for webxdc (CodeMirror 6 + Yjs)\n\nThis paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests.",
+   "category": "tool",
+   "tags": [],
+   "behaviour": [],
+   "license": "MIT",
+   "detected_tags": [
+    "realtime",
+    "shared-state"
+   ],
+   "source_code_url": "https://github.com/carol/test-5",
+   "featured": false,
+   "version": "v0.5.0",
+   "released": "2026-11-15",
+   "released_at": "2026-11-15T00:00:00Z",
+   "author": "carol",
+   "screenshots": [],
+   "edition": null,
+   "xdc": "apps/test-5.xdc",
+   "icon": "icons/icon-192.png",
+   "size": 729370,
+   "sha256": "baf3659673f1e72d0f569c79ded311fdb45cd749c4d657c5feae85e0210d4fca"
+  },
+  {
+   "id": "test-tool-6",
+   "name": "Test Tool 6",
+   "subtitle": "A tool app for tests",
+   "description": "Collaborative markdown editor for webxdc (CodeMirror 6 + Yjs)\n\nThis paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests.",
+   "category": "tool",
+   "tags": [],
+   "behaviour": [],
+   "license": "MIT",
+   "detected_tags": [
+    "realtime",
+    "shared-state"
+   ],
+   "source_code_url": "https://github.com/carol/test-6",
+   "featured": false,
+   "version": "v0.5.0",
+   "released": "2026-11-16",
+   "released_at": "2026-11-16T00:00:00Z",
+   "author": "carol",
+   "screenshots": [],
+   "edition": null,
+   "xdc": "apps/test-6.xdc",
+   "icon": "icons/icon-192.png",
+   "size": 729370,
+   "sha256": "baf3659673f1e72d0f569c79ded311fdb45cd749c4d657c5feae85e0210d4fca"
+  },
+  {
+   "id": "test-tool-7",
+   "name": "Test Tool 7",
+   "subtitle": "A tool app for tests",
+   "description": "Collaborative markdown editor for webxdc (CodeMirror 6 + Yjs)\n\nThis paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests.",
+   "category": "tool",
+   "tags": [],
+   "behaviour": [],
+   "license": "MIT",
+   "detected_tags": [
+    "realtime",
+    "shared-state"
+   ],
+   "source_code_url": "https://github.com/bob/test-7",
+   "featured": false,
+   "version": "v0.5.0",
+   "released": "2026-11-17",
+   "released_at": "2026-11-17T00:00:00Z",
+   "author": "bob",
+   "screenshots": [],
+   "edition": null,
+   "xdc": "apps/test-7.xdc",
+   "icon": "icons/icon-192.png",
+   "size": 729370,
+   "sha256": "baf3659673f1e72d0f569c79ded311fdb45cd749c4d657c5feae85e0210d4fca"
+  },
+  {
+   "id": "test-game-8",
+   "name": "Test Game 8",
+   "subtitle": "A game app for tests",
+   "description": "Collaborative markdown editor for webxdc (CodeMirror 6 + Yjs)\n\nThis paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests. This paragraph makes the detail page long enough to scroll in tests.",
+   "category": "game",
+   "tags": [],
+   "behaviour": [
+    "game:turn-based",
+    "multiplayer"
+   ],
+   "license": "MIT",
+   "detected_tags": [
+    "realtime",
+    "shared-state"
+   ],
+   "source_code_url": "https://github.com/carol/test-8",
+   "featured": false,
+   "version": "v0.5.0",
+   "released": "2026-11-18",
+   "released_at": "2026-11-18T00:00:00Z",
+   "author": "carol",
+   "screenshots": [],
+   "edition": null,
+   "xdc": "apps/test-8.xdc",
+   "icon": "icons/icon-192.png",
+   "size": 729370,
+   "sha256": "baf3659673f1e72d0f569c79ded311fdb45cd749c4d657c5feae85e0210d4fca"
+  }
+ ],
+ "developers": {
+  "experintellia": {
+   "donate": ""
+  }
+ }
+}
