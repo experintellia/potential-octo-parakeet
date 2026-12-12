@@ -183,8 +183,13 @@ function icon(app, size) {
 }
 
 // Plain link, no `download` attribute: Delta Chat's app picker intercepts navigations to *.xdc.
+// In the installed iOS PWA a plain link to the .xdc replaces the app with a file page that has no
+// back button, so open it in a new tab there (iOS shows it in a sheet with "Done"). Everywhere else,
+// above all inside Delta Chat's app picker, it must stay a plain same-page link.
+const DOWNLOAD_TARGET = env.isIOS && env.standalone ? { target: "_blank", rel: "noopener" } : {};
 function getButton(app, extraClass = "") {
   return el("a", {
+    ...DOWNLOAD_TARGET,
     class: `get ${extraClass}`.trim(), href: app.xdc, "aria-label": `Get ${app.name}`,
     onclick: (e) => { e.stopPropagation(); note(`get ${app.id}: tapped link ${app.xdc}`); },
   }, "Get");
@@ -535,6 +540,7 @@ function openDetail(id, push = true) {
   showSheet("detail", push ? { sheet: "detail", app: id, hash: `#app/${id}` } : null);
 }
 $("#detail").addEventListener("scroll", () => $("#d-get-mini").classList.toggle("show", $("#detail").scrollTop > 140));
+for (const [k, v] of Object.entries(DOWNLOAD_TARGET)) $("#d-get-mini").setAttribute(k, v);
 $("#d-get-mini").addEventListener("click", () => note("get (mini button)"));
 $("#detail-back").addEventListener("click", closeSheet);
 for (const b of document.querySelectorAll("[data-close]")) b.addEventListener("click", closeSheet);
