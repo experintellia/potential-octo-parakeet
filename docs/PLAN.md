@@ -74,6 +74,10 @@ Counterpoints raised there, worth keeping in mind:
 - **Submission pipeline**: submit a repo or release URL → fetch the `.xdc` → validate
   (manifest, size, icon) → detect API usage → queue for review → publish.
   Could reuse or extend xdcget's source list format.
+- **Automatic screenshots** when the author provides none: run the `.xdc` headless with a fake
+  `webxdc.js` (same harness as the reviewer simulator), optionally with a few scripted steps or
+  sample data, and capture phone-sized screenshots for the store listing. Authors and reviewers
+  can replace them later.
 - **Updates are reviewed again** by default (recommended). A store owner can choose to skip
   re-review, e.g. for trusted authors.
 - **Review-only flags**: problems like attempted network access (blocked by the messenger
