@@ -347,7 +347,7 @@ function detailView(app) {
     : null;
   const tags = (app.tags || []).length
     ? el("div", { class: "chips" }, ...app.tags.map((t) => el("button", { class: "chip",
-      onclick: () => CATEGORY_LABEL[t] ? openCategory(t) : (closeSheet(), openSearch(), $("#search").value = tagLabel(t).toLowerCase(), renderSearch()) }, tagLabel(t))))
+      onclick: () => CATEGORY_LABEL[t] ? openCategory(t) : (openSearch(), $("#search").value = tagLabel(t).toLowerCase(), renderSearch()) }, tagLabel(t))))
     : null;
   const shareBtn = shareApi["navigator.share"] && !env.probablyDeltaChatPicker
     ? el("button", { class: "share-btn", onclick: () => shareApp(app) }, "Share…")
@@ -381,9 +381,7 @@ function detailView(app) {
 
 // ---------- category links: open that category in the Categories tab ----------
 function openCategory(cat) {
-  if (openSheet) { hideSheets(); history.replaceState(null, "", location.pathname + location.search); }
-  showCategory(cat);
-  showTab("categories");
+  go({ tab: "categories", cat });
 }
 function catLink(cat, ...children) {
   return el("button", { class: "cat-link", "aria-label": `Show all ${CATEGORY_LABEL[cat] || capitalize(cat)} apps`,
@@ -425,11 +423,13 @@ function authorView(name) {
       el("ol", { class: "chart plain" }, ...apps.filter((a) => a.category === cat).map((a) => tile(a))))),
   ];
 }
-function openAuthor(name, push = true) {
-  if (!allApps.some((a) => a.author === name)) return;
+function fillAuthor(name) {
+  if (!allApps.some((a) => a.author === name)) return false;
   $("#author-body").replaceChildren(...authorView(name).filter(Boolean));
-  $("#author").scrollTop = 0;
-  showSheet("author", push ? { sheet: "author", author: name, hash: `#developer/${encodeURIComponent(name)}` } : null);
+  return true;
+}
+function openAuthor(name) {
+  go({ tab: nav.tab, cat: nav.cat, sheet: "author", author: name });
 }
 
 // ---------- favourites (local to this browser, no account) ----------
@@ -467,13 +467,13 @@ function showTab(name) {
     if (b.dataset.tab === name) b.setAttribute("aria-current", "page");
     else b.removeAttribute("aria-current");
   }
-  window.scrollTo(0, 0);
 }
 for (const b of document.querySelectorAll(".tabbar button")) {
   b.addEventListener("click", () => {
-    // tapping the active Categories tab again goes back to the category grid
-    if (b.dataset.tab === "categories") showCategory(null);
-    showTab(b.dataset.tab);
+    const t = b.dataset.tab;
+    // tapping the tab you're on, at its top level, just scrolls up; otherwise it goes to that tab's start
+    if (t === nav.tab && !nav.sheet && !nav.cat) window.scrollTo({ top: 0, behavior: "smooth" });
+    else go({ tab: t });
   });
 }
 
@@ -481,7 +481,7 @@ function renderCategories() {
   const byCat = new Map();
   for (const a of allApps) for (const c of categoriesOf(a)) byCat.set(c, [...(byCat.get(c) || []), a]);
   $("#cat-grid").replaceChildren(...[...byCat].sort((a, b) => b[1].length - a[1].length).map(([cat, apps]) =>
-    el("button", { class: "cat-card", onclick: () => showCategory(cat), style: `--c:${(CATEGORY_ICON[cat] || CATEGORY_ICON.other)[0]}` },
+    el("button", { class: "cat-card", onclick: () => go({ tab: "categories", cat }), style: `--c:${(CATEGORY_ICON[cat] || CATEGORY_ICON.other)[0]}` },
       catIcon(cat, 44),
       el("div", {}, el("b", {}, CATEGORY_LABEL[cat] || capitalize(cat)), el("br"), el("span", {}, `${apps.length} app${apps.length === 1 ? "" : "s"}`)),
       el("div", { class: "cat-apps" }, ...apps.slice(0, 3).map((a) => icon(a, 30))))));
@@ -493,9 +493,8 @@ function showCategory(cat) {
   $("#cat-title").replaceChildren(...(cat ? [catIcon(cat, 40), CATEGORY_LABEL[cat] || capitalize(cat)] : ["Categories"]));
   $("#cat-title").classList.toggle("with-icon", !!cat);
   if (cat) $("#cat-list").replaceChildren(...allApps.filter((a) => inCategory(a, cat)).map((a) => tile(a)));
-  window.scrollTo(0, 0);
 }
-$("#cat-back").addEventListener("click", () => showCategory(null));
+$("#cat-back").addEventListener("click", () => back());
 
 function renderProfile() {
   // favourites saved before an app got editions point at an edition id
@@ -504,24 +503,79 @@ function renderProfile() {
     : [el("li", { class: "empty" }, "Tap the heart on an app to save it here.")]));
 }
 
-// Sheets open with history.pushState (no page navigation, so it is safe in Delta Chat's picker)
-// and close with the system back button / gesture.
+// ---------- navigation ----------
+// Every screen is one history entry: { tab, cat, sheet, app | author, d (depth), y (scroll) }.
+// pushState only, no page loads, so it is safe in Delta Chat's picker. Back (the Back buttons,
+// Escape, the system back gesture) always returns to exactly the previous screen and its scroll
+// position. Sheets (app, developer, all apps, setup, ...) stack on top of the current tab; a
+// category link opens that category in the Categories tab; tapping a tab goes to its start.
+const SHEET_HASH = { setup: "#setup", test: "#test", allapps: "#all", webxdc: "#webxdc" };
+let nav = { tab: "discover", cat: null, sheet: null, d: 0 };
 let openSheet = null;
-function showSheet(id, state) {
-  for (const s of document.querySelectorAll(".sheet")) s.hidden = s.id !== id;
-  document.body.classList.add("locked");
-  openSheet = id;
-  if (state) history.pushState(state, "", state.hash);
+function hashOf(s) {
+  if (s.sheet === "detail") return `#app/${encodeURIComponent(s.app)}`;
+  if (s.sheet === "author") return `#developer/${encodeURIComponent(s.author)}`;
+  if (s.sheet) return SHEET_HASH[s.sheet] || `#${s.sheet}`;
+  if (s.cat) return `#category/${encodeURIComponent(s.cat)}`;
+  return s.tab === "discover" ? location.pathname + location.search : `#${s.tab}`;
 }
-function hideSheets() {
-  for (const s of document.querySelectorAll(".sheet")) s.hidden = true;
-  document.body.classList.remove("locked");
-  openSheet = null;
+function stateFromHash() {
+  const h = location.hash;
+  let m;
+  if ((m = h.match(/^#app\/(.+)$/))) return { tab: "discover", sheet: "detail", app: decodeURIComponent(m[1]) };
+  if ((m = h.match(/^#developer\/(.+)$/))) return { tab: "discover", sheet: "author", author: decodeURIComponent(m[1]) };
+  if ((m = h.match(/^#category\/(.+)$/))) return { tab: "categories", cat: decodeURIComponent(m[1]) };
+  if (h === "#categories" || h === "#profile") return { tab: h.slice(1) };
+  for (const [id, hh] of Object.entries(SHEET_HASH)) if (h === hh) return { tab: "discover", sheet: id };
+  return { tab: "discover" };
 }
-function closeSheet() {
-  if (history.state && history.state.sheet) history.back();
-  else { hideSheets(); history.replaceState(null, "", location.pathname + location.search); }
+const scrollerOf = (s) => (s.sheet ? $(`#${s.sheet}`) : document.scrollingElement);
+function render(s, y = 0) {
+  const full = { tab: "discover", cat: null, sheet: null, d: 0, ...s };
+  if (full.sheet === "detail" && !fillDetail(full.app)) full.sheet = null;
+  if (full.sheet === "author" && !fillAuthor(full.author)) full.sheet = null;
+  nav = full;
+  showTab(full.tab);
+  showCategory(full.tab === "categories" ? full.cat : null);
+  for (const sh of document.querySelectorAll(".sheet")) sh.hidden = sh.id !== full.sheet;
+  document.body.classList.toggle("locked", !!full.sheet);
+  openSheet = full.sheet;
+  // set the scroll position after the target is visible, otherwise browsers ignore it
+  scrollerOf(full).scrollTop = y;
+  if (full.sheet === "detail") $("#d-get-mini").classList.toggle("show", y > 140);
 }
+function go(next, { replace = false } = {}) {
+  const s = { tab: "discover", cat: null, sheet: null, ...next, d: replace ? nav.d : nav.d + 1 };
+  if (!replace) history.replaceState({ ...nav, y: scrollerOf(nav).scrollTop }, "", hashOf(nav));
+  if (replace) history.replaceState(s, "", hashOf(s));
+  else history.pushState(s, "", hashOf(s));
+  render(s, 0);
+}
+function back() {
+  if (nav.d > 0) return history.back();
+  // opened straight from a link: go up one level instead of leaving the store
+  if (nav.sheet) go({ tab: nav.tab, cat: nav.cat }, { replace: true });
+  else if (nav.cat) go({ tab: "categories" }, { replace: true });
+}
+// kept for the buttons that open the plain sheets (setup, test, all apps, more about webxdc)
+function showSheet(id) { go({ tab: nav.tab, cat: nav.cat, sheet: id }); }
+const closeSheet = back;
+window.addEventListener("popstate", (e) => {
+  const st = e.state && e.state.tab ? e.state : { ...stateFromHash(), d: 0 };
+  render(st, st.y || 0);
+});
+// links like …/#app/md-docs pasted into an already open store
+window.addEventListener("hashchange", () => {
+  if (history.state && history.state.tab) return; // our own history entry, popstate handles it
+  const s = { ...stateFromHash(), d: nav.d + 1 };
+  history.replaceState(s, "", hashOf(s));
+  render(s, 0);
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape" || e.defaultPrevented) return;
+  if ($("#dock").classList.contains("searching")) return closeSearch();
+  if (nav.sheet || nav.cat || nav.d > 0) back();
+});
 
 function renderDetail(app) {
   const y = $("#detail").scrollTop;
@@ -529,36 +583,21 @@ function renderDetail(app) {
   $("#d-get-mini").href = app.xdc;
   $("#detail").scrollTop = y;
 }
-function openDetail(id, push = true) {
+function fillDetail(id) {
   const app = findApp(id);
-  if (!app) return;
+  if (!app) return false;
   $("#detail-body").replaceChildren(...detailView(app).filter(Boolean));
-  const mini = $("#d-get-mini");
-  mini.href = app.xdc;
-  mini.classList.remove("show");
-  $("#detail").scrollTop = 0;
-  showSheet("detail", push ? { sheet: "detail", app: id, hash: `#app/${id}` } : null);
+  $("#d-get-mini").href = app.xdc;
+  return true;
+}
+function openDetail(id) {
+  go({ tab: nav.tab, cat: nav.cat, sheet: "detail", app: id });
 }
 $("#detail").addEventListener("scroll", () => $("#d-get-mini").classList.toggle("show", $("#detail").scrollTop > 140));
 for (const [k, v] of Object.entries(DOWNLOAD_TARGET)) $("#d-get-mini").setAttribute(k, v);
 $("#d-get-mini").addEventListener("click", () => note("get (mini button)"));
-$("#detail-back").addEventListener("click", closeSheet);
-for (const b of document.querySelectorAll("[data-close]")) b.addEventListener("click", closeSheet);
-window.addEventListener("popstate", (e) => {
-  const st = e.state;
-  if (st && st.sheet === "detail") openDetail(st.app, false);
-  else if (st && st.sheet === "author") openAuthor(st.author, false);
-  else if (st && st.sheet) showSheet(st.sheet);
-  else hideSheets();
-});
-document.addEventListener("keydown", (e) => { if (e.key === "Escape" && openSheet) closeSheet(); });
-// links like …/#app/md-docs pasted into an already open store
-window.addEventListener("hashchange", () => {
-  const m = location.hash.match(/^#app\/(.+)$/);
-  if (m && !(history.state && history.state.sheet)) openDetail(decodeURIComponent(m[1]), false);
-  const d = location.hash.match(/^#developer\/(.+)$/);
-  if (d && !(history.state && history.state.sheet)) openAuthor(decodeURIComponent(d[1]), false);
-});
+$("#detail-back").addEventListener("click", back);
+for (const b of document.querySelectorAll("[data-close]")) b.addEventListener("click", back);
 
 async function loadApps() {
   try {
@@ -570,10 +609,10 @@ async function loadApps() {
     renderCategories();
     renderProfile();
     setupShareLab(data.apps);
-    const m = location.hash.match(/^#app\/(.+)$/);
-    if (m) openDetail(decodeURIComponent(m[1]), false);
-    const d = location.hash.match(/^#developer\/(.+)$/);
-    if (d) openAuthor(decodeURIComponent(d[1]), false);
+    // the first screen comes from the address (deep links like #app/md-docs or #category/game)
+    const start = history.state && history.state.tab ? history.state : { ...stateFromHash(), d: 0 };
+    render(start, start.y || 0);
+    history.replaceState(nav, "", hashOf(nav)); // nav, not start: an unknown app id falls back to its tab
   } catch (e) {
     $("#chart").replaceChildren(el("li", { class: "empty" }, "Could not load apps."));
     note(`apps.json: ${e}`);
@@ -669,7 +708,7 @@ function setupSetup() {
   $("#p-setup").addEventListener("click", open);
   $("#p-setup-end").addEventListener("click", open);
   $("#p-test").addEventListener("click", () => showSheet("test", { sheet: "test", hash: "#test" }));
-  $("#show-all").addEventListener("click", () => { $("#allapps").scrollTop = 0; showSheet("allapps", { sheet: "allapps", hash: "#all" }); });
+  $("#show-all").addEventListener("click", () => showSheet("allapps"));
   $("#p-webxdc").addEventListener("click", () => showSheet("webxdc", { sheet: "webxdc", hash: "#webxdc" }));
   if (env.probablyDeltaChatPicker) {
     $("#p-setup").closest("li").hidden = true;
@@ -688,7 +727,7 @@ $("#search").addEventListener("input", renderSearch);
 // ---------- search button that morphs into a search field ----------
 function openSearch() {
   if (!$("#dock").classList.contains("searching")) {
-    showTab("discover");
+    if (nav.tab !== "discover" || nav.sheet || nav.cat) go({ tab: "discover" });
     $("#dock").classList.add("searching");
     $("#search").tabIndex = 0;
     $("#search-close").tabIndex = 0;
@@ -705,7 +744,7 @@ function closeSearch() {
 }
 $("#search-open").addEventListener("click", openSearch);
 $("#search-close").addEventListener("click", closeSearch);
-$("#search").addEventListener("keydown", (e) => { if (e.key === "Escape") closeSearch(); });
+$("#search").addEventListener("keydown", (e) => { if (e.key === "Escape") { e.preventDefault(); closeSearch(); } });
 // while searching, the collapsed tab button ends the search
 $(".tabbar").addEventListener("click", (e) => {
   if ($("#dock").classList.contains("searching")) { e.stopPropagation(); closeSearch(); }

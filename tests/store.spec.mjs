@@ -1,0 +1,223 @@
+// End-to-end tests for the store page. They run against site/ with tests/fixtures/apps.json.
+import { test, expect, devices } from "@playwright/test";
+
+const errors = [];
+test.beforeEach(async ({ page }) => {
+  errors.length = 0;
+  page.on("pageerror", (e) => errors.push(e.message));
+});
+test.afterEach(() => expect(errors, "no uncaught errors").toEqual([]));
+
+const tile = (page, scope, name) => page.locator(`${scope} .tile`, { hasText: name }).first();
+const detailName = (page) => page.locator("#d-name");
+const scrollOf = (page, sel) => page.$eval(sel, (e) => e.scrollTop);
+const windowScroll = (page) => page.evaluate(() => document.scrollingElement.scrollTop);
+
+async function open(page, hash = "") {
+  await page.goto(`/${hash}`);
+  await expect(page.locator("#new-row .tile").first()).toBeAttached();
+}
+
+test.describe("Discover", () => {
+  test("shows picks, the New row, category rows and the all-apps link", async ({ page }) => {
+    await open(page);
+    await expect(page.locator("#hero .hero-card").first()).toBeVisible();
+    await expect(page.locator("#new-row .tile")).toHaveCount(10);
+    await expect(page.locator("#rows h2").first()).toBeVisible();
+    await expect(page.locator("#new-row .rank")).toHaveCount(0); // no ranking numbers
+    await page.click("#show-all");
+    await expect(page.locator("#allapps")).toBeVisible();
+    await expect(page.locator("#allapps .tile")).toHaveCount(13); // 14 apps, two are editions of one
+  });
+});
+
+test.describe("Detail and back navigation", () => {
+  test("a new app always opens at the top", async ({ page }) => {
+    await open(page);
+    await tile(page, "#new-row", "Test Game 0").click();
+    await page.$eval("#detail", (e) => (e.scrollTop = 1500));
+    await page.click("#detail-back");
+    await expect(page.locator("#detail")).toBeHidden();
+    await tile(page, "#new-row", "Test Tool 5").click();
+    await expect(detailName(page)).toHaveText("Test Tool 5");
+    expect(await scrollOf(page, "#detail")).toBe(0);
+  });
+
+  test("Back returns to the list at the same scroll position", async ({ page }) => {
+    await open(page);
+    await page.evaluate(() => window.scrollTo(0, 900));
+    const y = await windowScroll(page);
+    expect(y).toBeGreaterThan(0);
+    await page.locator("#rows .tile:visible").first().click();
+    await expect(page.locator("#detail")).toBeVisible();
+    await page.goBack();
+    await expect(page.locator("#detail")).toBeHidden();
+    expect(await windowScroll(page)).toBe(y);
+  });
+
+  test("Back from an app opened on top of another app restores the first one and its scroll", async ({ page }) => {
+    await open(page);
+    await tile(page, "#new-row", "Test Game 0").click();
+    await page.$eval("#detail", (e) => (e.scrollTop = 600));
+    // developer page, then another of their apps (a DOM click, so the page doesn't scroll to the link first)
+    await page.$eval("#detail .author-link", (e) => e.click());
+    await expect(page.locator("#author")).toBeVisible();
+    await tile(page, "#author", "Test Organisation 4").click();
+    await expect(detailName(page)).toHaveText("Test Organisation 4");
+    expect(await scrollOf(page, "#detail")).toBe(0);
+    await page.click("#detail-back");
+    await expect(page.locator("#author")).toBeVisible();
+    await page.click("#author [data-close]");
+    await expect(detailName(page)).toHaveText("Test Game 0");
+    expect(await scrollOf(page, "#detail")).toBe(600);
+    await page.click("#detail-back");
+    await expect(page.locator("#detail")).toBeHidden();
+  });
+
+  test("category link from an app: Back walks the same way back", async ({ page }) => {
+    await open(page);
+    await tile(page, "#new-row", "Test Tool 5").click();
+    await page.locator("#detail .d-stats .cat-link").click();
+    await expect(page.locator("#view-categories")).toBeVisible();
+    await expect(page.locator("#cat-title")).toContainText("Utilities");
+    await tile(page, "#cat-list", "Test Tool 6").click();
+    await expect(detailName(page)).toHaveText("Test Tool 6");
+    await page.goBack();
+    await expect(page.locator("#detail")).toBeHidden();
+    await expect(page.locator("#cat-title")).toContainText("Utilities");
+    await page.goBack();
+    await expect(detailName(page)).toHaveText("Test Tool 5");
+    await page.goBack();
+    await expect(page.locator("#detail")).toBeHidden();
+    await expect(page.locator("#view-discover")).toBeVisible();
+  });
+});
+
+test.describe("Escape", () => {
+  test("closes an app every time, also after opening several", async ({ page }) => {
+    await open(page);
+    for (const name of ["Test Game 0", "Test Tool 5", "MD-Docs"]) {
+      await tile(page, "#new-row", name).click();
+      await expect(detailName(page)).toHaveText(name);
+      await page.locator("#detail .author-link").first().focus(); // focus inside the sheet
+      await page.keyboard.press("Escape");
+      await expect(page.locator("#detail")).toBeHidden();
+    }
+  });
+
+  test("goes from a category back to the grid, and ends a search", async ({ page }) => {
+    await open(page);
+    await page.click(".tabbar [data-tab=categories]");
+    await page.locator(".cat-card").first().click();
+    await expect(page.locator("#cat-list")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.locator("#cat-grid")).toBeVisible();
+
+    await page.click("#search-open");
+    await page.fill("#search", "tool");
+    await expect(page.locator("#results")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.locator("#results")).toBeHidden();
+  });
+
+  test("works on an app opened from a link", async ({ page }) => {
+    await open(page, "#app/halvsies");
+    await expect(detailName(page)).toHaveText("Halvsies");
+    await page.keyboard.press("Escape");
+    await expect(page.locator("#detail")).toBeHidden();
+    await expect(page.locator("#view-discover")).toBeVisible();
+  });
+});
+
+test("an unknown app link falls back to Discover", async ({ page }) => {
+  await open(page, "#app/does-not-exist");
+  await expect(page.locator("#detail")).toBeHidden();
+  await expect(page.locator("#view-discover")).toBeVisible();
+  expect(new URL(page.url()).hash).toBe("");
+});
+
+test.describe("Tabs", () => {
+  test("switching tabs is a step Back can undo", async ({ page }) => {
+    await open(page, "#category/game");
+    await expect(page.locator("#cat-list")).toBeVisible();
+    await page.click(".tabbar [data-tab=profile]");
+    await expect(page.locator("#view-profile")).toBeVisible();
+    await page.goBack();
+    await expect(page.locator("#cat-list")).toBeVisible();
+    await expect(page.locator("#cat-title")).toContainText("Games");
+  });
+
+  test("tapping Categories again inside a category goes back to the grid", async ({ page }) => {
+    await open(page, "#category/game");
+    await expect(page.locator("#cat-list")).toBeVisible();
+    await page.click(".tabbar [data-tab=categories]");
+    await expect(page.locator("#cat-grid")).toBeVisible();
+  });
+
+  test("an app can be in several categories", async ({ page }) => {
+    await open(page, "#category/organisation");
+    await expect(tile(page, "#cat-list", "Halvsies")).toBeVisible(); // finance app tagged organisation
+    await open(page, "#category/finance");
+    await expect(tile(page, "#cat-list", "Halvsies")).toBeVisible();
+  });
+});
+
+test.describe("Features", () => {
+  test("search finds apps by name and topic", async ({ page }) => {
+    await open(page);
+    await page.click("#search-open");
+    await page.fill("#search", "idle");
+    await expect(page.locator("#results-list .tile", { hasText: "Data Dealer" })).toBeVisible();
+  });
+
+  test("favourites show up in Profile and survive a reload", async ({ page }) => {
+    await open(page, "#app/md-docs");
+    await page.locator("#detail .fav-btn").click();
+    await page.click("#detail-back");
+    await page.click(".tabbar [data-tab=profile]");
+    await expect(page.locator("#fav-list .tile", { hasText: "MD-Docs" })).toBeVisible();
+    await page.reload();
+    await page.click(".tabbar [data-tab=profile]");
+    await expect(page.locator("#fav-list .tile", { hasText: "MD-Docs" })).toBeVisible();
+  });
+
+  test("editions switch the download", async ({ page }) => {
+    await open(page, "#app/data-dealer");
+    const get = page.locator("#detail .d-head a.get");
+    const before = await get.getAttribute("href");
+    await page.locator("#detail .seg button", { hasText: "HQ" }).click();
+    await expect(get).not.toHaveAttribute("href", before);
+  });
+
+  test("developer page lists all their apps", async ({ page }) => {
+    await open(page, "#developer/carol");
+    await expect(page.locator("#author .tile")).toHaveCount(3);
+  });
+});
+
+test.describe("Get link", () => {
+  const firstGet = (page) => page.locator("#new-row a.get").first();
+
+  test("is a plain same-page link in the browser", async ({ page }) => {
+    await open(page);
+    await expect(firstGet(page)).not.toHaveAttribute("target", /.+/);
+  });
+
+  test("opens in a new tab in the installed iOS app", async ({ browser }) => {
+    const ctx = await browser.newContext({ ...devices["iPhone 14"], serviceWorkers: "block" });
+    await ctx.addInitScript(() => Object.defineProperty(navigator, "standalone", { get: () => true }));
+    const page = await ctx.newPage();
+    await open(page);
+    await expect(firstGet(page)).toHaveAttribute("target", "_blank");
+    await ctx.close();
+  });
+
+  test("stays a plain link inside Delta Chat's picker on iOS", async ({ browser }) => {
+    const ctx = await browser.newContext({ ...devices["iPhone 14"], serviceWorkers: "block",
+      userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148" });
+    const page = await ctx.newPage();
+    await open(page);
+    await expect(firstGet(page)).not.toHaveAttribute("target", /.+/);
+    await ctx.close();
+  });
+});

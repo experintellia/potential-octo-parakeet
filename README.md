@@ -60,3 +60,19 @@ Open http://localhost:8000. Service workers need `localhost` or HTTPS.
 In the repo settings, set *Pages → Build and deployment → Source* to **GitHub Actions**.
 After that every push to `main` deploys to
 `https://experintellia.github.io/potential-octo-parakeet/`.
+
+## Tests
+
+End-to-end tests (Playwright) check the main flows of the store page: Discover, app details,
+Back navigation and scroll positions, Escape, tabs, categories, search, favourites, editions,
+developer pages and how the Get link behaves in the browser, the installed iOS app and Delta
+Chat's picker. They run against `site/` with a fixed catalog (`tests/fixtures/apps.json`), so
+no build or network is needed.
+
+```sh
+npm ci
+npx playwright install chromium
+npm test
+```
+
+CI runs them on every pull request and on pushes to `main`.
