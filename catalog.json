@@ -85,71 +85,95 @@
     },
     {
       "xdcget": "alr86-bakht",
-      "category": "tool",
-      "subtitle": "Pick a random choice together",
+      "category": "poll",
+      "subtitle": "Spin to pick a random choice together",
       "behaviour": [
         "collaborative"
+      ],
+      "tags": [
+        "decision"
       ]
     },
     {
       "xdcget": "wginolas-deltatiddly",
       "category": "office",
-      "subtitle": "A shared wiki for your chat"
+      "subtitle": "Shared TiddlyWiki for your chat",
+      "tags": [
+        "wiki"
+      ]
     },
     {
       "xdcget": "baby-tracker",
-      "category": "wellbeing",
-      "subtitle": "Log when and how much baby drank"
+      "category": "organisation",
+      "subtitle": "Log when and how much baby drank",
+      "tags": [
+        "family",
+        "wellbeing"
+      ]
     },
     {
       "xdcget": "davidsm10-webxdc-code-playground",
       "category": "dev",
-      "subtitle": "Write and preview webxdc apps",
-      "behaviour": [
-        "collaborative"
-      ]
-    },
-    {
-      "xdcget": "maphouse-pomodoros",
-      "category": "organisation",
-      "subtitle": "Shared focus and break timer",
+      "subtitle": "Write and preview webxdc apps in chat",
       "behaviour": [
         "collaborative"
       ],
       "tags": [
+        "webxdc"
+      ]
+    },
+    {
+      "xdcget": "maphouse-pomodoros",
+      "category": "calendar",
+      "subtitle": "Shared pomodoro focus and break timer",
+      "behaviour": [
+        "collaborative"
+      ],
+      "tags": [
+        "focus",
         "wellbeing"
       ]
     },
     {
       "xdcget": "bespinas-conviu",
       "category": "organisation",
-      "subtitle": "Track shared recurring tasks"
-    },
-    {
-      "xdcget": "simon-timetracking",
-      "category": "organisation",
-      "subtitle": "Log and review your work hours",
-      "behaviour": [
-        "collaborative"
+      "subtitle": "Track shared recurring chores and tasks",
+      "tags": [
+        "household"
       ]
     },
     {
-      "xdcget": "alr86-crab-fit",
-      "category": "organisation",
-      "subtitle": "Find a meeting time for everyone",
+      "xdcget": "simon-timetracking",
+      "category": "calendar",
+      "subtitle": "Log and review your work hours",
       "behaviour": [
         "collaborative"
       ],
       "tags": [
-        "poll"
+        "work"
+      ]
+    },
+    {
+      "xdcget": "alr86-crab-fit",
+      "category": "calendar",
+      "subtitle": "Find a meeting time that suits everyone",
+      "behaviour": [
+        "collaborative"
+      ],
+      "tags": [
+        "poll",
+        "meeting"
       ]
     },
     {
       "xdcget": "alr86-md-xdc",
       "category": "office",
-      "subtitle": "Share Markdown notes as an app",
+      "subtitle": "Turn a Markdown note into a mini app",
       "behaviour": [
         "solo"
+      ],
+      "tags": [
+        "markdown"
       ]
     },
     {
@@ -166,6 +190,9 @@
       "subtitle": "Private or shared journal entries",
       "behaviour": [
         "collaborative"
+      ],
+      "tags": [
+        "journal"
       ]
     },
     {
@@ -182,25 +209,35 @@
       "subtitle": "Shared lists for tasks and groceries",
       "behaviour": [
         "collaborative"
+      ],
+      "tags": [
+        "shopping"
       ]
     },
     {
       "xdcget": "davidsm10-docs-browser",
-      "category": "reading",
-      "subtitle": "Browse offline reference docs",
+      "category": "dev",
+      "subtitle": "Browse web and webxdc docs offline",
       "behaviour": [
         "solo"
+      ],
+      "tags": [
+        "reading",
+        "webxdc"
       ]
     },
     {
       "xdcget": "bespinas-divvy-bill",
-      "category": "finance",
-      "subtitle": "Split shared expenses with your group"
+      "category": "organisation",
+      "subtitle": "Split shared expenses with your group",
+      "tags": [
+        "finance"
+      ]
     },
     {
       "xdcget": "davidsm10-poll",
       "category": "poll",
-      "subtitle": "Quick polls with multiple answers",
+      "subtitle": "Polls with multiple questions and answers",
       "behaviour": [
         "collaborative"
       ]
@@ -211,12 +248,18 @@
       "subtitle": "Scientific calculator, send results",
       "behaviour": [
         "collaborative"
+      ],
+      "tags": [
+        "math"
       ]
     },
     {
       "xdcget": "durian-moments",
       "category": "office",
-      "subtitle": "A minimalist personal journal"
+      "subtitle": "A minimalist personal journal",
+      "tags": [
+        "journal"
+      ]
     },
     {
       "xdcget": "webxdc-calc",
@@ -224,22 +267,28 @@
       "subtitle": "Spreadsheet synced across the group",
       "behaviour": [
         "collaborative"
+      ],
+      "tags": [
+        "spreadsheet"
       ]
     },
     {
       "xdcget": "featherwiki",
       "category": "office",
-      "subtitle": "Shared wiki pages for your chat"
+      "subtitle": "Shared wiki pages for your chat",
+      "tags": [
+        "wiki"
+      ]
     },
     {
       "xdcget": "zalexanninev15-ittools",
       "category": "dev",
-      "subtitle": "Handy developer tools in one place"
+      "subtitle": "Encoders, converters and generators for devs"
     },
     {
       "xdcget": "zalexanninev15-nexttools",
       "category": "dev",
-      "subtitle": "Developer tools, next-gen IT-Tools"
+      "subtitle": "Next-gen IT-Tools developer toolbox"
     },
     {
       "xdcget": "arcanecircle-po12",
@@ -247,17 +296,20 @@
       "subtitle": "Pocket-operator style music sequencer",
       "behaviour": [
         "solo"
+      ],
+      "tags": [
+        "music"
       ]
     },
     {
       "xdcget": "jooray-nowhere",
-      "category": "social",
-      "subtitle": "Render nowhr.xyz links offline",
+      "category": "tool",
+      "subtitle": "Open nowhr.xyz link sites offline",
       "behaviour": [
         "collaborative"
       ],
       "tags": [
-        "media"
+        "web"
       ]
     },
     {
@@ -266,65 +318,100 @@
       "subtitle": "Listen to music together",
       "behaviour": [
         "collaborative"
+      ],
+      "tags": [
+        "music"
       ]
     },
     {
       "xdcget": "anedroid-birthday-order",
       "category": "organisation",
-      "subtitle": "Birthday wishlist with claimable items"
+      "subtitle": "Birthday wishlist with claimable gifts",
+      "tags": [
+        "gifts"
+      ]
     },
     {
       "xdcget": "webxdc-calendar",
-      "category": "organisation",
+      "category": "calendar",
       "subtitle": "Shared calendar for chat events"
     },
     {
       "xdcget": "stbaeumer-meet-up",
-      "category": "organisation",
+      "category": "calendar",
       "subtitle": "Create calendar invites for the chat",
       "behaviour": [
         "solo"
+      ],
+      "tags": [
+        "meeting"
       ]
     },
     {
       "xdcget": "lil5-myswap",
       "category": "organisation",
-      "subtitle": "Plan clothes swaps with neighbours"
+      "subtitle": "Plan clothes and item swaps with neighbours",
+      "tags": [
+        "community"
+      ]
     },
     {
       "xdcget": "durian-colors",
       "category": "media",
-      "subtitle": "Generate color scheme palettes"
+      "subtitle": "Generate colour scheme palettes",
+      "tags": [
+        "design"
+      ]
     },
     {
       "xdcget": "durian-time",
       "category": "tool",
-      "subtitle": "Compare time zones across a group"
+      "subtitle": "Compare time zones across a group",
+      "tags": [
+        "timezone"
+      ]
     },
     {
       "xdcget": "dc09-dclogin",
       "category": "tool",
-      "subtitle": "Make Delta Chat login links and QR codes"
+      "subtitle": "Make Delta Chat login links and QR codes",
+      "tags": [
+        "deltachat"
+      ]
     },
     {
       "xdcget": "link2xt-skedz",
-      "category": "organisation",
-      "subtitle": "View schedules and mark favorites"
+      "category": "calendar",
+      "subtitle": "Browse event schedules, mark favourites",
+      "tags": [
+        "events"
+      ]
     },
     {
       "xdcget": "arcanecircle-tic80",
-      "category": "dev",
-      "subtitle": "Retro fantasy console for games"
+      "category": "retro",
+      "subtitle": "Play and make retro fantasy console games",
+      "tags": [
+        "emulator",
+        "game"
+      ]
     },
     {
       "xdcget": "ms702-v86emu",
-      "category": "dev",
-      "subtitle": "Simple x86 emulator"
+      "category": "retro",
+      "subtitle": "Run old x86 operating systems",
+      "tags": [
+        "emulator"
+      ]
     },
     {
       "xdcget": "arcanecircle-ruffle",
-      "category": "dev",
-      "subtitle": "Play old Flash content"
+      "category": "retro",
+      "subtitle": "Play old Flash games and animations",
+      "tags": [
+        "emulator",
+        "game"
+      ]
     },
     {
       "xdcget": "arcanecircle-filesync",
@@ -332,32 +419,49 @@
       "subtitle": "Sync and share files in a chat",
       "behaviour": [
         "solo"
+      ],
+      "tags": [
+        "files"
       ]
     },
     {
       "xdcget": "durian-river",
       "category": "media",
-      "subtitle": "Relaxing river background noise"
+      "subtitle": "Relaxing river background noise",
+      "tags": [
+        "relax",
+        "wellbeing"
+      ]
     },
     {
       "xdcget": "webxdc-poll",
       "category": "poll",
-      "subtitle": "Single-question poll with answers"
+      "subtitle": "Simple single-question poll"
     },
     {
       "xdcget": "r10s-asc-to-vcard",
       "category": "tool",
-      "subtitle": "Convert PGP keys to VCard contacts"
+      "subtitle": "Convert PGP keys to vCard contacts",
+      "tags": [
+        "encryption",
+        "contacts"
+      ]
     },
     {
       "xdcget": "rtn-decker",
-      "category": "office",
-      "subtitle": "HyperCard-style multimedia documents"
+      "category": "media",
+      "subtitle": "Make HyperCard-style interactive decks",
+      "tags": [
+        "creative"
+      ]
     },
     {
       "xdcget": "rtn-totp",
       "category": "tool",
-      "subtitle": "Generate two-factor login codes"
+      "subtitle": "Generate two-factor login codes",
+      "tags": [
+        "security"
+      ]
     },
     {
       "xdcget": "webxdc-editor",
@@ -372,37 +476,48 @@
     {
       "xdcget": "webxdc-realtime-check",
       "category": "dev",
-      "subtitle": "Check ping times between peers",
+      "subtitle": "Check realtime ping times between peers",
       "behaviour": [
         "collaborative",
         "realtime"
+      ],
+      "tags": [
+        "webxdc",
+        "network"
       ]
     },
     {
       "xdcget": "webratte-i-got-time",
-      "category": "organisation",
+      "category": "calendar",
       "subtitle": "Vote on suggested appointment times",
       "behaviour": [
         "collaborative"
       ],
       "tags": [
-        "poll"
+        "poll",
+        "meeting"
       ]
     },
     {
       "xdcget": "webratte-shared-memo",
       "category": "office",
-      "subtitle": "Shared memo everyone can edit",
+      "subtitle": "Shared sticky notes everyone can edit",
       "behaviour": [
         "collaborative"
+      ],
+      "tags": [
+        "notes"
       ]
     },
     {
       "xdcget": "webratte-event-countdown",
-      "category": "organisation",
+      "category": "calendar",
       "subtitle": "Shared countdowns to upcoming events",
       "behaviour": [
         "collaborative"
+      ],
+      "tags": [
+        "events"
       ]
     },
     {
@@ -413,9 +528,12 @@
     {
       "xdcget": "nelson9608-calculator-xdc",
       "category": "tool",
-      "subtitle": "Simple calculator app",
+      "subtitle": "Simple everyday calculator",
       "behaviour": [
         "solo"
+      ],
+      "tags": [
+        "math"
       ]
     },
     {
