@@ -99,6 +99,7 @@ def write_app(app_id: str, data: bytes, meta: dict) -> dict:
             for f in (ROOT / "site" / "screenshots" / meta.get("screenshots", app_id)).glob("*")
             if f.suffix in {".png", ".jpg", ".webp"}
         ) if (ROOT / "site" / "screenshots" / meta.get("screenshots", app_id)).is_dir() else [],
+        "edition": meta.get("edition"),
         "xdc": f"apps/{app_id}.xdc",
         "icon": icon_path,
         "size": len(data),
@@ -170,7 +171,9 @@ def write_desktop_lock(apps: list[dict]) -> None:
             "tag_name": a["version"] or "",
             "url": base + a["xdc"],
             "date": a["released_at"] or "",
-            "description": f"{tagline}\n{a['description']}",
+            # desktop lists each edition separately, so say what this one is
+            "description": f"{tagline}\n{a['description']}"
+                           + (f" {a['edition']['label']}: {a['edition']['note']}" if a.get("edition") and a["edition"].get("note") else ""),
             "short_description": tagline,
             "source_code_url": a["source_code_url"],
             "name": a["name"],

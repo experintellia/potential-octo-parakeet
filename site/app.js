@@ -170,13 +170,43 @@ function heroCard(app) {
   return card;
 }
 
+// ---------- editions: variants of one app by the same author, shown as one entry ----------
+// apps.json lists every edition as its own app with `edition: {group, label, note, main}`.
+function groupEditions(apps) {
+  const out = [];
+  for (const a of apps) {
+    if (!a.edition) { out.push(a); continue; }
+    const gid = a.edition.group;
+    if (out.some((x) => x.id === gid)) continue;
+    const eds = apps.filter((x) => x.edition && x.edition.group === gid)
+      .map((x) => ({ id: x.id, label: x.edition.label, note: x.edition.note, main: !!x.edition.main, app: x }));
+    const main = eds.find((e) => e.main) || eds[0];
+    out.push({ ...main.app, id: gid, editions: eds, edition: main.id });
+  }
+  return out;
+}
+// The group's own fields (id, name, subtitle, description) stay; download, size, version and screenshots follow the edition.
+function withEdition(app, edId) {
+  if (!app.editions) return app;
+  const e = app.editions.find((x) => x.id === edId) || app.editions[0];
+  return { ...e.app, id: app.id, name: app.name, subtitle: app.subtitle, description: app.description,
+    editions: app.editions, edition: e.id };
+}
+function findApp(id) {
+  const direct = allApps.find((a) => a.id === id);
+  if (direct) return direct.editions ? withEdition(direct, direct.edition) : direct;
+  const group = allApps.find((a) => a.editions && a.editions.some((e) => e.id === id));
+  return group ? withEdition(group, id) : null;
+}
+
 function tile(app, rank) {
   return el("li", { class: "tile", role: "button", tabindex: "0", onclick: () => openDetail(app.id),
     onkeydown: (e) => { if (e.key === "Enter") openDetail(app.id); } },
     icon(app, 64),
     rank ? el("span", { class: "rank" }, String(rank)) : null,
     el("div", { class: "tile-text" }, el("b", {}, app.name), el("span", {}, subtitleOf(app))),
-    el("div", { class: "get-wrap" }, getButton(app), el("span", { class: "get-note" }, formatSize(app.size))),
+    el("div", { class: "get-wrap" }, getButton(app),
+      el("span", { class: "get-note" }, app.editions ? `${app.editions.length} editions` : formatSize(app.size))),
   );
 }
 
@@ -213,7 +243,8 @@ function renderSearch() {
   if (!q) return;
   const words = q.split(/\s+/);
   const hits = allApps.filter((app) => {
-    const hay = [app.name, app.subtitle, app.description, app.category, CATEGORY_LABEL[app.category], app.author, ...app.tags, ...app.detected_tags].join(" ").toLowerCase();
+    const hay = [app.name, app.subtitle, app.description, app.category, CATEGORY_LABEL[app.category], app.author, ...app.tags, ...app.detected_tags,
+      ...(app.editions || []).flatMap((e) => [e.app.name, e.label])].join(" ").toLowerCase();
     return words.every((w) => hay.includes(w));
   });
   $("#results-title").textContent = `${hits.length} result${hits.length === 1 ? "" : "s"}`;
@@ -221,6 +252,15 @@ function renderSearch() {
 }
 
 // ---------- detail view ----------
+function editionPicker(app) {
+  if (!app.editions) return null;
+  const cur = app.editions.find((e) => e.id === app.edition);
+  return el("section", { class: "editions" },
+    el("div", { class: "seg", role: "tablist", "aria-label": "Edition" },
+      ...app.editions.map((e) => el("button", { role: "tab", "aria-selected": String(e.id === app.edition),
+        onclick: () => renderDetail(withEdition(app, e.id)) }, e.label))),
+    cur.note ? el("p", { class: "ed-note" }, el("b", {}, `${cur.label}: `), cur.note) : null);
+}
 function detailView(app) {
   const stats = el("div", { class: "d-stats" },
     el("div", {}, catLink(app.category, el("small", {}, "Category"), catIcon(app.category, 28), el("span", {}, CATEGORY_LABEL[app.category] || capitalize(app.category)))),
@@ -256,6 +296,7 @@ function detailView(app) {
       el("div", { class: "d-title" }, el("h1", { id: "d-name" }, app.name), el("p", {}, subtitleOf(app)),
         app.author ? authorLink(app.author, "d-dev") : null,
         el("div", { class: "d-actions" }, getButton(app, "solid"), favButton(app), shareBtn))),
+    editionPicker(app),
     stats,
     shots,
     el("section", { class: "d-section" }, el("p", { class: "d-desc" }, capitalize(app.description))),
@@ -388,7 +429,8 @@ function showCategory(cat) {
 $("#cat-back").addEventListener("click", () => showCategory(null));
 
 function renderProfile() {
-  const favs = getFavs().map((id) => allApps.find((a) => a.id === id)).filter(Boolean);
+  // favourites saved before an app got editions point at an edition id
+  const favs = [...new Set(getFavs().map((id) => allApps.find((a) => a.id === id || (a.editions && a.editions.some((e) => e.id === id)))))].filter(Boolean);
   $("#fav-list").replaceChildren(...(favs.length ? favs.map((a) => tile(a))
     : [el("li", { class: "empty" }, "Tap the heart on an app to save it here.")]));
 }
@@ -412,8 +454,14 @@ function closeSheet() {
   else { hideSheets(); history.replaceState(null, "", location.pathname + location.search); }
 }
 
+function renderDetail(app) {
+  const y = $("#detail").scrollTop;
+  $("#detail-body").replaceChildren(...detailView(app).filter(Boolean));
+  $("#d-get-mini").href = app.xdc;
+  $("#detail").scrollTop = y;
+}
 function openDetail(id, push = true) {
-  const app = allApps.find((a) => a.id === id);
+  const app = findApp(id);
   if (!app) return;
   $("#detail-body").replaceChildren(...detailView(app).filter(Boolean));
   const mini = $("#d-get-mini");
@@ -446,7 +494,7 @@ async function loadApps() {
   try {
     const res = await fetch("apps.json", { cache: "no-cache" });
     const data = await res.json();
-    allApps = data.apps;
+    allApps = groupEditions(data.apps);
     developers = data.developers || {};
     renderHome();
     renderCategories();
