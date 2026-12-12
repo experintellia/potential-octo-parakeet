@@ -1,5 +1,5 @@
 {
-  "_comment": "Starting set: experintellia's own apps. The build fetches each repo's newest non-draft GitHub release that has the asset, and serves the .xdc from this site. Optional per entry: asset (file name, default: the release's only .xdc), name/description (override manifest/repo description), category, tags (curated), featured (true = editor's pick, shown first). subtitle: one-line tagline for tiles. screenshots: folder name under site/screenshots/ (default: app id). edition: groups variants of one app by the same author into one store entry ({group: shared id, label: short name for the switch, note: one line on what's different, main: true for the default edition}); Delta Chat Desktop still lists each edition separately.",
+  "_comment": "Starting set: experintellia's own apps. The build fetches each repo's newest non-draft GitHub release that has the asset, and serves the .xdc from this site. Optional per entry: asset (file name, default: the release's only .xdc), name/description (override manifest/repo description), category, tags (curated), featured (true = editor's pick, shown first). subtitle: one-line tagline for tiles. screenshots: folder name under site/screenshots/ (default: app id). edition: groups variants of one app by the same author into one store entry ({group: shared id, label: short name for the switch, note: one line on what's different, main: true for the default edition}); Delta Chat Desktop still lists each edition separately. behaviour: how the app behaves in a chat, shown publicly (collaborative, realtime, highscore, multiplayer, game:turn-based, game:realtime, solo, this-device-only, live-only); permission-like signals (sends-to-chat, imports-files, notifies) are review-only and never listed here. tags: extra topics/genres shown as chips (e.g. finance, education, game:strategy).",
   "developers_comment": "Optional per developer (GitHub name as key): donate = an https link to a donation page (Liberapay, Open Collective, Ko-fi, GitHub Sponsors, ...). Shown as a Donate button on the developer page and in each of their apps.",
   "developers": {
     "experintellia": {
@@ -11,19 +11,32 @@
       "repo": "experintellia/md-docs",
       "category": "office",
       "featured": true,
-      "subtitle": "Write markdown together, live"
+      "subtitle": "Write markdown together, live",
+      "behaviour": [
+        "collaborative",
+        "realtime"
+      ]
     },
     {
       "repo": "experintellia/Halvsies",
       "category": "organisation",
       "featured": true,
-      "subtitle": "Split bills with your group"
+      "subtitle": "Split bills with your group",
+      "behaviour": [
+        "collaborative"
+      ],
+      "tags": [
+        "finance"
+      ]
     },
     {
       "repo": "experintellia/ordered-shopping-list",
       "category": "organisation",
       "subtitle": "A shared shopping list, sorted by aisle",
-      "description": "A grouped shopping list for the whole chat, inspired by Apple's Reminders app. Items are sorted into aisles and can be shown as a list or as columns."
+      "description": "A grouped shopping list for the whole chat, inspired by Apple's Reminders app. Items are sorted into aisles and can be shown as a list or as columns.",
+      "behaviour": [
+        "collaborative"
+      ]
     },
     {
       "repo": "experintellia/data_dealer",
@@ -38,7 +51,14 @@
         "label": "Casual",
         "note": "Compressed graphics, smaller download.",
         "main": true
-      }
+      },
+      "behaviour": [
+        "highscore"
+      ],
+      "tags": [
+        "game:strategy",
+        "education"
+      ]
     },
     {
       "repo": "experintellia/data_dealer",
@@ -52,7 +72,14 @@
         "group": "data-dealer",
         "label": "HQ",
         "note": "Lossless graphics for big screens, bigger download."
-      }
+      },
+      "behaviour": [
+        "highscore"
+      ],
+      "tags": [
+        "game:strategy",
+        "education"
+      ]
     }
   ]
 }

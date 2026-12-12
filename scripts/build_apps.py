@@ -87,6 +87,7 @@ def write_app(app_id: str, data: bytes, meta: dict) -> dict:
         "description": meta.get("description", ""),
         "category": meta.get("category", "other"),
         "tags": meta.get("tags", []),
+        "behaviour": meta.get("behaviour", []),
         "detected_tags": info["detected_tags"],
         "source_code_url": info["manifest"].get("source_code_url") or meta.get("source_code_url"),
         "featured": bool(meta.get("featured")),
