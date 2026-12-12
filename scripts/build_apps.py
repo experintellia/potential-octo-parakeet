@@ -177,7 +177,7 @@ def write_desktop_lock(apps: list[dict]) -> None:
             "category": DESKTOP_CATEGORY.get(a["category"], "tool"),
             "cache_relname": f"{a['id']}.xdc",
             "size": a["size"],
-            "icon_relname": f"{a['id']}.png",
+            "icon_relname": a["icon"],  # path next to xdcget-lock.json, for when desktop loads icons from here
         })
     (ROOT / "site" / "xdcget-lock.json").write_text(json.dumps(lock, indent=2) + "\n")
 
