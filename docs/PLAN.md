@@ -60,6 +60,11 @@ Counterpoints raised there, worth keeping in mind:
 - Sorting and filters: featured, rating, recently updated, downloads, tags.
 - **Accounts and favourites** (later, not now): mark favourite apps on the website so they
   show at the top of your list in the app picker.
+- **AI-driven screenshots in the submission pipeline** (recommended mode): when an author provides
+  no screenshots, an AI agent opens the app in a headless browser, uses it a bit (types sample text
+  into an editor, adds list items, starts a game) and picks screens that show the app in use, instead
+  of an empty first screen. Needs an AI API token as a pipeline secret. Without a token the pipeline
+  falls back to today's "open once and take a picture". Shown with the same "taken automatically" note.
 - **Getting started list** (idea for later): a short "Best of webxdc" list for newcomers with
   good examples of what webxdc can do (shared docs, a poll, a calendar, a multiplayer game, ...),
   in case editor's picks grow too long to serve that purpose.
