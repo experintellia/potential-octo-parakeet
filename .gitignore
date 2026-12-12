@@ -2,3 +2,4 @@
 site/apps/
 site/apps.json
 __pycache__/
+site/xdcget-lock.json

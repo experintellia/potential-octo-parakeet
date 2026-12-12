@@ -12,9 +12,9 @@ on a real device. Nothing here has been tested on a phone yet; the test store's
 
 | Path | Android | iOS | Desktop |
 |---|---|---|---|
-| **Store set as Delta Chat's App Picker URL**, tap “Get” | ✅ should work (source) ❓ device test | ✅ should work (source) ❓ device test | ❓ not checked |
-| Browser/PWA download, then “open” the file | ❌ Delta Chat has no “open” handler for files | ❌ no document types registered | ✅ already works (per experintellia) |
-| Browser/PWA **Web Share API** with the `.xdc` | ❌ probably blocked by Chrome's file type allowlist ❓ | ❓ likely Delta Chat isn't offered in the share sheet | n/a |
+| **Store set as Delta Chat's App Picker URL**, tap “Get” | ✅ should work (source) ❓ device test | ✅ should work (source) ❓ device test | ✅ desktop reads `xdcget-lock.json` from the same URL (source) ❓ device test |
+| Browser/PWA download, then “open” the file | ❌ Delta Chat has no “open” handler for files | ❌ no document types registered (confirmed on device: Get downloads, Delta Chat doesn't open) | ✅ already works (per experintellia) |
+| Browser/PWA **Web Share API** with the `.xdc` | ❌ probably blocked by Chrome's file type allowlist ❓ | Safari allows sharing `.xdc` ✅; Delta Chat offered only *sometimes* ❓ which payload | n/a |
 | Download, then share from the Files app to Delta Chat | ✅ Delta Chat accepts any file via share ❓ file name kept? | ❓ maybe, depends on the type identifiers Files provides | n/a |
 
 So the store should be built to work **inside Delta Chat's app picker** first, and as a
@@ -89,12 +89,57 @@ for a “custom store” audience, but it's not a one-tap install from the open 
 - Installed (home screen) PWAs on iOS have had trouble with file downloads in the past. ❓ Test
   “Get” both in Safari and in the installed PWA.
 
+## Device test results
+
+### iOS 18.7, Safari (not installed as PWA), 2026-12-10
+
+- `navigator.share` and `navigator.canShare` exist. `canShare` says **yes** for a `.xdc` file with
+  `application/webxdc+zip`, `application/octet-stream` and `application/zip`, and for a `.zip`.
+  So Safari has no file type allowlist in the way; the open question is only whether Delta Chat
+  shows up in the share sheet. ✅
+- Tapping **Get** (plain link to `md-docs.xdc`) downloads the file but **does not open Delta Chat**.
+  ✅ Matches the source reading: Delta Chat registers no document type for `.xdc` on iOS.
+- Delta Chat **does show up, but only sometimes**, in both the "Open in" sheet and the share sheet.
+  Not yet known which payload makes it appear. Likely factors:
+  - the share extension only activates when *every* attachment conforms to image, audio, movie,
+    plain text or URL. A shared file usually only qualifies if iOS also attaches a
+    `public.file-url` (from the Files app) or the share is just a URL;
+  - when it appears for a URL share, Delta Chat would send a **link**, not the app. When it
+    receives a file URL ending in `.xdc`, its code marks it as a webxdc app;
+  - the MIME type Safari uses to pick the type identifier for a Web Share `File`.
+  The store's **Share lab** (in the test report box) now shares the same app as a `File` with
+  three MIME types, with a title, and as a plain URL, and logs each result.
+- Still to test: the Share lab variants (does Delta Chat appear, and does the app arrive as a
+  working mini app?), sharing the downloaded file from the Files app, the installed PWA, and the
+  App Picker URL path.
+
 ## 3. Desktop
 
 Delta Chat Desktop opens `.xdc` files, and dragging one from a file manager into a chat
 mostly works (not in the Flatpak build, which has a bug there). The store's “Get” link
-just downloads the file. Whether Desktop's app picker also takes a custom URL and intercepts
-`.xdc` links like mobile does isn't checked yet. ❓
+just downloads the file.
+
+**Desktop app picker** (deltachat-desktop `83310b2`, `packages/frontend/src/components/AppPicker/index.tsx`) ✅
+- The URL can be changed: *Settings → Advanced → (experimental) App Picker URL*
+  (`appStoreBaseUrl`, default `https://apps.testrun.org/`). A trailing slash is added if missing.
+- Unlike mobile, it doesn't show a web page. It fetches **`<url>/xdcget-lock.json`** through the
+  core and renders its own native list. So the *same* store URL works for desktop and mobile, as
+  long as `xdcget-lock.json` sits next to `index.html`. Our build writes that file.
+- **Sorting:** the list is always sorted by `date`, newest first. File order is ignored.
+  Editor's picks can only be pinned to the top by giving them newer dates.
+  Search re-orders by relevance (author, name prefix, name, short description).
+- **Categories:** only the tabs *home* (everything), *tool* and *game*. Other categories only
+  show under home. Our build maps everything except games to `tool`.
+- **Icons are always loaded from the default store** (`apps.testrun.org/<icon_relname>`), never
+  from the custom URL, so our apps show without icons (unless that path happens to exist there).
+- **Download:** for a custom store it downloads `url` from the list entry through the core and
+  saves it as `cache_relname`, then attaches it to the chat.
+- Fields it reads: `app_id, tag_name, url, date, description, short_description?,
+  source_code_url (must be a valid URL, the author is taken from its path), name, category,
+  cache_relname, size, icon_relname`.
+
+Upstream ideas for desktop: respect the list order (or a `featured`/`rank` field), and load icons
+from the configured store.
 
 ## What would make one-tap install from the open web possible (upstream ideas)
 

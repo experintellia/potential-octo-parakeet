@@ -28,7 +28,7 @@ dragging them in from a file browser mostly works, except in the Flatpak build.)
   with a “Get” link, a “Share…” button (Web Share API with files) and a
   platform test report you can copy.
 - `scripts/build_apps.py`: fetches the catalog releases, writes
-  `site/apps.json`, and tags each app by detected webxdc API usage (a first sketch of
+  `site/apps.json` and `site/xdcget-lock.json` (the list Delta Chat Desktop's app picker reads), and tags each app by detected webxdc API usage (a first sketch of
   the tagging idea: it shows an API is called, not that the feature is good).
 - `.github/workflows/pages.yml`: builds and deploys `site/` to GitHub Pages on push to `main`
   and once a day, so new app releases show up.
@@ -36,8 +36,9 @@ dragging them in from a file browser mostly works, except in the Flatpak build.)
 What works where, what we found in the Delta Chat sources and what still needs testing on
 real phones: [docs/delta-chat-xdc-handling.md](docs/delta-chat-xdc-handling.md).
 
-**Short version:** the most promising path on both Android and iOS is to point
-Delta Chat's own app picker at this store (*Settings → Advanced → App Picker URL*).
+**Short version:** point Delta Chat's own app picker at this store
+(*Settings → Advanced → App Picker URL*). The same URL works on Android, iOS (they show the
+page) and Desktop (it reads `xdcget-lock.json` from it).
 Opening the store as a standalone PWA in a phone browser and handing a `.xdc` to
 Delta Chat is much shakier.
 

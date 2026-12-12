@@ -1,4 +1,4 @@
-// xdc test store: plain JS, no build step.
+// xdc store: plain JS, no build step. App-store style home, detail view and setup sheets.
 // Keep this page free of in-page navigation (only .xdc links and external links):
 // inside Delta Chat's Android app picker every non-.xdc navigation is opened in the
 // external browser, and on iOS only same-host navigation is allowed.
@@ -64,22 +64,6 @@ function renderReport() {
   $("#report").textContent = lines.join("\n");
 }
 
-function renderContext() {
-  let html;
-  if (env.probablyDeltaChatPicker) {
-    html = `<b>You seem to be inside Delta Chat's app picker.</b> Tap <b>Get</b> to attach an app to the chat.`;
-  } else if (env.isAndroid) {
-    html = `<b>Android browser.</b> <b>Get</b> downloads the .xdc. <b>Share</b> tries to hand it to Delta Chat via the share sheet` +
-      (!shareApi["navigator.share"] ? ` but this browser has no Web Share API.` : bestShareMime ? "." : ` but this browser says it can't share .xdc files.`) +
-      ` The app picker setup below is the most reliable path.`;
-  } else if (env.isIOS) {
-    html = `<b>iOS.</b> <b>Share</b> tries the share sheet; <b>Get</b> downloads to Files. Delta Chat may not show up as a target (see docs). The app picker setup below is the most reliable path.`;
-  } else {
-    html = `<b>Desktop.</b> <b>Get</b> downloads the .xdc; open it with Delta Chat Desktop or drag it into a chat.`;
-  }
-  $("#context").innerHTML = html;
-}
-
 // ---------- apps ----------
 // navigator.share() needs a fresh user gesture. Safari in particular rejects it if we
 // await a network fetch first, so the .xdc files are fetched ahead of time.
@@ -112,79 +96,250 @@ async function shareApp(app) {
   }
 }
 
-function tagEl(text, detected) {
-  const s = document.createElement("span");
-  s.className = "tag" + (detected ? " detected" : "");
-  s.textContent = text;
-  if (detected) s.title = "detected from webxdc API usage in the source";
-  return s;
-}
-
-function renderApps(apps) {
-  const ul = $("#apps");
-  ul.innerHTML = "";
-  for (const app of apps) {
-    const li = document.createElement("li");
-    li.className = "app";
-
-    const img = document.createElement("img");
-    img.src = app.icon || "icons/icon-192.png";
-    img.alt = "";
-    li.append(img);
-
-    const body = document.createElement("div");
-    const h = document.createElement("h3");
-    h.textContent = app.name;
-    const p = document.createElement("p");
-    p.textContent = app.description;
-    const tags = document.createElement("div");
-    tags.className = "tags";
-    tags.append(tagEl(app.category, false));
-    for (const t of app.tags) tags.append(tagEl(t, false));
-    for (const t of app.detected_tags) tags.append(tagEl(t, true));
-
-    const actions = document.createElement("div");
-    actions.className = "actions";
-    // Plain link, no `download` attribute: Delta Chat's picker intercepts navigations to *.xdc.
-    const get = document.createElement("a");
-    get.className = "get";
-    get.href = app.xdc;
-    get.textContent = "Get";
-    get.addEventListener("click", () => note(`get ${app.id}: tapped link ${app.xdc}`));
-    actions.append(get);
-
-    if (shareApi["navigator.share"] && !env.probablyDeltaChatPicker) {
-      const share = document.createElement("button");
-      share.className = "secondary";
-      share.textContent = "Share…";
-      share.addEventListener("click", () => shareApp(app));
-      actions.append(share);
-      // Big apps aren't preloaded (Data Dealer HQ is ~14 MiB); for those, Share fetches on tap,
-      // which Chrome usually tolerates and Safari may reject for lack of a fresh user gesture.
-      if (app.size < PRELOAD_LIMIT) preload(app);
-    }
-    const size = document.createElement("span");
-    size.className = "hint";
-    const kb = app.size / 1024;
-    size.textContent = [app.version, app.released, kb > 1024 ? `${(kb / 1024).toFixed(1)} MB` : `${kb.toFixed(0)} KB`]
-      .filter(Boolean).join(" · ");
-    actions.append(size);
-
-    body.append(h, p, tags, actions);
-    li.append(body);
-    ul.append(li);
+// ---------- helpers ----------
+const CATEGORY_LABEL = { office: "Office & Documents", organisation: "Organisation", game: "Games", tool: "Tools", other: "Other" };
+const FEATURES = {
+  realtime: ["⚡", "Realtime", "Changes show up instantly for everyone who has it open."],
+  "shared-state": ["👥", "Shared with the chat", "Everyone in the chat works on the same data."],
+  "send-to-chat": ["📤", "Sends to chat", "Can post files or messages into the chat."],
+  "file-import": ["📥", "Imports files", "Can open files from your device."],
+};
+const el = (tag, props = {}, ...kids) => {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) {
+    if (k === "class") e.className = v;
+    else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+    else if (v !== undefined && v !== null) e.setAttribute(k, v);
   }
+  e.append(...kids.filter((k) => k !== null && k !== undefined));
+  return e;
+};
+function formatSize(bytes) {
+  const kb = bytes / 1024;
+  return kb > 1024 ? `${(kb / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(kb))} KB`;
 }
+const capitalize = (t) => (t ? t[0].toUpperCase() + t.slice(1) : t);
+const subtitleOf = (app) => app.subtitle || capitalize(app.description.split(". ")[0]);
+const iconOf = (app) => app.icon || "icons/icon-192.png";
+function icon(app, size) {
+  return el("img", { class: "icon", src: iconOf(app), alt: "", width: size, height: size, loading: "lazy" });
+}
+
+// Plain link, no `download` attribute: Delta Chat's app picker intercepts navigations to *.xdc.
+function getButton(app, extraClass = "") {
+  return el("a", {
+    class: `get ${extraClass}`.trim(), href: app.xdc, "aria-label": `Get ${app.name}`,
+    onclick: (e) => { e.stopPropagation(); note(`get ${app.id}: tapped link ${app.xdc}`); },
+  }, "Get");
+}
+
+// ---------- home ----------
+let allApps = [];
+
+function heroCard(app) {
+  const card = el("div", { class: "hero-card", role: "button", tabindex: "0", "aria-label": app.name,
+    onclick: () => openDetail(app.id),
+    onkeydown: (e) => { if (e.key === "Enter") openDetail(app.id); } });
+  const bg = el("div", { class: "hero-bg" });
+  bg.style.backgroundImage = `url("${iconOf(app)}")`;
+  card.append(
+    bg,
+    el("span", { class: "hero-label" }, "Editor's pick"),
+    el("div", { class: "hero-title" }, subtitleOf(app)),
+    app.screenshots[0] ? el("img", { class: "hero-shot", src: app.screenshots[0], alt: "" }) : null,
+    el("div", { class: "hero-foot" }, icon(app, 52), el("div", { class: "meta" }, el("b", {}, app.name), el("span", {}, CATEGORY_LABEL[app.category] || capitalize(app.category))), getButton(app)),
+  );
+  card.querySelector(".hero-foot .icon").style.cssText = "width:52px;height:52px";
+  return card;
+}
+
+function tile(app, rank) {
+  return el("li", { class: "tile", role: "button", tabindex: "0", onclick: () => openDetail(app.id),
+    onkeydown: (e) => { if (e.key === "Enter") openDetail(app.id); } },
+    icon(app, 64),
+    rank ? el("span", { class: "rank" }, String(rank)) : null,
+    el("div", { class: "tile-text" }, el("b", {}, app.name), el("span", {}, subtitleOf(app))),
+    el("div", { class: "get-wrap" }, getButton(app), el("span", { class: "get-note" }, formatSize(app.size))),
+  );
+}
+
+function renderHome() {
+  const picks = allApps.filter((a) => a.featured);
+  const heroApps = picks.length ? picks : allApps.slice(0, 3);
+  $("#hero").replaceChildren(...heroApps.map(heroCard));
+  $("#hero-dots").replaceChildren(...heroApps.map((_, i) => el("span", { class: i === 0 ? "on" : "" })));
+  $("#hero").onscroll = () => {
+    const track = $("#hero");
+    const i = Math.round(track.scrollLeft / (track.firstElementChild?.offsetWidth + 14 || 1));
+    [...$("#hero-dots").children].forEach((d, j) => d.classList.toggle("on", j === i));
+  };
+
+  const byCat = new Map();
+  for (const a of allApps) byCat.set(a.category, [...(byCat.get(a.category) || []), a]);
+  $("#rows").replaceChildren(...[...byCat].map(([cat, apps]) => {
+    const track = el("ul", { class: "row-track" }, ...apps.map((a) => tile(a)));
+    track.style.setProperty("--rows", Math.min(3, apps.length));
+    return el("section", { class: "block" },
+      el("div", { class: "block-head" }, el("h2", {}, CATEGORY_LABEL[cat] || capitalize(cat)), el("span", { class: "sub" }, `${apps.length} app${apps.length === 1 ? "" : "s"}`)),
+      track);
+  }));
+
+  // "All apps": editor's picks first, then newest (apps.json is already in that order)
+  $("#chart").replaceChildren(...allApps.map((a, i) => tile(a, i + 1)));
+}
+
+function renderSearch() {
+  const q = $("#search").value.trim().toLowerCase();
+  $("#browse").hidden = q !== "";
+  $("#results").hidden = q === "";
+  if (!q) return;
+  const words = q.split(/\s+/);
+  const hits = allApps.filter((app) => {
+    const hay = [app.name, app.subtitle, app.description, app.category, CATEGORY_LABEL[app.category], app.author, ...app.tags, ...app.detected_tags].join(" ").toLowerCase();
+    return words.every((w) => hay.includes(w));
+  });
+  $("#results-title").textContent = `${hits.length} result${hits.length === 1 ? "" : "s"}`;
+  $("#results-list").replaceChildren(...(hits.length ? hits.map((a) => tile(a)) : [el("li", { class: "empty" }, "No apps match your search.")]));
+}
+
+// ---------- detail view ----------
+function detailView(app) {
+  const stats = el("div", { class: "d-stats" },
+    el("div", {}, el("small", {}, "Category"), el("b", {}, CATEGORY_LABEL[app.category] || capitalize(app.category))),
+    el("div", {}, el("small", {}, "Size"), el("b", {}, formatSize(app.size))),
+    el("div", {}, el("small", {}, "Version"), el("b", {}, app.version || "–"), el("span", {}, app.released || "")),
+  );
+  const shots = app.screenshots.length
+    ? el("div", { class: "shots" }, ...app.screenshots.map((src, i) => el("img", { src, alt: `${app.name} screenshot ${i + 1}`, loading: "lazy" })))
+    : null;
+  const feats = [...new Set(app.detected_tags)].filter((t) => FEATURES[t]);
+  const features = feats.length
+    ? el("section", { class: "d-section" }, el("h3", {}, "Works with your chat"),
+      el("div", { class: "features" }, ...feats.map((t) => {
+        const [fi, title, text] = FEATURES[t];
+        return el("div", { class: "feature" }, el("span", { class: "fi" }, fi), el("div", {}, el("b", {}, title), el("span", {}, text)));
+      })),
+      el("p", { class: "muted", style: "font-size:13px" }, "Detected from the webxdc features the app's code uses. Not yet verified by a reviewer."))
+    : null;
+  const shareBtn = shareApi["navigator.share"] && !env.probablyDeltaChatPicker
+    ? el("button", { class: "share-btn", onclick: () => shareApp(app) }, "Share…")
+    : null;
+  if (shareBtn && app.size < PRELOAD_LIMIT) preload(app);
+  const info = el("dl", { class: "info" },
+    ...[["Developer", app.author], ["Category", CATEGORY_LABEL[app.category] || capitalize(app.category)], ["Version", app.version],
+      ["Released", app.released], ["Size", formatSize(app.size)]]
+      .filter(([, v]) => v).map(([k, v]) => el("div", {}, el("dt", {}, k), el("dd", {}, v))),
+    app.source_code_url ? el("div", {}, el("dt", {}, "Source code"), el("dd", {}, el("a", { href: app.source_code_url }, app.source_code_url.replace(/^https?:\/\//, "")))) : null,
+  );
+  return [
+    el("div", { class: "d-head" }, icon(app, 118),
+      el("div", { class: "d-title" }, el("h1", { id: "d-name" }, app.name), el("p", {}, subtitleOf(app)),
+        el("div", { class: "d-actions" }, getButton(app, "solid"), shareBtn))),
+    stats,
+    shots,
+    el("section", { class: "d-section" }, el("p", { class: "d-desc" }, capitalize(app.description))),
+    features,
+    el("section", { class: "d-section" }, el("h3", {}, "Information"), info),
+  ];
+}
+
+// Sheets open with history.pushState (no page navigation, so it is safe in Delta Chat's picker)
+// and close with the system back button / gesture.
+let openSheet = null;
+function showSheet(id, state) {
+  for (const s of document.querySelectorAll(".sheet")) s.hidden = s.id !== id;
+  document.body.classList.add("locked");
+  openSheet = id;
+  if (state) history.pushState(state, "", state.hash);
+}
+function hideSheets() {
+  for (const s of document.querySelectorAll(".sheet")) s.hidden = true;
+  document.body.classList.remove("locked");
+  openSheet = null;
+}
+function closeSheet() {
+  if (history.state && history.state.sheet) history.back();
+  else { hideSheets(); history.replaceState(null, "", location.pathname + location.search); }
+}
+
+function openDetail(id, push = true) {
+  const app = allApps.find((a) => a.id === id);
+  if (!app) return;
+  $("#detail-body").replaceChildren(...detailView(app).filter(Boolean));
+  const mini = $("#d-get-mini");
+  mini.href = app.xdc;
+  mini.classList.remove("show");
+  $("#detail").scrollTop = 0;
+  showSheet("detail", push ? { sheet: "detail", app: id, hash: `#app/${id}` } : null);
+}
+$("#detail").addEventListener("scroll", () => $("#d-get-mini").classList.toggle("show", $("#detail").scrollTop > 140));
+$("#d-get-mini").addEventListener("click", () => note("get (mini button)"));
+$("#detail-back").addEventListener("click", closeSheet);
+for (const b of document.querySelectorAll("[data-close]")) b.addEventListener("click", closeSheet);
+window.addEventListener("popstate", (e) => {
+  const st = e.state;
+  if (st && st.sheet === "detail") openDetail(st.app, false);
+  else if (st && st.sheet) showSheet(st.sheet);
+  else hideSheets();
+});
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && openSheet) closeSheet(); });
+// links like …/#app/md-docs pasted into an already open store
+window.addEventListener("hashchange", () => {
+  const m = location.hash.match(/^#app\/(.+)$/);
+  if (m && !(history.state && history.state.sheet)) openDetail(decodeURIComponent(m[1]), false);
+});
 
 async function loadApps() {
   try {
     const res = await fetch("apps.json", { cache: "no-cache" });
     const data = await res.json();
-    renderApps(data.apps);
+    allApps = data.apps;
+    renderHome();
+    setupShareLab(data.apps);
+    const m = location.hash.match(/^#app\/(.+)$/);
+    if (m) openDetail(decodeURIComponent(m[1]), false);
   } catch (e) {
-    $("#apps").innerHTML = "<li>Could not load apps.</li>";
+    $("#chart").replaceChildren(el("li", { class: "empty" }, "Could not load apps."));
     note(`apps.json: ${e}`);
   }
+}
+
+// ---------- share lab: find out which share payload makes Delta Chat show up ----------
+const SHARE_VARIANTS = [
+  ["file webxdc+zip", (blob, app) => ({ files: [new File([blob], `${app.id}.xdc`, { type: "application/webxdc+zip" })] })],
+  ["file octet-stream", (blob, app) => ({ files: [new File([blob], `${app.id}.xdc`, { type: "application/octet-stream" })] })],
+  ["file zip", (blob, app) => ({ files: [new File([blob], `${app.id}.xdc`, { type: "application/zip" })] })],
+  ["file + title", (blob, app) => ({ files: [new File([blob], `${app.id}.xdc`, { type: "application/webxdc+zip" })], title: app.name })],
+  ["url of .xdc", (blob, app) => ({ url: new URL(app.xdc, location.href).href })],
+];
+let labBlob = null;
+async function setupShareLab(apps) {
+  if (!shareApi["navigator.share"] || env.probablyDeltaChatPicker) return;
+  const app = apps.find((a) => a.id === "ordered-shopping-list") || apps.reduce((a, b) => (a.size <= b.size ? a : b));
+  try {
+    labBlob = await (await fetch(app.xdc)).blob();
+  } catch (e) {
+    note(`share lab: ${e}`);
+    return;
+  }
+  const box = $("#share-lab-buttons");
+  for (const [label, make] of SHARE_VARIANTS) {
+    const b = document.createElement("button");
+    b.className = "secondary small";
+    b.textContent = label;
+    b.addEventListener("click", async () => {
+      const data = make(labBlob, app);
+      const can = navigator.canShare ? navigator.canShare(data) : "n/a";
+      try {
+        await navigator.share(data);
+        note(`lab ${label}: canShare=${can}, shared (which app? did it arrive as a working app?)`);
+      } catch (e) {
+        note(`lab ${label}: canShare=${can}, ${e.name}: ${e.message}`);
+      }
+    });
+    box.append(b);
+  }
+  $("#share-lab").hidden = false;
 }
 
 // ---------- copy helpers ----------
@@ -208,6 +363,7 @@ window.addEventListener("beforeinstallprompt", (e) => {
   e.preventDefault();
   deferredPrompt = e;
   $("#install").hidden = false;
+  $("#install-box").hidden = false;
 });
 $("#install").addEventListener("click", async () => {
   if (!deferredPrompt) return;
@@ -218,13 +374,32 @@ $("#install").addEventListener("click", async () => {
   $("#install").hidden = true;
 });
 window.addEventListener("appinstalled", () => note("installed as PWA"));
-if (env.isIOS && !env.standalone && !env.iosWebView) $("#ios-install").hidden = false;
+if (env.isIOS && !env.standalone && !env.iosWebView) {
+  $("#ios-install").hidden = false;
+  $("#install-box").hidden = false;
+}
+
+// ---------- setup sheet ----------
+function setupSetup() {
+  const mine = env.isAndroid || env.isIOS ? "mobile" : "desktop";
+  document.querySelector(`.platform[data-platform="${mine}"]`).classList.add("mine");
+  // The banner shows in the browser while the store isn't installed as an app;
+  // inside Delta Chat's app picker it would make no sense.
+  $("#setup-banner").hidden = env.probablyDeltaChatPicker || env.standalone;
+  const open = () => showSheet("setup", { sheet: "setup", hash: "#setup" });
+  $("#setup-banner").addEventListener("click", open);
+  $("#open-setup").addEventListener("click", open);
+  $("#open-test").addEventListener("click", () => showSheet("test", { sheet: "test", hash: "#test" }));
+  if (env.probablyDeltaChatPicker) $("#open-setup").hidden = true;
+}
 
 // ---------- init ----------
 const pickerUrl = new URL("./", location.href).href;
 $("#picker-url").textContent = pickerUrl;
 $("#copy-url").addEventListener("click", (e) => copy(pickerUrl, e.target));
 $("#copy-report").addEventListener("click", (e) => copy($("#report").textContent, e.target));
+$("#search").addEventListener("input", renderSearch);
+setupSetup();
 
 // Skip the service worker inside Delta Chat's picker: there all requests are
 // proxied by the app, and an offline cache adds nothing but confusion.
@@ -232,6 +407,5 @@ if ("serviceWorker" in navigator && !env.probablyDeltaChatPicker) {
   navigator.serviceWorker.register("sw.js").catch((e) => note(`service worker failed: ${e}`));
 }
 
-renderContext();
 renderReport();
 loadApps();

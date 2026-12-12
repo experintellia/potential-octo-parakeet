@@ -58,6 +58,8 @@ Counterpoints raised there, worth keeping in mind:
   realtime-only multiplayer experience.
 - **Curated collections** next to the automatic tags, e.g. "Best for families", "Party games".
 - Sorting and filters: featured, rating, recently updated, downloads, tags.
+- **Accounts and favourites** (later, not now): mark favourite apps on the website so they
+  show at the top of your list in the app picker.
 - **Download counts** as a popularity signal: count each “Get” per app and version
   (total and last 30 days), show it on the listing and use it for sorting. Privacy-friendly:
   only aggregate counters, no IPs or user identifiers stored. Downloads through Delta Chat's
@@ -72,6 +74,10 @@ Counterpoints raised there, worth keeping in mind:
 - **Submission pipeline**: submit a repo or release URL → fetch the `.xdc` → validate
   (manifest, size, icon) → detect API usage → queue for review → publish.
   Could reuse or extend xdcget's source list format.
+- **Automatic screenshots** when the author provides none: run the `.xdc` headless with a fake
+  `webxdc.js` (same harness as the reviewer simulator), optionally with a few scripted steps or
+  sample data, and capture phone-sized screenshots for the store listing. Authors and reviewers
+  can replace them later.
 - **Updates are reviewed again** by default (recommended). A store owner can choose to skip
   re-review, e.g. for trusted authors.
 - **Review-only flags**: problems like attempted network access (blocked by the messenger
