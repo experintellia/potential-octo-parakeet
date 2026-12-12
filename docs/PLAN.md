@@ -60,6 +60,9 @@ Counterpoints raised there, worth keeping in mind:
 - Sorting and filters: featured, rating, recently updated, downloads, tags.
 - **Accounts and favourites** (later, not now): mark favourite apps on the website so they
   show at the top of your list in the app picker.
+- **Getting started list** (idea for later): a short "Best of webxdc" list for newcomers with
+  good examples of what webxdc can do (shared docs, a poll, a calendar, a multiplayer game, ...),
+  in case editor's picks grow too long to serve that purpose.
 - **Download counts** as a rough popularity signal, for two things: developers see which apps
   people use and can focus on them, and visitors get an idea how relevant an app is.
   - **Never publish exact numbers.** Only relative signals: a ranking, or buckets such as

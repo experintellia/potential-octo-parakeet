@@ -240,7 +240,8 @@
       "subtitle": "Polls with multiple questions and answers",
       "behaviour": [
         "collaborative"
-      ]
+      ],
+      "featured": true
     },
     {
       "xdcget": "mestermim-scientific-calculator",
@@ -334,7 +335,11 @@
     {
       "xdcget": "webxdc-calendar",
       "category": "calendar",
-      "subtitle": "Shared calendar for chat events"
+      "subtitle": "Shared calendar for chat events",
+      "featured": true,
+      "behaviour": [
+        "collaborative"
+      ]
     },
     {
       "xdcget": "stbaeumer-meet-up",
@@ -548,7 +553,8 @@
       ],
       "tags": [
         "game:action"
-      ]
+      ],
+      "featured": true
     },
     {
       "xdcget": "pea-webxdcfishing",
@@ -556,6 +562,10 @@
       "subtitle": "Fish in 3D with other players",
       "tags": [
         "game:simulation"
+      ],
+      "featured": true,
+      "behaviour": [
+        "multiplayer"
       ]
     },
     {
@@ -677,6 +687,9 @@
       "subtitle": "Fast-paced Tetris-inspired puzzle",
       "tags": [
         "game:puzzle"
+      ],
+      "behaviour": [
+        "highscore"
       ]
     },
     {
@@ -749,7 +762,8 @@
       ],
       "tags": [
         "game:board"
-      ]
+      ],
+      "featured": true
     },
     {
       "xdcget": "arcanecircle-mah",
