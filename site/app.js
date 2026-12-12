@@ -98,7 +98,7 @@ async function shareApp(app) {
 
 // ---------- helpers ----------
 const CATEGORY_LABEL = { game: "Games", organisation: "Lists & Tasks", calendar: "Calendar & Time", office: "Docs & Notes",
-  poll: "Polls & Decisions", tool: "Utilities", media: "Music & Creative", retro: "Emulators & Retro", dev: "Developer Tools",
+  finance: "Finance", poll: "Polls & Decisions", tool: "Utilities", media: "Music & Creative", retro: "Emulators & Retro", dev: "Developer Tools",
   other: "Other" };
 // category icons (24x24, filled, same style as the tab bar); every category gets its own colour and glyph
 const CATEGORY_ICON = {
@@ -106,6 +106,7 @@ const CATEGORY_ICON = {
   organisation: ["#0d9488", "M4 4h3v3H4V4Zm5 .5h11v2H9v-2ZM4 10.5h3v3H4v-3Zm5 .5h11v2H9v-2ZM4 17h3v3H4v-3Zm5 .5h11v2H9v-2Z"],
   calendar: ["#dc2626", "M7 2v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2V2h-2v2H9V2H7Zm-2 7h14v11H5V9Zm7 1.5a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm-.75 1.5h1.5v2.2l1.6 1-.75 1.3-2.35-1.4V12Z"],
   game: ["#db2777", "M7.5 6h9A5.5 5.5 0 0 1 22 11.5v1.2a4.3 4.3 0 0 1-7.6 2.8L13.5 14.5h-3l-.9 1a4.3 4.3 0 0 1-7.6-2.8v-1.2A5.5 5.5 0 0 1 7.5 6ZM7 9v2H5v2h2v2h2v-2h2v-2H9V9H7Zm9.5 0a1.25 1.25 0 1 0 0 2.5 1.25 1.25 0 0 0 0-2.5Zm-2 3a1.25 1.25 0 1 0 0 2.5 1.25 1.25 0 0 0 0-2.5Z"],
+  finance: ["#16a34a", "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm1 4v1.1c1.6.3 2.8 1.3 3 2.9h-2c-.1-.7-.8-1.2-2-1.2-1.3 0-2 .5-2 1.2 0 .6.4 1 2.3 1.4 2.4.5 3.9 1.3 3.9 3.3 0 1.6-1.2 2.7-3.2 3V19h-2v-1.3c-1.8-.3-3.1-1.4-3.2-3.1h2c.1.8.9 1.4 2.3 1.4 1.5 0 2.1-.6 2.1-1.3 0-.7-.5-1.1-2.3-1.5-2.2-.5-3.8-1.2-3.8-3.2 0-1.5 1.2-2.6 2.9-2.9V6h2Z"],
   poll: ["#ca8a04", "M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm2 10v4h2v-4H7Zm4-6v10h2V7h-2Zm4 3v7h2v-7h-2Z"],
   tool: ["#ea580c", "M21.7 6.3a6 6 0 0 1-8 7.2l-6.8 6.8a2.4 2.4 0 0 1-3.4-3.4l6.8-6.8a6 6 0 0 1 7.2-8l-3.6 3.6.6 3 3 .6 3.6-3.6.6.6Z"],
   media: ["#9333ea", "M20 3v12.5a3.5 3.5 0 1 1-2-3.16V7.3l-8 1.6v8.6a3.5 3.5 0 1 1-2-3.16V5l12-2Z"],

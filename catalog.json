@@ -19,14 +19,11 @@
     },
     {
       "repo": "experintellia/Halvsies",
-      "category": "organisation",
+      "category": "finance",
       "featured": true,
       "subtitle": "Split bills with your group",
       "behaviour": [
         "collaborative"
-      ],
-      "tags": [
-        "finance"
       ]
     },
     {
@@ -228,11 +225,8 @@
     },
     {
       "xdcget": "bespinas-divvy-bill",
-      "category": "organisation",
-      "subtitle": "Split shared expenses with your group",
-      "tags": [
-        "finance"
-      ]
+      "category": "finance",
+      "subtitle": "Split shared expenses with your group"
     },
     {
       "xdcget": "davidsm10-poll",
@@ -418,11 +412,12 @@
       "category": "tool",
       "subtitle": "Sync and share files in a chat",
       "behaviour": [
-        "solo"
+        "collaborative"
       ],
       "tags": [
         "files"
-      ]
+      ],
+      "featured": true
     },
     {
       "xdcget": "durian-river",
