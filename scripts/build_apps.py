@@ -179,6 +179,23 @@ def write_desktop_lock(apps: list[dict]) -> None:
     (ROOT / "site" / "xdcget-lock.json").write_text(json.dumps(lock, indent=2) + "\n")
 
 
+def load_developers(apps: list[dict]) -> dict:
+    """Per-developer extras from catalog.json, only for developers who have apps here."""
+    catalog = json.loads((ROOT / "catalog.json").read_text())
+    authors = {a["author"] for a in apps}
+    out = {}
+    for name, info in catalog.get("developers", {}).items():
+        if name not in authors:
+            continue
+        donate = (info.get("donate") or "").strip()
+        if donate and not donate.startswith("https://"):
+            print(f"warning: {name}: donate link must start with https://, ignored", file=sys.stderr)
+            donate = ""
+        if donate:
+            out[name] = {"donate": donate}
+    return out
+
+
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     apps = build_catalog_apps()
@@ -187,7 +204,7 @@ def main() -> None:
     # editor's picks first, then newest release first
     apps = [a for a in apps if a["featured"]] + sorted(
         (a for a in apps if not a["featured"]), key=lambda a: a["released_at"] or "", reverse=True)
-    (ROOT / "site" / "apps.json").write_text(json.dumps({"apps": apps}, indent=2) + "\n")
+    (ROOT / "site" / "apps.json").write_text(json.dumps({"apps": apps, "developers": load_developers(apps)}, indent=2) + "\n")
     write_desktop_lock(apps)
 
 
