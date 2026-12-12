@@ -99,7 +99,7 @@ def write_app(app_id: str, data: bytes, meta: dict) -> dict:
         "screenshots": sorted(
             f"screenshots/{meta.get('screenshots', app_id)}/{f.name}"
             for f in (ROOT / "site" / "screenshots" / meta.get("screenshots", app_id)).glob("*")
-            if f.suffix in {".png", ".jpg", ".webp"}
+            if f.suffix in {".png", ".jpg", ".webp", ".gif"}
         ) if (ROOT / "site" / "screenshots" / meta.get("screenshots", app_id)).is_dir() else [],
         "edition": meta.get("edition"),
         "xdc": f"apps/{app_id}.xdc",
@@ -144,6 +144,56 @@ def official_description_for_repo(html_url: str) -> str:
     return ""
 
 
+IMG_RE = re.compile(r"""!\[[^\]]*\]\(\s*<?([^)\s>]+)>?[^)]*\)|<img[^>]*?src=["']([^"']+)["']""", re.I)
+SKIP_IMG = re.compile(r"icon|logo|badge|banner|shields\.io|avatar|qr|button|sponsor|donate|liberapay|ko-fi|\.svg(\?|$)", re.I)
+
+
+def readme_urls(source_code_url: str) -> list[tuple[str, str]]:
+    """(readme url, base url for relative paths) candidates for GitHub and Codeberg repos."""
+    m = re.match(r"https://(github\.com|codeberg\.org)/([^/]+)/([^/#?]+)", source_code_url or "")
+    if not m:
+        return []
+    host, owner, repo = m.group(1), m.group(2), m.group(3).removesuffix(".git")
+    names = ("README.md", "Readme.md", "readme.md")
+    if host == "github.com":
+        base = f"https://raw.githubusercontent.com/{owner}/{repo}/HEAD/"
+        return [(base + n, base) for n in names]
+    return [(f"https://codeberg.org/{owner}/{repo}/raw/branch/{b}/{n}", f"https://codeberg.org/{owner}/{repo}/raw/branch/{b}/")
+            for b in ("main", "master") for n in names]
+
+
+def readme_screenshots(app_id: str, source_code_url: str, limit: int = 3) -> str | None:
+    """Copy the screenshots an author shows in their README into site/screenshots/readme/<id>/.
+    Returns the screenshots folder name, or None if there are none (then an automatic one is made)."""
+    for readme_url, base in readme_urls(source_code_url):
+        try:
+            text = http_get(readme_url, accept="text/plain").decode("utf-8", "replace")
+        except Exception:
+            continue
+        srcs = [a or b for a, b in IMG_RE.findall(text)]
+        srcs = [u for u in srcs if not SKIP_IMG.search(u)]
+        out = ROOT / "site" / "screenshots" / "readme" / app_id
+        n = 0
+        for src in dict.fromkeys(srcs):
+            url = src if src.startswith("https://") else base + src.removeprefix("./").lstrip("/")
+            ext = pathlib.PurePosixPath(url.split("?")[0]).suffix.lower()
+            if ext not in {".png", ".jpg", ".jpeg", ".webp", ".gif"}:
+                continue
+            try:
+                blob = http_get(url, accept="image/*")
+            except Exception:
+                continue
+            if not 2_000 < len(blob) < 5_000_000:
+                continue
+            n += 1
+            out.mkdir(parents=True, exist_ok=True)
+            (out / f"{n}{'.jpg' if ext == '.jpeg' else ext}").write_bytes(blob)
+            if n >= limit:
+                break
+        return f"readme/{app_id}" if n else None
+    return None
+
+
 def build_official_app(item: dict) -> dict | None:
     """An app from the official collection, hosted wherever its author releases it (GitHub, Codeberg, ...)."""
     entry = official_apps().get(item["xdcget"])
@@ -162,6 +212,10 @@ def build_official_app(item: dict) -> dict | None:
         "released_at": entry.get("date"),
         "official": True,
     }
+    if "screenshots" not in item and item.get("readme_screenshots", True):
+        folder = readme_screenshots(entry["app_id"], entry.get("source_code_url") or "")
+        if folder:
+            meta["screenshots"] = folder
     return write_app(entry["app_id"], data, meta)
 
 
