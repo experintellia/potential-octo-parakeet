@@ -151,8 +151,8 @@ h2.big { font-size: 28px; font-weight: 800; margin: 8px 0 8px; }
 .d-section h3 { font-size: 20px; font-weight: 800; margin-bottom: 8px; }
 .d-desc { white-space: pre-line; }
 .features { display: grid; gap: 10px; }
-.feature { display: flex; gap: 12px; align-items: flex-start; background: var(--surface); border-radius: 14px; padding: 12px 14px; }
-.feature .fi { font-size: 22px; line-height: 1; }
+.feature { display: flex; gap: 12px; align-items: center; background: var(--surface); border-radius: 14px; padding: 12px 14px; }
+.feature .fi { flex: none; width: 28px; text-align: center; font-size: 24px; line-height: 1; }
 .feature b { display: block; }
 .feature span { color: var(--muted); font-size: 14px; }
 .info { margin: 0; }
@@ -247,7 +247,7 @@ body { padding-bottom: calc(env(safe-area-inset-bottom) + 96px); }
 .cat-badge { display: inline-grid; place-items: center; flex: none; border-radius: 28%; background: var(--c); color: #fff; }
 .cat-badge svg { width: 60%; height: 60%; fill: currentColor; }
 .with-icon { display: flex; align-items: center; gap: 10px; }
-.d-stats .cat-badge { display: grid; color: #fff; margin: 4px auto 2px; }
+.d-stats .cat-badge { display: grid; color: #fff; margin: 0; }
 #cat-back { padding-left: 0; }
 .top h1#cat-title { margin-top: 2px; }
 
@@ -312,9 +312,13 @@ body { padding-bottom: calc(env(safe-area-inset-bottom) + 96px); }
 /* ---------- clickable category labels ---------- */
 .cat-link { border: 0; background: none; padding: 0; margin: 0; font: inherit; color: inherit; cursor: pointer; text-align: inherit;
   display: inline-flex; align-items: center; gap: 10px; }
-.d-stats .cat-link { display: block; width: 100%; text-align: center; }
+.d-stats > div, .d-stats > div > .cat-link { display: grid; grid-template-rows: 16px 30px auto; row-gap: 4px;
+  justify-items: center; align-items: center; align-content: start; text-align: center; }
+.d-stats > div > .cat-link { grid-row: 1 / -1; width: 100%; }
+.d-stats b { margin-top: 0; line-height: 30px; }
 .info .cat-link { color: var(--accent); gap: 4px; }
 .info .cat-link .chev { font-size: 1.2em; line-height: 1; }
 .hero-foot .cat-link { font-size: 13px; opacity: .85; max-width: 100%; }
 .block-head h2 .cat-link { font-weight: inherit; }
 .a-actions .pill-btn { padding: 8px 16px; font-size: 15px; display: inline-flex; align-items: center; }
+.d-stats > div { padding: 0 6px; min-width: 0; }
