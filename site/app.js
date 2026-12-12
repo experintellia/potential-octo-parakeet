@@ -251,8 +251,16 @@ function tile(app, rank) {
   );
 }
 
+// Editor's picks in a different order each day (same order all day, so the page doesn't jump on reload)
+function dailyShuffle(list) {
+  let seed = Math.floor(Date.now() / 86400000);
+  const rnd = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+  const out = [...list];
+  for (let i = out.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [out[i], out[j]] = [out[j], out[i]]; }
+  return out;
+}
 function renderHome() {
-  const picks = allApps.filter((a) => a.featured);
+  const picks = dailyShuffle(allApps.filter((a) => a.featured));
   const heroApps = picks.length ? picks : allApps.slice(0, 3);
   $("#hero").replaceChildren(...heroApps.map(heroCard));
   $("#hero-dots").replaceChildren(...heroApps.map((_, i) => el("span", { class: i === 0 ? "on" : "" })));
@@ -273,8 +281,8 @@ function renderHome() {
       track);
   }));
 
-  // "All apps": editor's picks first, then newest (apps.json is already in that order)
-  $("#chart").replaceChildren(...allApps.map((a, i) => tile(a, i + 1)));
+  // no numbers: there is no ranking yet (a numbered Charts list comes with real download data)
+  $("#chart").replaceChildren(...[...allApps].sort((a, b) => (b.released_at || "").localeCompare(a.released_at || "")).map((a) => tile(a)));
 }
 
 function renderSearch() {

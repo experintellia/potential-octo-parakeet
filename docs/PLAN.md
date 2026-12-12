@@ -76,7 +76,9 @@ Counterpoints raised there, worth keeping in mind:
     our store will serve the files itself too. So nothing is counted until the server exists.
   - Sharing an app inside a chat is never counted, and re-downloads and bots add noise. So it
     stays a rough signal next to ratings, not a quality measure.
-  - **Charts** list (later): most downloaded apps this month, overall and per category.
+  - **Charts** list (later): most downloaded apps this month, overall and per category. This is
+    where the numbered list design (1, 2, 3 …) belongs; until there is real data, app lists
+    carry no numbers so they don't imply a ranking.
 - Works inside Delta Chat's app picker on Android, iOS and desktop, and as an
   installable PWA.
 
