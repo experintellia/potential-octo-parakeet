@@ -97,13 +97,23 @@ async function shareApp(app) {
 }
 
 // ---------- helpers ----------
-const CATEGORY_LABEL = { office: "Office & Documents", organisation: "Organisation", game: "Games", tool: "Tools", other: "Other" };
+const CATEGORY_LABEL = { office: "Office & Documents", organisation: "Organisation", game: "Games", tool: "Tools", finance: "Finance",
+  poll: "Polls & Voting", social: "Social", media: "Media", reading: "Reading", wellbeing: "Wellbeing", education: "Education",
+  dev: "Developer Tools", other: "Other" };
 // category icons (24x24, filled, same style as the tab bar) and accent colours
 const CATEGORY_ICON = {
   office: ["#2563eb", "M6 2h8l6 6v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Zm7 1.5V9h5.5L13 3.5ZM8 12v2h8v-2H8Zm0 4v2h8v-2H8Z"],
   organisation: ["#0d9488", "M7 2v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2V2h-2v2H9V2H7Zm-2 7h14v11H5V9Zm9.6 2.3-3.9 3.9-1.8-1.8-1.4 1.4 3.2 3.2 5.3-5.3-1.4-1.4Z"],
   game: ["#db2777", "M7.5 6h9A5.5 5.5 0 0 1 22 11.5v1.2a4.3 4.3 0 0 1-7.6 2.8L13.5 14.5h-3l-.9 1a4.3 4.3 0 0 1-7.6-2.8v-1.2A5.5 5.5 0 0 1 7.5 6ZM7 9v2H5v2h2v2h2v-2h2v-2H9V9H7Zm9.5 0a1.25 1.25 0 1 0 0 2.5 1.25 1.25 0 0 0 0-2.5Zm-2 3a1.25 1.25 0 1 0 0 2.5 1.25 1.25 0 0 0 0-2.5Z"],
   tool: ["#ea580c", "M21.7 6.3a6 6 0 0 1-8 7.2l-6.8 6.8a2.4 2.4 0 0 1-3.4-3.4l6.8-6.8a6 6 0 0 1 7.2-8l-3.6 3.6.6 3 3 .6 3.6-3.6.6.6Z"],
+  finance: ["#16a34a", "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm1 4v1.1c1.6.3 2.8 1.3 3 2.9h-2c-.1-.7-.8-1.2-2-1.2-1.3 0-2 .5-2 1.2 0 .6.4 1 2.3 1.4 2.4.5 3.9 1.3 3.9 3.3 0 1.6-1.2 2.7-3.2 3V19h-2v-1.3c-1.8-.3-3.1-1.4-3.2-3.1h2c.1.8.9 1.4 2.3 1.4 1.5 0 2.1-.6 2.1-1.3 0-.7-.5-1.1-2.3-1.5-2.2-.5-3.8-1.2-3.8-3.2 0-1.5 1.2-2.6 2.9-2.9V6h2Z"],
+  poll: ["#0891b2", "M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm2 10v4h2v-4H7Zm4-6v10h2V7h-2Zm4 3v7h2v-7h-2Z"],
+  social: ["#e11d48", "M4 3h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 1-2Zm8 12.2 3.6-3.3c1-1 1.1-2.5.2-3.4-.8-.8-2.1-.8-2.9 0l-.9.9-.9-.9c-.8-.8-2.1-.8-2.9 0-.9.9-.8 2.4.2 3.4l3.6 3.3Z"],
+  media: ["#9333ea", "M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Zm6 4v8l6-4-6-4Z"],
+  reading: ["#b45309", "M3 4.5C5 3.5 8.5 3.3 11 5v15c-2.5-1.6-6-1.4-8-.5v-15Zm18 0v15c-2-.9-5.5-1.1-8 .5V5c2.5-1.7 6-1.5 8-.5Z"],
+  wellbeing: ["#059669", "M17 3c-6 0-11 3-11 9 0 1.6.4 3 1 4.2L4 19.6 5.4 21l3.3-3.4C9.8 18.5 11.3 19 13 19c6 0 8-6 8-16h-4Zm-4.3 7.3 1.4 1.4-4.6 4.6-1.4-1.4 4.6-4.6Z"],
+  education: ["#4f46e5", "M12 3 1 9l11 6 9-4.9V17h2V9L12 3Zm-6 9.8V17c0 1.7 2.7 4 6 4s6-2.3 6-4v-4.2L12 16l-6-3.2Z"],
+  dev: ["#475569", "M14.6 3.3 16.5 4 9.4 20.7 7.5 20l7.1-16.7ZM6.4 7.4l1.4 1.4L4.6 12l3.2 3.2-1.4 1.4L1.8 12l4.6-4.6Zm11.2 0L22.2 12l-4.6 4.6-1.4-1.4 3.2-3.2-3.2-3.2 1.4-1.4Z"],
   other: ["#7c3aed", "M12 2l2.4 5.6L20 10l-5.6 2.4L12 18l-2.4-5.6L4 10l5.6-2.4L12 2Zm7 12 1.2 2.8L23 18l-2.8 1.2L19 22l-1.2-2.8L15 18l2.8-1.2L19 14Z"],
 };
 function catIcon(cat, size = 36) {
@@ -249,7 +259,8 @@ function renderHome() {
 
   const byCat = new Map();
   for (const a of allApps) byCat.set(a.category, [...(byCat.get(a.category) || []), a]);
-  $("#rows").replaceChildren(...[...byCat].map(([cat, apps]) => {
+  // biggest categories first; tiny ones only appear in the Categories tab
+  $("#rows").replaceChildren(...[...byCat].filter(([, apps]) => apps.length >= 3).sort((a, b) => b[1].length - a[1].length).map(([cat, apps]) => {
     const track = el("ul", { class: "row-track" }, ...apps.map((a) => tile(a)));
     track.style.setProperty("--rows", Math.min(3, apps.length));
     return el("section", { class: "block" },
@@ -294,7 +305,8 @@ function detailView(app) {
     el("div", {}, el("small", {}, "Version"), el("b", {}, app.version || "–"), el("span", {}, app.released || "")),
   );
   const shots = app.screenshots.length
-    ? el("div", { class: "shots" }, ...app.screenshots.map((src, i) => el("img", { src, alt: `${app.name} screenshot ${i + 1}`, loading: "lazy" })))
+    ? el("div", {}, el("div", { class: "shots" }, ...app.screenshots.map((src, i) => el("img", { src, alt: `${app.name} screenshot ${i + 1}`, loading: "lazy" }))),
+      app.auto_screenshots ? el("p", { class: "fineprint" }, "Screenshot taken automatically when the app was added. It shows the first screen only.") : null)
     : null;
   const beh = behaviourOf(app);
   const features = beh.length
@@ -443,7 +455,7 @@ for (const b of document.querySelectorAll(".tabbar button")) {
 function renderCategories() {
   const byCat = new Map();
   for (const a of allApps) byCat.set(a.category, [...(byCat.get(a.category) || []), a]);
-  $("#cat-grid").replaceChildren(...[...byCat].map(([cat, apps]) =>
+  $("#cat-grid").replaceChildren(...[...byCat].sort((a, b) => b[1].length - a[1].length).map(([cat, apps]) =>
     el("button", { class: "cat-card", onclick: () => showCategory(cat), style: `--c:${(CATEGORY_ICON[cat] || CATEGORY_ICON.other)[0]}` },
       catIcon(cat, 44),
       el("div", {}, el("b", {}, CATEGORY_LABEL[cat] || capitalize(cat)), el("br"), el("span", {}, `${apps.length} app${apps.length === 1 ? "" : "s"}`)),
