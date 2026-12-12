@@ -347,3 +347,4 @@ body { padding-bottom: calc(env(safe-area-inset-bottom) + 96px); }
 .about-sub { margin: 18px 0 4px; font-size: 17px; }
 .about .small { font-size: 13px; margin: 0 0 8px; }
 .about .menu + .menu { margin-top: 12px; }
+.sheet-body.pad .menu { margin-left: 0; margin-right: 0; }
