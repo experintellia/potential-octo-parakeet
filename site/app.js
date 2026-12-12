@@ -394,7 +394,6 @@ function setupSetup() {
 }
 
 // ---------- init ----------
-$("#today").textContent = new Date().toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" });
 const pickerUrl = new URL("./", location.href).href;
 $("#picker-url").textContent = pickerUrl;
 $("#copy-url").addEventListener("click", (e) => copy(pickerUrl, e.target));
