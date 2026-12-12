@@ -97,13 +97,23 @@ async function shareApp(app) {
 }
 
 // ---------- helpers ----------
-const CATEGORY_LABEL = { office: "Office & Documents", organisation: "Organisation", game: "Games", tool: "Tools", other: "Other" };
+const CATEGORY_LABEL = { office: "Office & Documents", organisation: "Organisation", game: "Games", tool: "Tools", finance: "Finance",
+  poll: "Polls & Voting", social: "Social", media: "Media", reading: "Reading", wellbeing: "Wellbeing", education: "Education",
+  dev: "Developer Tools", other: "Other" };
 // category icons (24x24, filled, same style as the tab bar) and accent colours
 const CATEGORY_ICON = {
   office: ["#2563eb", "M6 2h8l6 6v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Zm7 1.5V9h5.5L13 3.5ZM8 12v2h8v-2H8Zm0 4v2h8v-2H8Z"],
   organisation: ["#0d9488", "M7 2v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2V2h-2v2H9V2H7Zm-2 7h14v11H5V9Zm9.6 2.3-3.9 3.9-1.8-1.8-1.4 1.4 3.2 3.2 5.3-5.3-1.4-1.4Z"],
   game: ["#db2777", "M7.5 6h9A5.5 5.5 0 0 1 22 11.5v1.2a4.3 4.3 0 0 1-7.6 2.8L13.5 14.5h-3l-.9 1a4.3 4.3 0 0 1-7.6-2.8v-1.2A5.5 5.5 0 0 1 7.5 6ZM7 9v2H5v2h2v2h2v-2h2v-2H9V9H7Zm9.5 0a1.25 1.25 0 1 0 0 2.5 1.25 1.25 0 0 0 0-2.5Zm-2 3a1.25 1.25 0 1 0 0 2.5 1.25 1.25 0 0 0 0-2.5Z"],
   tool: ["#ea580c", "M21.7 6.3a6 6 0 0 1-8 7.2l-6.8 6.8a2.4 2.4 0 0 1-3.4-3.4l6.8-6.8a6 6 0 0 1 7.2-8l-3.6 3.6.6 3 3 .6 3.6-3.6.6.6Z"],
+  finance: ["#16a34a", "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm1 4v1.1c1.6.3 2.8 1.3 3 2.9h-2c-.1-.7-.8-1.2-2-1.2-1.3 0-2 .5-2 1.2 0 .6.4 1 2.3 1.4 2.4.5 3.9 1.3 3.9 3.3 0 1.6-1.2 2.7-3.2 3V19h-2v-1.3c-1.8-.3-3.1-1.4-3.2-3.1h2c.1.8.9 1.4 2.3 1.4 1.5 0 2.1-.6 2.1-1.3 0-.7-.5-1.1-2.3-1.5-2.2-.5-3.8-1.2-3.8-3.2 0-1.5 1.2-2.6 2.9-2.9V6h2Z"],
+  poll: ["#0891b2", "M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm2 10v4h2v-4H7Zm4-6v10h2V7h-2Zm4 3v7h2v-7h-2Z"],
+  social: ["#e11d48", "M4 3h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 1-2Zm8 12.2 3.6-3.3c1-1 1.1-2.5.2-3.4-.8-.8-2.1-.8-2.9 0l-.9.9-.9-.9c-.8-.8-2.1-.8-2.9 0-.9.9-.8 2.4.2 3.4l3.6 3.3Z"],
+  media: ["#9333ea", "M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Zm6 4v8l6-4-6-4Z"],
+  reading: ["#b45309", "M3 4.5C5 3.5 8.5 3.3 11 5v15c-2.5-1.6-6-1.4-8-.5v-15Zm18 0v15c-2-.9-5.5-1.1-8 .5V5c2.5-1.7 6-1.5 8-.5Z"],
+  wellbeing: ["#059669", "M17 3c-6 0-11 3-11 9 0 1.6.4 3 1 4.2L4 19.6 5.4 21l3.3-3.4C9.8 18.5 11.3 19 13 19c6 0 8-6 8-16h-4Zm-4.3 7.3 1.4 1.4-4.6 4.6-1.4-1.4 4.6-4.6Z"],
+  education: ["#4f46e5", "M12 3 1 9l11 6 9-4.9V17h2V9L12 3Zm-6 9.8V17c0 1.7 2.7 4 6 4s6-2.3 6-4v-4.2L12 16l-6-3.2Z"],
+  dev: ["#475569", "M14.6 3.3 16.5 4 9.4 20.7 7.5 20l7.1-16.7ZM6.4 7.4l1.4 1.4L4.6 12l3.2 3.2-1.4 1.4L1.8 12l4.6-4.6Zm11.2 0L22.2 12l-4.6 4.6-1.4-1.4 3.2-3.2-3.2-3.2 1.4-1.4Z"],
   other: ["#7c3aed", "M12 2l2.4 5.6L20 10l-5.6 2.4L12 18l-2.4-5.6L4 10l5.6-2.4L12 2Zm7 12 1.2 2.8L23 18l-2.8 1.2L19 22l-1.2-2.8L15 18l2.8-1.2L19 14Z"],
 };
 function catIcon(cat, size = 36) {
@@ -114,12 +124,38 @@ function catIcon(cat, size = 36) {
   return span;
 }
 
-const FEATURES = {
-  realtime: ["⚡", "Realtime", "Changes show up instantly for everyone who has it open."],
-  "shared-state": ["👥", "Shared with the chat", "Everyone in the chat works on the same data."],
-  "send-to-chat": ["📤", "Sends to chat", "Can post files or messages into the chat."],
-  "file-import": ["📥", "Imports files", "Can open files from your device."],
+// How an app behaves in a chat. Only user-facing behaviour is public; permission-like signals
+// (sends to chat, imports files, notifications) stay in review.
+const P = {
+  people: "M16 11c1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3 1.34 3 3 3Zm-8 0c1.66 0 3-1.34 3-3S9.66 5 8 5 5 6.34 5 8s1.34 3 3 3Zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5Zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5Z",
+  bolt: "M7 2v11h3v9l7-12h-4l4-8H7Z",
+  trophy: "M19 5h-2V3H7v2H5c-1.1 0-2 .9-2 2v1c0 2.55 1.92 4.63 4.39 4.94A5 5 0 0 0 11 15.9V19H7v2h10v-2h-4v-3.1a5 5 0 0 0 3.61-2.96C19.08 12.63 21 10.55 21 8V7c0-1.1-.9-2-2-2ZM5 8V7h2v3.82C5.84 10.4 5 9.3 5 8Zm14 0c0 1.3-.84 2.4-2 2.82V7h2v1Z",
+  hourglass: "M6 2v6l4 4-4 4v6h12v-6l-4-4 4-4V2H6Zm10 14.5V20H8v-3.5l4-4 4 4Z",
+  person: "M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4Zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4Z",
+  phone: "M17 1H7c-1.1 0-2 .9-2 2v18c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V3c0-1.1-.9-2-2-2Zm0 18H7V5h10v14Z",
+  wifi: "M1 9l2 2a12.73 12.73 0 0 1 18 0l2-2C16.93 2.93 7.08 2.93 1 9Zm8 8 3 3 3-3a4.24 4.24 0 0 0-6 0Zm-4-4 2 2a7.07 7.07 0 0 1 10 0l2-2a9.9 9.9 0 0 0-14 0Z",
 };
+const BEHAVIOUR = {
+  collaborative: [P.people, "#0ea5e9", "Shared with everyone", "Everyone in the chat sees and edits the same thing. Works offline too, changes arrive later."],
+  realtime: [P.bolt, "#f59e0b", "Live", "While it's open, you see the others' changes the moment they happen."],
+  multiplayer: [null, "#db2777", "Play together", "Several people from the chat play in the same game."],
+  "game:turn-based": [P.hourglass, "#8b5cf6", "Take turns", "Make your move whenever you like. The others go on when they open it."],
+  "game:realtime": [P.bolt, "#f59e0b", "Play live", "Everyone plays at the same time."],
+  highscore: [P.trophy, "#eab308", "Shared high scores", "One leaderboard for everyone in the chat."],
+  solo: [P.person, "#64748b", "Just for you", "Everyone in the chat gets their own copy. Nothing is shared."],
+  "this-device-only": [P.phone, "#64748b", "Stays on this device", "Your data isn't synced to your other devices."],
+  "live-only": [P.wifi, "#ef4444", "Needs others online", "Only works while the others have it open at the same time."],
+};
+const BEHAVIOUR_ORDER = Object.keys(BEHAVIOUR);
+function behaviourOf(app) {
+  const set = new Set(app.behaviour || []);
+  if (!set.size && app.detected_tags.includes("shared-state")) set.add("collaborative");
+  if (app.detected_tags.includes("realtime")) set.add("realtime");
+  return BEHAVIOUR_ORDER.filter((b) => set.has(b));
+}
+function tagLabel(t) {
+  return capitalize(t.replace(/^game:/, "").replace(/-/g, " "));
+}
 const el = (tag, props = {}, ...kids) => {
   const e = document.createElement(tag);
   for (const [k, v] of Object.entries(props)) {
@@ -223,7 +259,8 @@ function renderHome() {
 
   const byCat = new Map();
   for (const a of allApps) byCat.set(a.category, [...(byCat.get(a.category) || []), a]);
-  $("#rows").replaceChildren(...[...byCat].map(([cat, apps]) => {
+  // biggest categories first; tiny ones only appear in the Categories tab
+  $("#rows").replaceChildren(...[...byCat].filter(([, apps]) => apps.length >= 3).sort((a, b) => b[1].length - a[1].length).map(([cat, apps]) => {
     const track = el("ul", { class: "row-track" }, ...apps.map((a) => tile(a)));
     track.style.setProperty("--rows", Math.min(3, apps.length));
     return el("section", { class: "block" },
@@ -243,7 +280,7 @@ function renderSearch() {
   if (!q) return;
   const words = q.split(/\s+/);
   const hits = allApps.filter((app) => {
-    const hay = [app.name, app.subtitle, app.description, app.category, CATEGORY_LABEL[app.category], app.author, ...app.tags, ...app.detected_tags,
+    const hay = [app.name, app.subtitle, app.description, app.category, CATEGORY_LABEL[app.category], app.author, ...app.tags.map(tagLabel), ...behaviourOf(app).map((b) => BEHAVIOUR[b][2]),
       ...(app.editions || []).flatMap((e) => [e.app.name, e.label])].join(" ").toLowerCase();
     return words.every((w) => hay.includes(w));
   });
@@ -268,29 +305,36 @@ function detailView(app) {
     el("div", {}, el("small", {}, "Version"), el("b", {}, app.version || "–"), el("span", {}, app.released || "")),
   );
   const shots = app.screenshots.length
-    ? el("div", { class: "shots" }, ...app.screenshots.map((src, i) => el("img", { src, alt: `${app.name} screenshot ${i + 1}`, loading: "lazy" })))
+    ? el("div", {}, el("div", { class: "shots" }, ...app.screenshots.map((src, i) => el("img", { src, alt: `${app.name} screenshot ${i + 1}`, loading: "lazy" }))),
+      app.auto_screenshots ? el("p", { class: "fineprint" }, "Screenshot taken automatically when the app was added. It shows the first screen only.") : null)
     : null;
-  const feats = [...new Set(app.detected_tags)].filter((t) => FEATURES[t]);
-  const features = feats.length
-    ? el("section", { class: "d-section" }, el("h3", {}, "Works with your chat"),
-      el("div", { class: "features" }, ...feats.map((t) => {
-        const [fi, title, text] = FEATURES[t];
-        return el("div", { class: "feature" }, el("span", { class: "fi" }, fi), el("div", {}, el("b", {}, title), el("span", {}, text)));
+  const beh = behaviourOf(app);
+  const features = beh.length
+    ? el("section", { class: "d-section" }, el("h3", {}, "In the chat"),
+      el("div", { class: "features" }, ...beh.map((b) => {
+        const [path, color, title, text] = BEHAVIOUR[b];
+        const ic = el("span", { class: "fi", "aria-hidden": "true" });
+        ic.style.setProperty("--c", color);
+        ic.innerHTML = `<svg viewBox="0 0 24 24"><path d="${path || CATEGORY_ICON.game[1]}"/></svg>`;
+        return el("div", { class: "feature" }, ic, el("div", {}, el("b", {}, title), el("span", {}, text)));
       })),
-      el("p", { class: "muted", style: "font-size:13px" }, "Detected from the webxdc features the app's code uses. Not yet verified by a reviewer."))
+      el("p", { class: "fineprint" }, "Found by scanning the app's code. Not yet checked by a reviewer."))
+    : null;
+  const tags = (app.tags || []).length
+    ? el("div", { class: "chips" }, ...app.tags.map((t) => el("button", { class: "chip",
+      onclick: () => { closeSheet(); openSearch(); $("#search").value = tagLabel(t).toLowerCase(); renderSearch(); } }, tagLabel(t))))
     : null;
   const shareBtn = shareApi["navigator.share"] && !env.probablyDeltaChatPicker
     ? el("button", { class: "share-btn", onclick: () => shareApp(app) }, "Share…")
     : null;
   if (shareBtn && app.size < PRELOAD_LIMIT) preload(app);
+  // Only what the rest of the page doesn't show already.
   const info = el("dl", { class: "info" },
-    app.author ? el("div", {}, el("dt", {}, "Developer"), el("dd", {}, authorLink(app.author))) : null,
-    el("div", {}, el("dt", {}, "Category"), el("dd", {}, catLink(app.category, CATEGORY_LABEL[app.category] || capitalize(app.category), el("span", { class: "chev", "aria-hidden": "true" }, "›")))),
-    ...[["Version", app.version],
-      ["Released", app.released], ["Size", formatSize(app.size)]]
-      .filter(([, v]) => v).map(([k, v]) => el("div", {}, el("dt", {}, k), el("dd", {}, v))),
-    app.source_code_url ? el("div", {}, el("dt", {}, "Source code"), el("dd", {}, el("a", { href: app.source_code_url }, app.source_code_url.replace(/^https?:\/\//, "")))) : null,
+    app.source_code_url ? el("div", {}, el("dt", {}, "Source code"), el("dd", {}, el("a", { href: app.source_code_url, class: "info-link" },
+      new URL(app.source_code_url).hostname.replace(/^www\./, ""), el("span", { class: "chev", "aria-hidden": "true" }, "›")))) : null,
+    app.license ? el("div", {}, el("dt", {}, "License"), el("dd", {}, app.license)) : null,
   );
+
   return [
     el("div", { class: "d-head" }, icon(app, 118),
       el("div", { class: "d-title" }, el("h1", { id: "d-name" }, app.name), el("p", {}, subtitleOf(app)),
@@ -299,9 +343,9 @@ function detailView(app) {
     editionPicker(app),
     stats,
     shots,
-    el("section", { class: "d-section" }, el("p", { class: "d-desc" }, capitalize(app.description))),
+    el("section", { class: "d-section" }, el("p", { class: "d-desc" }, capitalize(app.description)), tags),
     features,
-    el("section", { class: "d-section" }, el("h3", {}, "Information"), info),
+    info.children.length ? el("section", { class: "d-section" }, el("h3", {}, "Information"), info) : null,
     app.author && developers[app.author] && developers[app.author].donate
       ? el("section", { class: "d-section support" },
         el("div", {}, el("b", {}, `Support ${app.author}`), el("span", { class: "muted" }, "Like this app? Chip in so the developer can keep building it.")),
@@ -411,7 +455,7 @@ for (const b of document.querySelectorAll(".tabbar button")) {
 function renderCategories() {
   const byCat = new Map();
   for (const a of allApps) byCat.set(a.category, [...(byCat.get(a.category) || []), a]);
-  $("#cat-grid").replaceChildren(...[...byCat].map(([cat, apps]) =>
+  $("#cat-grid").replaceChildren(...[...byCat].sort((a, b) => b[1].length - a[1].length).map(([cat, apps]) =>
     el("button", { class: "cat-card", onclick: () => showCategory(cat), style: `--c:${(CATEGORY_ICON[cat] || CATEGORY_ICON.other)[0]}` },
       catIcon(cat, 44),
       el("div", {}, el("b", {}, CATEGORY_LABEL[cat] || capitalize(cat)), el("br"), el("span", {}, `${apps.length} app${apps.length === 1 ? "" : "s"}`)),
@@ -599,6 +643,7 @@ function setupSetup() {
   $("#p-setup").addEventListener("click", open);
   $("#p-setup-end").addEventListener("click", open);
   $("#p-test").addEventListener("click", () => showSheet("test", { sheet: "test", hash: "#test" }));
+  $("#p-webxdc").addEventListener("click", () => showSheet("webxdc", { sheet: "webxdc", hash: "#webxdc" }));
   if (env.probablyDeltaChatPicker) {
     $("#p-setup").closest("li").hidden = true;
     $("#p-setup-end").hidden = true;

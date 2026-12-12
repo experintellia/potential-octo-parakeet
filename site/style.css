@@ -152,9 +152,11 @@ h2.big { font-size: 28px; font-weight: 800; margin: 8px 0 8px; }
 .d-desc { white-space: pre-line; }
 .features { display: grid; gap: 10px; }
 .feature { display: flex; gap: 12px; align-items: center; background: var(--surface); border-radius: 14px; padding: 12px 14px; }
-.feature .fi { flex: none; width: 28px; text-align: center; font-size: 24px; line-height: 1; }
+.feature .fi { flex: none; width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center;
+  background: color-mix(in srgb, var(--c) 18%, transparent); }
+.feature .fi svg { width: 22px; height: 22px; fill: var(--c); }
 .feature b { display: block; }
-.feature span { color: var(--muted); font-size: 14px; }
+.feature span { color: var(--muted); font-size: 14px; line-height: 1.35; display: block; margin-top: 2px; }
 .info { margin: 0; }
 .info div { display: flex; justify-content: space-between; gap: 16px; padding: 11px 0; border-bottom: 1px solid var(--line); }
 .info dt { color: var(--muted); }
@@ -333,3 +335,16 @@ body { padding-bottom: calc(env(safe-area-inset-bottom) + 96px); }
 @media (prefers-color-scheme: dark) { .seg button[aria-selected="true"] { background: #636366; } }
 .ed-note { margin: 8px 2px 0; font-size: 14px; color: var(--muted); }
 .ed-note b { color: var(--fg); font-weight: 600; }
+
+/* ---------- topic / genre chips ---------- */
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.chip { border: 0; border-radius: 999px; padding: 6px 12px; background: var(--surface); color: var(--fg);
+  font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; }
+.fineprint { margin: 8px 2px 0; font-size: 12px; color: var(--muted); }
+.info-link { text-decoration: none; display: inline-flex; align-items: center; gap: 4px; } .info-link .chev { font-size: 1.2em; line-height: 1; }
+
+.menu .mi svg { width: 18px; height: 18px; fill: currentColor; }
+.about-sub { margin: 18px 0 4px; font-size: 17px; }
+.about .small { font-size: 13px; margin: 0 0 8px; }
+.about .menu + .menu { margin-top: 12px; }
+.sheet-body.pad .menu { margin-left: 0; margin-right: 0; }

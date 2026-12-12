@@ -87,6 +87,8 @@ def write_app(app_id: str, data: bytes, meta: dict) -> dict:
         "description": meta.get("description", ""),
         "category": meta.get("category", "other"),
         "tags": meta.get("tags", []),
+        "behaviour": meta.get("behaviour", []),
+        "license": meta.get("license") or None,
         "detected_tags": info["detected_tags"],
         "source_code_url": info["manifest"].get("source_code_url") or meta.get("source_code_url"),
         "featured": bool(meta.get("featured")),
@@ -109,10 +111,53 @@ def write_app(app_id: str, data: bytes, meta: dict) -> dict:
     return entry
 
 
+XDCGET_LOCK = os.environ.get("XDCGET_LOCK", "https://apps.testrun.org/xdcget-lock.json")
+_official = None
+
+
+def official_apps() -> dict:
+    """The official webxdc app collection (xdcget-lock.json), by app_id. XDCGET_LOCK may be a URL or a file."""
+    global _official
+    if _official is None:
+        raw = http_get(XDCGET_LOCK) if XDCGET_LOCK.startswith("https://") else pathlib.Path(XDCGET_LOCK).read_bytes()
+        _official = {e["app_id"]: e for e in json.loads(raw)}
+    return _official
+
+
+def build_official_app(item: dict) -> dict | None:
+    """An app from the official collection, hosted wherever its author releases it (GitHub, Codeberg, ...)."""
+    entry = official_apps().get(item["xdcget"])
+    if not entry:
+        print(f"  skip {item['xdcget']}: not in the official collection", file=sys.stderr)
+        return None
+    data = http_get(entry["url"], accept="application/octet-stream")
+    # the first line of an xdcget description is the short one, the rest the long one
+    lines = (entry.get("description") or "").strip().split("\n", 1)
+    meta = {
+        **item,
+        "name": item.get("name") or entry.get("name"),
+        "description": item.get("description") or (lines[1].strip() if len(lines) > 1 and lines[1].strip() else lines[0]),
+        "source_code_url": entry.get("source_code_url"),
+        "version": entry.get("tag_name"),
+        "released": (entry.get("date") or "")[:10] or None,
+        "released_at": entry.get("date"),
+        "official": True,
+    }
+    return write_app(entry["app_id"], data, meta)
+
+
 def build_catalog_apps() -> list[dict]:
     catalog = json.loads((ROOT / "catalog.json").read_text())
     apps = []
     for item in catalog["apps"]:
+        if "xdcget" in item:
+            try:
+                app = build_official_app(item)
+                if app:
+                    apps.append(app)
+            except Exception as e:  # one broken app shouldn't take the store down
+                print(f"  skip {item['xdcget']}: {e}", file=sys.stderr)
+            continue
         repo = item["repo"]
         try:
             repo_info = json.loads(http_get(f"https://api.github.com/repos/{repo}"))
@@ -136,6 +181,8 @@ def build_catalog_apps() -> list[dict]:
                 **item,
                 "description": item.get("description") or repo_info.get("description") or "",
                 "source_code_url": repo_info["html_url"],
+                # GitHub reports NOASSERTION when it can't tell which license a repo uses
+                "license": item.get("license") or ((repo_info.get("license") or {}).get("spdx_id") or "").replace("NOASSERTION", ""),
                 "version": release["tag_name"],
                 "released": release["published_at"][:10],
                 "released_at": release["published_at"],

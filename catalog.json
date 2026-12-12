@@ -1,5 +1,5 @@
 {
-  "_comment": "Starting set: experintellia's own apps. The build fetches each repo's newest non-draft GitHub release that has the asset, and serves the .xdc from this site. Optional per entry: asset (file name, default: the release's only .xdc), name/description (override manifest/repo description), category, tags (curated), featured (true = editor's pick, shown first). subtitle: one-line tagline for tiles. screenshots: folder name under site/screenshots/ (default: app id). edition: groups variants of one app by the same author into one store entry ({group: shared id, label: short name for the switch, note: one line on what's different, main: true for the default edition}); Delta Chat Desktop still lists each edition separately.",
+  "_comment": "Starting set: experintellia's own apps. The build fetches each repo's newest non-draft GitHub release that has the asset, and serves the .xdc from this site. Optional per entry: asset (file name, default: the release's only .xdc), name/description (override manifest/repo description), category, tags (curated), featured (true = editor's pick, shown first). subtitle: one-line tagline for tiles. screenshots: folder name under site/screenshots/ (default: app id). edition: groups variants of one app by the same author into one store entry ({group: shared id, label: short name for the switch, note: one line on what's different, main: true for the default edition}); Delta Chat Desktop still lists each edition separately. behaviour: how the app behaves in a chat, shown publicly (collaborative, realtime, highscore, multiplayer, game:turn-based, game:realtime, solo, this-device-only, live-only); permission-like signals (sends-to-chat, imports-files, notifies) are review-only and never listed here. tags: extra topics/genres shown as chips (e.g. finance, education, game:strategy). xdcget: an app_id from the official webxdc collection (apps.testrun.org/xdcget-lock.json); the build downloads the release listed there, so apps hosted on Codeberg or elsewhere work too.",
   "developers_comment": "Optional per developer (GitHub name as key): donate = an https link to a donation page (Liberapay, Open Collective, Ko-fi, GitHub Sponsors, ...). Shown as a Donate button on the developer page and in each of their apps.",
   "developers": {
     "experintellia": {
@@ -11,19 +11,32 @@
       "repo": "experintellia/md-docs",
       "category": "office",
       "featured": true,
-      "subtitle": "Write markdown together, live"
+      "subtitle": "Write markdown together, live",
+      "behaviour": [
+        "collaborative",
+        "realtime"
+      ]
     },
     {
       "repo": "experintellia/Halvsies",
       "category": "organisation",
       "featured": true,
-      "subtitle": "Split bills with your group"
+      "subtitle": "Split bills with your group",
+      "behaviour": [
+        "collaborative"
+      ],
+      "tags": [
+        "finance"
+      ]
     },
     {
       "repo": "experintellia/ordered-shopping-list",
       "category": "organisation",
       "subtitle": "A shared shopping list, sorted by aisle",
-      "description": "A grouped shopping list for the whole chat, inspired by Apple's Reminders app. Items are sorted into aisles and can be shown as a list or as columns."
+      "description": "A grouped shopping list for the whole chat, inspired by Apple's Reminders app. Items are sorted into aisles and can be shown as a list or as columns.",
+      "behaviour": [
+        "collaborative"
+      ]
     },
     {
       "repo": "experintellia/data_dealer",
@@ -38,7 +51,15 @@
         "label": "Casual",
         "note": "Compressed graphics, smaller download.",
         "main": true
-      }
+      },
+      "behaviour": [
+        "highscore"
+      ],
+      "tags": [
+        "game:idle",
+        "game:strategy",
+        "education"
+      ]
     },
     {
       "repo": "experintellia/data_dealer",
@@ -52,7 +73,640 @@
         "group": "data-dealer",
         "label": "HQ",
         "note": "Lossless graphics for big screens, bigger download."
-      }
+      },
+      "behaviour": [
+        "highscore"
+      ],
+      "tags": [
+        "game:idle",
+        "game:strategy",
+        "education"
+      ]
+    },
+    {
+      "xdcget": "alr86-bakht",
+      "category": "tool",
+      "subtitle": "Pick a random choice together",
+      "behaviour": [
+        "collaborative"
+      ]
+    },
+    {
+      "xdcget": "wginolas-deltatiddly",
+      "category": "office",
+      "subtitle": "A shared wiki for your chat"
+    },
+    {
+      "xdcget": "baby-tracker",
+      "category": "wellbeing",
+      "subtitle": "Log when and how much baby drank"
+    },
+    {
+      "xdcget": "davidsm10-webxdc-code-playground",
+      "category": "dev",
+      "subtitle": "Write and preview webxdc apps",
+      "behaviour": [
+        "collaborative"
+      ]
+    },
+    {
+      "xdcget": "maphouse-pomodoros",
+      "category": "organisation",
+      "subtitle": "Shared focus and break timer",
+      "behaviour": [
+        "collaborative"
+      ],
+      "tags": [
+        "wellbeing"
+      ]
+    },
+    {
+      "xdcget": "bespinas-conviu",
+      "category": "organisation",
+      "subtitle": "Track shared recurring tasks"
+    },
+    {
+      "xdcget": "simon-timetracking",
+      "category": "organisation",
+      "subtitle": "Log and review your work hours",
+      "behaviour": [
+        "collaborative"
+      ]
+    },
+    {
+      "xdcget": "alr86-crab-fit",
+      "category": "organisation",
+      "subtitle": "Find a meeting time for everyone",
+      "behaviour": [
+        "collaborative"
+      ],
+      "tags": [
+        "poll"
+      ]
+    },
+    {
+      "xdcget": "alr86-md-xdc",
+      "category": "office",
+      "subtitle": "Share Markdown notes as an app",
+      "behaviour": [
+        "solo"
+      ]
+    },
+    {
+      "xdcget": "alr86-share-list",
+      "category": "organisation",
+      "subtitle": "Create lists and share them",
+      "behaviour": [
+        "collaborative"
+      ]
+    },
+    {
+      "xdcget": "maplediss-quiet-journal",
+      "category": "office",
+      "subtitle": "Private or shared journal entries",
+      "behaviour": [
+        "collaborative"
+      ]
+    },
+    {
+      "xdcget": "maplediss-quiet-checklists",
+      "category": "organisation",
+      "subtitle": "Several checklists, personal or shared",
+      "behaviour": [
+        "collaborative"
+      ]
+    },
+    {
+      "xdcget": "breisa-betterlist",
+      "category": "organisation",
+      "subtitle": "Shared lists for tasks and groceries",
+      "behaviour": [
+        "collaborative"
+      ]
+    },
+    {
+      "xdcget": "davidsm10-docs-browser",
+      "category": "reading",
+      "subtitle": "Browse offline reference docs",
+      "behaviour": [
+        "solo"
+      ]
+    },
+    {
+      "xdcget": "bespinas-divvy-bill",
+      "category": "finance",
+      "subtitle": "Split shared expenses with your group"
+    },
+    {
+      "xdcget": "davidsm10-poll",
+      "category": "poll",
+      "subtitle": "Quick polls with multiple answers",
+      "behaviour": [
+        "collaborative"
+      ]
+    },
+    {
+      "xdcget": "mestermim-scientific-calculator",
+      "category": "tool",
+      "subtitle": "Scientific calculator, send results",
+      "behaviour": [
+        "collaborative"
+      ]
+    },
+    {
+      "xdcget": "durian-moments",
+      "category": "office",
+      "subtitle": "A minimalist personal journal"
+    },
+    {
+      "xdcget": "webxdc-calc",
+      "category": "office",
+      "subtitle": "Spreadsheet synced across the group",
+      "behaviour": [
+        "collaborative"
+      ]
+    },
+    {
+      "xdcget": "featherwiki",
+      "category": "office",
+      "subtitle": "Shared wiki pages for your chat"
+    },
+    {
+      "xdcget": "zalexanninev15-ittools",
+      "category": "dev",
+      "subtitle": "Handy developer tools in one place"
+    },
+    {
+      "xdcget": "zalexanninev15-nexttools",
+      "category": "dev",
+      "subtitle": "Developer tools, next-gen IT-Tools"
+    },
+    {
+      "xdcget": "arcanecircle-po12",
+      "category": "media",
+      "subtitle": "Pocket-operator style music sequencer",
+      "behaviour": [
+        "solo"
+      ]
+    },
+    {
+      "xdcget": "jooray-nowhere",
+      "category": "social",
+      "subtitle": "Render nowhr.xyz links offline",
+      "behaviour": [
+        "collaborative"
+      ],
+      "tags": [
+        "media"
+      ]
+    },
+    {
+      "xdcget": "amzd-radio-station",
+      "category": "media",
+      "subtitle": "Listen to music together",
+      "behaviour": [
+        "collaborative"
+      ]
+    },
+    {
+      "xdcget": "anedroid-birthday-order",
+      "category": "organisation",
+      "subtitle": "Birthday wishlist with claimable items"
+    },
+    {
+      "xdcget": "webxdc-calendar",
+      "category": "organisation",
+      "subtitle": "Shared calendar for chat events"
+    },
+    {
+      "xdcget": "stbaeumer-meet-up",
+      "category": "organisation",
+      "subtitle": "Create calendar invites for the chat",
+      "behaviour": [
+        "solo"
+      ]
+    },
+    {
+      "xdcget": "lil5-myswap",
+      "category": "organisation",
+      "subtitle": "Plan clothes swaps with neighbours"
+    },
+    {
+      "xdcget": "durian-colors",
+      "category": "media",
+      "subtitle": "Generate color scheme palettes"
+    },
+    {
+      "xdcget": "durian-time",
+      "category": "tool",
+      "subtitle": "Compare time zones across a group"
+    },
+    {
+      "xdcget": "dc09-dclogin",
+      "category": "tool",
+      "subtitle": "Make Delta Chat login links and QR codes"
+    },
+    {
+      "xdcget": "link2xt-skedz",
+      "category": "organisation",
+      "subtitle": "View schedules and mark favorites"
+    },
+    {
+      "xdcget": "arcanecircle-tic80",
+      "category": "dev",
+      "subtitle": "Retro fantasy console for games"
+    },
+    {
+      "xdcget": "ms702-v86emu",
+      "category": "dev",
+      "subtitle": "Simple x86 emulator"
+    },
+    {
+      "xdcget": "arcanecircle-ruffle",
+      "category": "dev",
+      "subtitle": "Play old Flash content"
+    },
+    {
+      "xdcget": "arcanecircle-filesync",
+      "category": "tool",
+      "subtitle": "Sync and share files in a chat",
+      "behaviour": [
+        "solo"
+      ]
+    },
+    {
+      "xdcget": "durian-river",
+      "category": "media",
+      "subtitle": "Relaxing river background noise"
+    },
+    {
+      "xdcget": "webxdc-poll",
+      "category": "poll",
+      "subtitle": "Single-question poll with answers"
+    },
+    {
+      "xdcget": "r10s-asc-to-vcard",
+      "category": "tool",
+      "subtitle": "Convert PGP keys to VCard contacts"
+    },
+    {
+      "xdcget": "rtn-decker",
+      "category": "office",
+      "subtitle": "HyperCard-style multimedia documents"
+    },
+    {
+      "xdcget": "rtn-totp",
+      "category": "tool",
+      "subtitle": "Generate two-factor login codes"
+    },
+    {
+      "xdcget": "webxdc-editor",
+      "category": "office",
+      "subtitle": "Shared rich-text document editor"
+    },
+    {
+      "xdcget": "durian-realtime-editor",
+      "category": "office",
+      "subtitle": "Shared text editor with live cursors"
+    },
+    {
+      "xdcget": "webxdc-realtime-check",
+      "category": "dev",
+      "subtitle": "Check ping times between peers",
+      "behaviour": [
+        "collaborative",
+        "realtime"
+      ]
+    },
+    {
+      "xdcget": "webratte-i-got-time",
+      "category": "organisation",
+      "subtitle": "Vote on suggested appointment times",
+      "behaviour": [
+        "collaborative"
+      ],
+      "tags": [
+        "poll"
+      ]
+    },
+    {
+      "xdcget": "webratte-shared-memo",
+      "category": "office",
+      "subtitle": "Shared memo everyone can edit",
+      "behaviour": [
+        "collaborative"
+      ]
+    },
+    {
+      "xdcget": "webratte-event-countdown",
+      "category": "organisation",
+      "subtitle": "Shared countdowns to upcoming events",
+      "behaviour": [
+        "collaborative"
+      ]
+    },
+    {
+      "xdcget": "webxdc-checklist",
+      "category": "organisation",
+      "subtitle": "Shared checklist anyone can edit"
+    },
+    {
+      "xdcget": "nelson9608-calculator-xdc",
+      "category": "tool",
+      "subtitle": "Simple calculator app",
+      "behaviour": [
+        "solo"
+      ]
+    },
+    {
+      "xdcget": "wofwca-quake3",
+      "category": "game",
+      "subtitle": "Shoot other players in 3D",
+      "behaviour": [
+        "realtime",
+        "game:realtime",
+        "multiplayer"
+      ],
+      "tags": [
+        "game:action"
+      ]
+    },
+    {
+      "xdcget": "pea-webxdcfishing",
+      "category": "game",
+      "subtitle": "Fish in 3D with other players",
+      "tags": [
+        "game:simulation"
+      ]
+    },
+    {
+      "xdcget": "arcanecircle-kleptokitty",
+      "category": "game",
+      "subtitle": "Sneak a cat through stealth puzzles",
+      "tags": [
+        "game:puzzle"
+      ]
+    },
+    {
+      "xdcget": "arcanecircle-sub13",
+      "category": "game",
+      "subtitle": "Switch lanes in a psychedelic racer",
+      "behaviour": [
+        "highscore"
+      ],
+      "tags": [
+        "game:arcade"
+      ]
+    },
+    {
+      "xdcget": "arcanecircle-idlenecromancer",
+      "category": "game",
+      "subtitle": "Run a necromancer in an idle game",
+      "behaviour": [
+        "solo"
+      ],
+      "tags": [
+        "game:idle"
+      ]
+    },
+    {
+      "xdcget": "arcanecircle-snakesandladders",
+      "category": "game",
+      "subtitle": "Dodge hazards in a fast platform game",
+      "behaviour": [
+        "highscore"
+      ],
+      "tags": [
+        "game:action"
+      ]
+    },
+    {
+      "xdcget": "arcanecircle-balance",
+      "category": "game",
+      "subtitle": "Balance two jobs against your life",
+      "behaviour": [
+        "solo"
+      ],
+      "tags": [
+        "game:simulation"
+      ]
+    },
+    {
+      "xdcget": "arcanecircle-breakout71",
+      "category": "game",
+      "subtitle": "Break colourful bricks with a paddle",
+      "behaviour": [
+        "highscore"
+      ],
+      "tags": [
+        "game:arcade"
+      ]
+    },
+    {
+      "xdcget": "davidsm10-checkers",
+      "category": "game",
+      "subtitle": "Jump and capture pieces on the board",
+      "behaviour": [
+        "game:turn-based",
+        "multiplayer"
+      ],
+      "tags": [
+        "game:board"
+      ]
+    },
+    {
+      "xdcget": "arcanecircle-dogspinner",
+      "category": "game",
+      "subtitle": "Click to make the dog spin",
+      "behaviour": [
+        "solo"
+      ],
+      "tags": [
+        "game:idle"
+      ]
+    },
+    {
+      "xdcget": "arcanecircle-musasquest",
+      "category": "game",
+      "subtitle": "Find an exotic gift in a medieval world",
+      "tags": [
+        "game:puzzle"
+      ]
+    },
+    {
+      "xdcget": "arcanecircle-stackup",
+      "category": "game",
+      "subtitle": "Tap or press space to stack blocks",
+      "behaviour": [
+        "highscore"
+      ],
+      "tags": [
+        "game:arcade"
+      ]
+    },
+    {
+      "xdcget": "r10s-pac-1d",
+      "category": "game",
+      "subtitle": "Pac-Man, played in one dimension",
+      "tags": [
+        "game:arcade"
+      ]
+    },
+    {
+      "xdcget": "r10s-hextris",
+      "category": "game",
+      "subtitle": "Fast-paced Tetris-inspired puzzle",
+      "tags": [
+        "game:puzzle"
+      ]
+    },
+    {
+      "xdcget": "r10s-packabunchas",
+      "category": "game",
+      "subtitle": "Work together on a packing puzzle",
+      "tags": [
+        "game:puzzle"
+      ]
+    },
+    {
+      "xdcget": "r10s-tower-builder",
+      "category": "game",
+      "subtitle": "Build a tower, piece by piece",
+      "tags": [
+        "game:arcade"
+      ]
+    },
+    {
+      "xdcget": "arcanecircle-2048",
+      "category": "game",
+      "subtitle": "Slide tiles to reach 2048",
+      "behaviour": [
+        "highscore"
+      ],
+      "tags": [
+        "game:puzzle"
+      ]
+    },
+    {
+      "xdcget": "arcanecircle-crappybird",
+      "category": "game",
+      "subtitle": "Tap to keep a bird flying",
+      "behaviour": [
+        "highscore"
+      ],
+      "tags": [
+        "game:arcade"
+      ]
+    },
+    {
+      "xdcget": "arcanecircle-sudoku",
+      "category": "game",
+      "subtitle": "Solve classic number-grid puzzles",
+      "behaviour": [
+        "highscore"
+      ],
+      "tags": [
+        "game:puzzle"
+      ]
+    },
+    {
+      "xdcget": "arcanecircle-arkanoid",
+      "category": "game",
+      "subtitle": "Bounce a ball to break all bricks",
+      "behaviour": [
+        "highscore"
+      ],
+      "tags": [
+        "game:arcade"
+      ]
+    },
+    {
+      "xdcget": "arcanecircle-chess",
+      "category": "game",
+      "subtitle": "Classic chess for two players",
+      "behaviour": [
+        "game:turn-based",
+        "multiplayer"
+      ],
+      "tags": [
+        "game:board"
+      ]
+    },
+    {
+      "xdcget": "arcanecircle-mah",
+      "category": "game",
+      "subtitle": "Match tile pairs to clear the board",
+      "behaviour": [
+        "solo"
+      ],
+      "tags": [
+        "game:puzzle"
+      ]
+    },
+    {
+      "xdcget": "arcanecircle-othello",
+      "category": "game",
+      "subtitle": "Flip discs to take over the board",
+      "behaviour": [
+        "game:turn-based",
+        "multiplayer"
+      ],
+      "tags": [
+        "game:board"
+      ]
+    },
+    {
+      "xdcget": "arcanecircle-runekeeper",
+      "category": "game",
+      "subtitle": "Draw runes to cast spells at enemies",
+      "behaviour": [
+        "highscore"
+      ],
+      "tags": [
+        "game:action"
+      ]
+    },
+    {
+      "xdcget": "arcanecircle-super-bunny",
+      "category": "game",
+      "subtitle": "Help Kitty find Bunny on platforms",
+      "behaviour": [
+        "highscore"
+      ],
+      "tags": [
+        "game:action"
+      ]
+    },
+    {
+      "xdcget": "arcanecircle-tiny-yurts",
+      "category": "game",
+      "subtitle": "Connect yurts and farms with paths",
+      "behaviour": [
+        "highscore"
+      ],
+      "tags": [
+        "game:strategy"
+      ]
+    },
+    {
+      "xdcget": "webxdc-pong",
+      "category": "game",
+      "subtitle": "Play table tennis in real time",
+      "tags": [
+        "game:arcade"
+      ]
+    },
+    {
+      "xdcget": "arcanecircle-tictactoe",
+      "category": "game",
+      "subtitle": "Get three in a row against a friend",
+      "behaviour": [
+        "game:turn-based",
+        "multiplayer"
+      ],
+      "tags": [
+        "game:board"
+      ]
     }
   ]
 }

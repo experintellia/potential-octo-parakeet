@@ -33,6 +33,11 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
           STORE_BASE_URL: ${{ steps.pages.outputs.base_url }}
+      - name: Screenshots for apps that have none (headless Chromium, no network)
+        run: |
+          npm install --no-save --no-audit --no-fund playwright
+          npx playwright install --with-deps chromium
+          node scripts/screenshots.mjs
       - uses: actions/upload-pages-artifact@v5
         with:
           path: site
