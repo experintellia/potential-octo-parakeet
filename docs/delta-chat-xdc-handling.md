@@ -131,7 +131,15 @@ just downloads the file.
 - **Categories:** only the tabs *home* (everything), *tool* and *game*. Other categories only
   show under home. Our build maps everything except games to `tool`.
 - **Icons are always loaded from the default store** (`apps.testrun.org/<icon_relname>`), never
-  from the custom URL, so our apps show without icons (unless that path happens to exist there).
+  from the custom URL, so our apps show a placeholder image instead of their icon. This is a
+  deliberate upstream choice (code comment: "we don't expect the custom store to host icons"),
+  not a bug in our store; confirmed on a real desktop on 2026-12-12. There is no workaround on
+  our side, because the host is fixed in the code. Needs an upstream change: load
+  `<store url>/<icon_relname>` first and fall back to the default store. No upstream issue
+  existed as of 2026-12-12.
+- **Subtitle:** `short_description` from the file is ignored. Desktop takes the first line of
+  `description` as the subtitle and shows the rest as the description. Our build therefore puts
+  the tagline on the first line.
 - **Download:** for a custom store it downloads `url` from the list entry through the core and
   saves it as `cache_relname`, then attaches it to the chat.
 - Fields it reads: `app_id, tag_name, url, date, description, short_description?,

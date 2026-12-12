@@ -155,6 +155,8 @@ def write_desktop_lock(apps: list[dict]) -> None:
     Desktop sorts this list by `date`, newest first, and ignores the file order,
     so editor's picks can't be pinned to the top without changing dates.
     Desktop also always loads icons from its default store, not from here.
+    Desktop ignores `short_description`: it shows the first line of `description`
+    as the subtitle and the rest as the description, so the tagline goes first.
     """
     base = os.environ.get("STORE_BASE_URL", "https://experintellia.github.io/potential-octo-parakeet/")
     if not base.endswith("/"):
@@ -162,13 +164,14 @@ def write_desktop_lock(apps: list[dict]) -> None:
     lock = []
     for a in apps:
         first_sentence = a["description"].split(". ")[0].rstrip(".")
+        tagline = a["subtitle"] or first_sentence
         lock.append({
             "app_id": a["id"],
             "tag_name": a["version"] or "",
             "url": base + a["xdc"],
             "date": a["released_at"] or "",
-            "description": a["description"],
-            "short_description": a["subtitle"] or first_sentence,
+            "description": f"{tagline}\n{a['description']}",
+            "short_description": tagline,
             "source_code_url": a["source_code_url"],
             "name": a["name"],
             "category": DESKTOP_CATEGORY.get(a["category"], "tool"),
