@@ -290,13 +290,6 @@ function authorProfileUrl(name) {
   const u = new URL(app.source_code_url);
   return `${u.origin}/${encodeURIComponent(name)}`;
 }
-function avatar(name, size) {
-  let h = 0;
-  for (const c of name) h = (h * 31 + c.codePointAt(0)) % 360;
-  const a = el("span", { class: "avatar", "aria-hidden": "true" }, name.slice(0, 1).toUpperCase());
-  a.style.cssText = `width:${size}px;height:${size}px;font-size:${Math.round(size * 0.45)}px;--h:${h}`;
-  return a;
-}
 const DONATE_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.2-9.1C1.6 8 3.6 4.5 7.1 4.5c2 0 3.5 1.1 4.9 2.8 1.4-1.7 2.9-2.8 4.9-2.8 3.5 0 5.5 3.5 4.3 6.9-1.7 4.5-9.2 9.1-9.2 9.1Z"/></svg>';
 function donateLink(name, cls = "donate-btn") {
   const url = developers[name] && developers[name].donate;
@@ -312,7 +305,7 @@ function authorView(name) {
   const cats = [...new Set(apps.map((a) => a.category))];
   const profile = authorProfileUrl(name);
   return [
-    el("div", { class: "a-head" }, avatar(name, 88),
+    el("div", { class: "a-head" },
       el("div", {}, el("small", { class: "muted" }, "Developer"), el("h1", { id: "a-name" }, name),
         el("p", { class: "muted" }, `${apps.length} app${apps.length === 1 ? "" : "s"}`),
         el("div", { class: "a-actions" }, donateLink(name),

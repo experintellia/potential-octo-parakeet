@@ -107,9 +107,12 @@ Counterpoints raised there, worth keeping in mind:
   detail view. Authors can add a **donation link** (Liberapay, Open Collective, Ko-fi, GitHub
   Sponsors, ...) that shows as a Donate button on their page and on each of their apps. For now
   the store operator sets it in `catalog.json` (`developers.<name>.donate`, https only). Once
-  accounts exist, signed-in authors edit their own profile (display name, avatar, bio, links,
+  accounts exist, signed-in authors edit their own profile (display name, bio, links,
   donation link); changes to links go through the moderation queue so a hijacked or swapped
   donation link can be caught.
+- **No profile pictures**, neither for developers nor for reviewers and commenters. Other app
+  stores don't have them either, pictures are much harder to moderate than names, and they
+  distract from the review content. Names only; the design works without any avatar.
 - **Server backend** (needed sooner or later): ratings, reviews/comments, synced lists, download
   counts, submissions and moderation. Fits together with the tag database. Until then the store
   stays a static site.
