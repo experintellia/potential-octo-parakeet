@@ -183,15 +183,38 @@ function icon(app, size) {
 }
 
 // Plain link, no `download` attribute: Delta Chat's app picker intercepts navigations to *.xdc.
-// In the installed iOS PWA a plain link to the .xdc replaces the app with a file page that has no
-// back button, so open it in a new tab there (iOS shows it in a sheet with "Done"). Everywhere else,
-// above all inside Delta Chat's app picker, it must stay a plain same-page link.
-const DOWNLOAD_TARGET = env.isIOS && env.standalone ? { target: "_blank", rel: "noopener" } : {};
+// The installed iOS app (home screen PWA) has no download manager: a plain link replaces the app
+// with a file page without a back button, and a new tab only shows an empty in-app browser.
+// So there, Get loads the file and opens the iOS share sheet with it ("Save to Files", Delta Chat,
+// AirDrop, ...). Everywhere else, above all inside Delta Chat's app picker, Get stays a plain
+// same-page link, which the picker needs to attach the file.
+const IOS_PWA = env.isIOS && env.standalone;
+async function getInIosApp(app, btn) {
+  const label = btn.textContent;
+  if (!preloaded.has(app.id)) {
+    btn.textContent = "…";
+    await preload(app);
+  }
+  const file = preloaded.get(app.id);
+  if (!file) { btn.textContent = "Retry"; return; }
+  try {
+    await navigator.share({ files: [file] });
+    btn.textContent = label;
+  } catch (e) {
+    // iOS only opens the share sheet straight from a tap; after loading a bigger file it may refuse,
+    // so the next tap shares the file that is now ready
+    btn.textContent = e.name === "AbortError" ? label : "Save";
+    note(`get ${app.id} (iOS app): ${e.name}: ${e.message}`);
+  }
+}
 function getButton(app, extraClass = "") {
   return el("a", {
-    ...DOWNLOAD_TARGET,
     class: `get ${extraClass}`.trim(), href: app.xdc, "aria-label": `Get ${app.name}`,
-    onclick: (e) => { e.stopPropagation(); note(`get ${app.id}: tapped link ${app.xdc}`); },
+    onclick: (e) => {
+      e.stopPropagation();
+      note(`get ${app.id}: tapped link ${app.xdc}`);
+      if (IOS_PWA && navigator.share) { e.preventDefault(); getInIosApp(app, e.currentTarget); }
+    },
   }, "Get");
 }
 
@@ -352,7 +375,7 @@ function detailView(app) {
   const shareBtn = shareApi["navigator.share"] && !env.probablyDeltaChatPicker
     ? el("button", { class: "share-btn", onclick: () => shareApp(app) }, "Share…")
     : null;
-  if (shareBtn && app.size < PRELOAD_LIMIT) preload(app);
+  if ((shareBtn || IOS_PWA) && app.size < PRELOAD_LIMIT && !preloaded.has(app.id)) preload(app);
   // Only what the rest of the page doesn't show already.
   const info = el("dl", { class: "info" },
     app.source_code_url ? el("div", {}, el("dt", {}, "Source code"), el("dd", {}, el("a", { href: app.source_code_url, class: "info-link" },
@@ -594,8 +617,11 @@ function openDetail(id) {
   go({ tab: nav.tab, cat: nav.cat, sheet: "detail", app: id });
 }
 $("#detail").addEventListener("scroll", () => $("#d-get-mini").classList.toggle("show", $("#detail").scrollTop > 140));
-for (const [k, v] of Object.entries(DOWNLOAD_TARGET)) $("#d-get-mini").setAttribute(k, v);
-$("#d-get-mini").addEventListener("click", () => note("get (mini button)"));
+$("#d-get-mini").addEventListener("click", (e) => {
+  note("get (mini button)");
+  // same as the big Get button (which knows the chosen edition)
+  if (IOS_PWA && navigator.share) { e.preventDefault(); $("#detail .d-actions a.get").click(); }
+});
 $("#detail-back").addEventListener("click", back);
 for (const b of document.querySelectorAll("[data-close]")) b.addEventListener("click", back);
 

@@ -203,12 +203,19 @@ test.describe("Get link", () => {
     await expect(firstGet(page)).not.toHaveAttribute("target", /.+/);
   });
 
-  test("opens in a new tab in the installed iOS app", async ({ browser }) => {
+  test("opens the share sheet with the file in the installed iOS app", async ({ browser }) => {
     const ctx = await browser.newContext({ ...devices["iPhone 14"], serviceWorkers: "block" });
-    await ctx.addInitScript(() => Object.defineProperty(navigator, "standalone", { get: () => true }));
+    await ctx.addInitScript(() => {
+      Object.defineProperty(navigator, "standalone", { get: () => true });
+      window.__shared = [];
+      navigator.canShare = () => true;
+      navigator.share = async (data) => { window.__shared.push(data.files.map((f) => f.name)); };
+    });
     const page = await ctx.newPage();
-    await open(page);
-    await expect(firstGet(page)).toHaveAttribute("target", "_blank");
+    await open(page, "#app/md-docs");
+    await page.locator("#detail .d-actions a.get").click();
+    await expect.poll(() => page.evaluate(() => window.__shared)).toEqual([["md-docs.xdc"]]);
+    await expect(page.locator("#detail")).toBeVisible(); // the store stays where it was
     await ctx.close();
   });
 

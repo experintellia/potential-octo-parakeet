@@ -7,7 +7,6 @@ import { fileURLToPath } from "node:url";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const site = path.join(here, "..", "site");
-const fixture = path.join(here, "fixtures", "apps.json");
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json",
   ".png": "image/png", ".jpg": "image/jpeg", ".webmanifest": "application/manifest+json", ".xdc": "application/octet-stream" };
 const port = Number(process.env.PORT || 4173);
@@ -15,8 +14,10 @@ const port = Number(process.env.PORT || 4173);
 http.createServer((req, res) => {
   let p = decodeURIComponent(new URL(req.url, "http://x").pathname);
   if (p.endsWith("/")) p += "index.html";
-  const file = p === "/apps.json" ? fixture : path.join(site, p);
-  if (!file.startsWith(site) && file !== fixture) { res.writeHead(403); return res.end(); }
+  // the catalog and app files come from tests/fixtures, everything else from site/
+  const fixtures = path.join(here, "fixtures");
+  const file = p === "/apps.json" || p.startsWith("/apps/") ? path.join(fixtures, p) : path.join(site, p);
+  if (!file.startsWith(site) && !file.startsWith(fixtures)) { res.writeHead(403); return res.end(); }
   if (!fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); return res.end(); }
   res.writeHead(200, { "content-type": TYPES[path.extname(file)] || "application/octet-stream" });
   fs.createReadStream(file).pipe(res);
