@@ -98,7 +98,7 @@ async function shareApp(app) {
 
 // ---------- helpers ----------
 const CATEGORY_LABEL = { game: "Games", organisation: "Lists & Tasks", calendar: "Calendar & Time", office: "Docs & Notes",
-  poll: "Polls & Decisions", tool: "Utilities", media: "Music & Creative", retro: "Emulators & Retro", dev: "Developer Tools",
+  finance: "Finance", poll: "Polls & Decisions", tool: "Utilities", media: "Music & Creative", retro: "Emulators & Retro", dev: "Developer Tools",
   other: "Other" };
 // category icons (24x24, filled, same style as the tab bar); every category gets its own colour and glyph
 const CATEGORY_ICON = {
@@ -106,6 +106,7 @@ const CATEGORY_ICON = {
   organisation: ["#0d9488", "M4 4h3v3H4V4Zm5 .5h11v2H9v-2ZM4 10.5h3v3H4v-3Zm5 .5h11v2H9v-2ZM4 17h3v3H4v-3Zm5 .5h11v2H9v-2Z"],
   calendar: ["#dc2626", "M7 2v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2V2h-2v2H9V2H7Zm-2 7h14v11H5V9Zm7 1.5a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm-.75 1.5h1.5v2.2l1.6 1-.75 1.3-2.35-1.4V12Z"],
   game: ["#db2777", "M7.5 6h9A5.5 5.5 0 0 1 22 11.5v1.2a4.3 4.3 0 0 1-7.6 2.8L13.5 14.5h-3l-.9 1a4.3 4.3 0 0 1-7.6-2.8v-1.2A5.5 5.5 0 0 1 7.5 6ZM7 9v2H5v2h2v2h2v-2h2v-2H9V9H7Zm9.5 0a1.25 1.25 0 1 0 0 2.5 1.25 1.25 0 0 0 0-2.5Zm-2 3a1.25 1.25 0 1 0 0 2.5 1.25 1.25 0 0 0 0-2.5Z"],
+  finance: ["#16a34a", "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm1 4v1.1c1.6.3 2.8 1.3 3 2.9h-2c-.1-.7-.8-1.2-2-1.2-1.3 0-2 .5-2 1.2 0 .6.4 1 2.3 1.4 2.4.5 3.9 1.3 3.9 3.3 0 1.6-1.2 2.7-3.2 3V19h-2v-1.3c-1.8-.3-3.1-1.4-3.2-3.1h2c.1.8.9 1.4 2.3 1.4 1.5 0 2.1-.6 2.1-1.3 0-.7-.5-1.1-2.3-1.5-2.2-.5-3.8-1.2-3.8-3.2 0-1.5 1.2-2.6 2.9-2.9V6h2Z"],
   poll: ["#ca8a04", "M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm2 10v4h2v-4H7Zm4-6v10h2V7h-2Zm4 3v7h2v-7h-2Z"],
   tool: ["#ea580c", "M21.7 6.3a6 6 0 0 1-8 7.2l-6.8 6.8a2.4 2.4 0 0 1-3.4-3.4l6.8-6.8a6 6 0 0 1 7.2-8l-3.6 3.6.6 3 3 .6 3.6-3.6.6.6Z"],
   media: ["#9333ea", "M20 3v12.5a3.5 3.5 0 1 1-2-3.16V7.3l-8 1.6v8.6a3.5 3.5 0 1 1-2-3.16V5l12-2Z"],
@@ -113,6 +114,12 @@ const CATEGORY_ICON = {
   dev: ["#475569", "M14.6 3.3 16.5 4 9.4 20.7 7.5 20l7.1-16.7ZM6.4 7.4l1.4 1.4L4.6 12l3.2 3.2-1.4 1.4L1.8 12l4.6-4.6Zm11.2 0L22.2 12l-4.6 4.6-1.4-1.4 3.2-3.2-3.2-3.2 1.4-1.4Z"],
   other: ["#7c3aed", "M12 2l2.4 5.6L20 10l-5.6 2.4L12 18l-2.4-5.6L4 10l5.6-2.4L12 2Zm7 12 1.2 2.8L23 18l-2.8 1.2L19 22l-1.2-2.8L15 18l2.8-1.2L19 14Z"],
 };
+// An app belongs to its primary category plus every tag that is also a category id (max 3).
+// The primary one is shown on the app; category pages and counts use all of them.
+function categoriesOf(app) {
+  return [...new Set([app.category, ...(app.tags || []).filter((t) => CATEGORY_LABEL[t] && t !== "other")])].slice(0, 3);
+}
+function inCategory(app, cat) { return categoriesOf(app).includes(cat); }
 function catIcon(cat, size = 36) {
   const [color, d] = CATEGORY_ICON[cat] || CATEGORY_ICON.other;
   const span = el("span", { class: "cat-badge", "aria-hidden": "true" });
@@ -151,6 +158,7 @@ function behaviourOf(app) {
   return BEHAVIOUR_ORDER.filter((b) => set.has(b));
 }
 function tagLabel(t) {
+  if (CATEGORY_LABEL[t]) return CATEGORY_LABEL[t];
   return capitalize(t.replace(/^game:/, "").replace(/-/g, " "));
 }
 const el = (tag, props = {}, ...kids) => {
@@ -319,7 +327,7 @@ function detailView(app) {
     : null;
   const tags = (app.tags || []).length
     ? el("div", { class: "chips" }, ...app.tags.map((t) => el("button", { class: "chip",
-      onclick: () => { closeSheet(); openSearch(); $("#search").value = tagLabel(t).toLowerCase(); renderSearch(); } }, tagLabel(t))))
+      onclick: () => CATEGORY_LABEL[t] ? openCategory(t) : (closeSheet(), openSearch(), $("#search").value = tagLabel(t).toLowerCase(), renderSearch()) }, tagLabel(t))))
     : null;
   const shareBtn = shareApi["navigator.share"] && !env.probablyDeltaChatPicker
     ? el("button", { class: "share-btn", onclick: () => shareApp(app) }, "Share…")
@@ -384,7 +392,7 @@ function donateLink(name, cls = "donate-btn") {
 }
 function authorView(name) {
   const apps = allApps.filter((a) => a.author === name);
-  const cats = [...new Set(apps.map((a) => a.category))];
+  const cats = [...new Set(apps.map((a) => a.category))]; // primary only, so each app is listed once
   const profile = authorProfileUrl(name);
   return [
     el("div", { class: "a-head" },
@@ -451,7 +459,7 @@ for (const b of document.querySelectorAll(".tabbar button")) {
 
 function renderCategories() {
   const byCat = new Map();
-  for (const a of allApps) byCat.set(a.category, [...(byCat.get(a.category) || []), a]);
+  for (const a of allApps) for (const c of categoriesOf(a)) byCat.set(c, [...(byCat.get(c) || []), a]);
   $("#cat-grid").replaceChildren(...[...byCat].sort((a, b) => b[1].length - a[1].length).map(([cat, apps]) =>
     el("button", { class: "cat-card", onclick: () => showCategory(cat), style: `--c:${(CATEGORY_ICON[cat] || CATEGORY_ICON.other)[0]}` },
       catIcon(cat, 44),
@@ -464,7 +472,7 @@ function showCategory(cat) {
   $("#cat-back").hidden = !cat;
   $("#cat-title").replaceChildren(...(cat ? [catIcon(cat, 40), CATEGORY_LABEL[cat] || capitalize(cat)] : ["Categories"]));
   $("#cat-title").classList.toggle("with-icon", !!cat);
-  if (cat) $("#cat-list").replaceChildren(...allApps.filter((a) => a.category === cat).map((a) => tile(a)));
+  if (cat) $("#cat-list").replaceChildren(...allApps.filter((a) => inCategory(a, cat)).map((a) => tile(a)));
   window.scrollTo(0, 0);
 }
 $("#cat-back").addEventListener("click", () => showCategory(null));

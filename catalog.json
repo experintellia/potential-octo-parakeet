@@ -19,14 +19,14 @@
     },
     {
       "repo": "experintellia/Halvsies",
-      "category": "organisation",
+      "category": "finance",
       "featured": true,
       "subtitle": "Split bills with your group",
       "behaviour": [
         "collaborative"
       ],
       "tags": [
-        "finance"
+        "organisation"
       ]
     },
     {
@@ -228,10 +228,10 @@
     },
     {
       "xdcget": "bespinas-divvy-bill",
-      "category": "organisation",
+      "category": "finance",
       "subtitle": "Split shared expenses with your group",
       "tags": [
-        "finance"
+        "organisation"
       ]
     },
     {
@@ -240,7 +240,8 @@
       "subtitle": "Polls with multiple questions and answers",
       "behaviour": [
         "collaborative"
-      ]
+      ],
+      "featured": true
     },
     {
       "xdcget": "mestermim-scientific-calculator",
@@ -334,7 +335,11 @@
     {
       "xdcget": "webxdc-calendar",
       "category": "calendar",
-      "subtitle": "Shared calendar for chat events"
+      "subtitle": "Shared calendar for chat events",
+      "featured": true,
+      "behaviour": [
+        "collaborative"
+      ]
     },
     {
       "xdcget": "stbaeumer-meet-up",
@@ -418,11 +423,12 @@
       "category": "tool",
       "subtitle": "Sync and share files in a chat",
       "behaviour": [
-        "solo"
+        "collaborative"
       ],
       "tags": [
         "files"
-      ]
+      ],
+      "featured": true
     },
     {
       "xdcget": "durian-river",
@@ -547,7 +553,8 @@
       ],
       "tags": [
         "game:action"
-      ]
+      ],
+      "featured": true
     },
     {
       "xdcget": "pea-webxdcfishing",
@@ -555,6 +562,10 @@
       "subtitle": "Fish in 3D with other players",
       "tags": [
         "game:simulation"
+      ],
+      "featured": true,
+      "behaviour": [
+        "multiplayer"
       ]
     },
     {
@@ -676,6 +687,9 @@
       "subtitle": "Fast-paced Tetris-inspired puzzle",
       "tags": [
         "game:puzzle"
+      ],
+      "behaviour": [
+        "highscore"
       ]
     },
     {
@@ -748,7 +762,8 @@
       ],
       "tags": [
         "game:board"
-      ]
+      ],
+      "featured": true
     },
     {
       "xdcget": "arcanecircle-mah",
