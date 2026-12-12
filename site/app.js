@@ -98,6 +98,22 @@ async function shareApp(app) {
 
 // ---------- helpers ----------
 const CATEGORY_LABEL = { office: "Office & Documents", organisation: "Organisation", game: "Games", tool: "Tools", other: "Other" };
+// category icons (24x24, filled, same style as the tab bar) and accent colours
+const CATEGORY_ICON = {
+  office: ["#2563eb", "M6 2h8l6 6v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Zm7 1.5V9h5.5L13 3.5ZM8 12v2h8v-2H8Zm0 4v2h8v-2H8Z"],
+  organisation: ["#0d9488", "M7 2v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2V2h-2v2H9V2H7Zm-2 7h14v11H5V9Zm9.6 2.3-3.9 3.9-1.8-1.8-1.4 1.4 3.2 3.2 5.3-5.3-1.4-1.4Z"],
+  game: ["#db2777", "M7.5 6h9A5.5 5.5 0 0 1 22 11.5v1.2a4.3 4.3 0 0 1-7.6 2.8L13.5 14.5h-3l-.9 1a4.3 4.3 0 0 1-7.6-2.8v-1.2A5.5 5.5 0 0 1 7.5 6ZM7 9v2H5v2h2v2h2v-2h2v-2H9V9H7Zm9.5 0a1.25 1.25 0 1 0 0 2.5 1.25 1.25 0 0 0 0-2.5Zm-2 3a1.25 1.25 0 1 0 0 2.5 1.25 1.25 0 0 0 0-2.5Z"],
+  tool: ["#ea580c", "M21.7 6.3a6 6 0 0 1-8 7.2l-6.8 6.8a2.4 2.4 0 0 1-3.4-3.4l6.8-6.8a6 6 0 0 1 7.2-8l-3.6 3.6.6 3 3 .6 3.6-3.6.6.6Z"],
+  other: ["#7c3aed", "M12 2l2.4 5.6L20 10l-5.6 2.4L12 18l-2.4-5.6L4 10l5.6-2.4L12 2Zm7 12 1.2 2.8L23 18l-2.8 1.2L19 22l-1.2-2.8L15 18l2.8-1.2L19 14Z"],
+};
+function catIcon(cat, size = 36) {
+  const [color, d] = CATEGORY_ICON[cat] || CATEGORY_ICON.other;
+  const span = el("span", { class: "cat-badge", "aria-hidden": "true" });
+  span.style.cssText = `--c:${color};width:${size}px;height:${size}px`;
+  span.innerHTML = `<svg viewBox="0 0 24 24"><path d="${d}"/></svg>`;
+  return span;
+}
+
 const FEATURES = {
   realtime: ["⚡", "Realtime", "Changes show up instantly for everyone who has it open."],
   "shared-state": ["👥", "Shared with the chat", "Everyone in the chat works on the same data."],
@@ -180,7 +196,7 @@ function renderHome() {
     const track = el("ul", { class: "row-track" }, ...apps.map((a) => tile(a)));
     track.style.setProperty("--rows", Math.min(3, apps.length));
     return el("section", { class: "block" },
-      el("div", { class: "block-head" }, el("h2", {}, CATEGORY_LABEL[cat] || capitalize(cat)), el("span", { class: "sub" }, `${apps.length} app${apps.length === 1 ? "" : "s"}`)),
+      el("div", { class: "block-head" }, el("h2", { class: "with-icon" }, catIcon(cat, 30), CATEGORY_LABEL[cat] || capitalize(cat)), el("span", { class: "sub" }, `${apps.length} app${apps.length === 1 ? "" : "s"}`)),
       track);
   }));
 
@@ -206,7 +222,7 @@ function renderSearch() {
 // ---------- detail view ----------
 function detailView(app) {
   const stats = el("div", { class: "d-stats" },
-    el("div", {}, el("small", {}, "Category"), el("b", {}, CATEGORY_LABEL[app.category] || capitalize(app.category))),
+    el("div", {}, el("small", {}, "Category"), catIcon(app.category, 28), el("span", {}, CATEGORY_LABEL[app.category] || capitalize(app.category))),
     el("div", {}, el("small", {}, "Size"), el("b", {}, formatSize(app.size))),
     el("div", {}, el("small", {}, "Version"), el("b", {}, app.version || "–"), el("span", {}, app.released || "")),
   );
@@ -293,15 +309,17 @@ function renderCategories() {
   const byCat = new Map();
   for (const a of allApps) byCat.set(a.category, [...(byCat.get(a.category) || []), a]);
   $("#cat-grid").replaceChildren(...[...byCat].map(([cat, apps]) =>
-    el("button", { class: "cat-card", onclick: () => showCategory(cat) },
-      el("div", { class: "cat-icons" }, ...apps.slice(0, 4).map((a) => icon(a, 43))),
-      el("div", {}, el("b", {}, CATEGORY_LABEL[cat] || capitalize(cat)), el("br"), el("span", {}, `${apps.length} app${apps.length === 1 ? "" : "s"}`)))));
+    el("button", { class: "cat-card", onclick: () => showCategory(cat), style: `--c:${(CATEGORY_ICON[cat] || CATEGORY_ICON.other)[0]}` },
+      catIcon(cat, 44),
+      el("div", {}, el("b", {}, CATEGORY_LABEL[cat] || capitalize(cat)), el("br"), el("span", {}, `${apps.length} app${apps.length === 1 ? "" : "s"}`)),
+      el("div", { class: "cat-apps" }, ...apps.slice(0, 3).map((a) => icon(a, 30))))));
 }
 function showCategory(cat) {
   $("#cat-grid").hidden = !!cat;
   $("#cat-list").hidden = !cat;
   $("#cat-back").hidden = !cat;
-  $("#cat-title").textContent = cat ? CATEGORY_LABEL[cat] || capitalize(cat) : "Categories";
+  $("#cat-title").replaceChildren(...(cat ? [catIcon(cat, 40), CATEGORY_LABEL[cat] || capitalize(cat)] : ["Categories"]));
+  $("#cat-title").classList.toggle("with-icon", !!cat);
   if (cat) $("#cat-list").replaceChildren(...allApps.filter((a) => a.category === cat).map((a) => tile(a)));
   window.scrollTo(0, 0);
 }
