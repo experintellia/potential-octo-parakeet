@@ -243,7 +243,8 @@ function detailView(app) {
     : null;
   if (shareBtn && app.size < PRELOAD_LIMIT) preload(app);
   const info = el("dl", { class: "info" },
-    ...[["Developer", app.author], ["Category", CATEGORY_LABEL[app.category] || capitalize(app.category)], ["Version", app.version],
+    app.author ? el("div", {}, el("dt", {}, "Developer"), el("dd", {}, authorLink(app.author))) : null,
+    ...[["Category", CATEGORY_LABEL[app.category] || capitalize(app.category)], ["Version", app.version],
       ["Released", app.released], ["Size", formatSize(app.size)]]
       .filter(([, v]) => v).map(([k, v]) => el("div", {}, el("dt", {}, k), el("dd", {}, v))),
     app.source_code_url ? el("div", {}, el("dt", {}, "Source code"), el("dd", {}, el("a", { href: app.source_code_url }, app.source_code_url.replace(/^https?:\/\//, "")))) : null,
@@ -251,6 +252,7 @@ function detailView(app) {
   return [
     el("div", { class: "d-head" }, icon(app, 118),
       el("div", { class: "d-title" }, el("h1", { id: "d-name" }, app.name), el("p", {}, subtitleOf(app)),
+        app.author ? authorLink(app.author, "d-dev") : null,
         el("div", { class: "d-actions" }, getButton(app, "solid"), favButton(app), shareBtn))),
     stats,
     shots,
@@ -258,6 +260,44 @@ function detailView(app) {
     features,
     el("section", { class: "d-section" }, el("h3", {}, "Information"), info),
   ];
+}
+
+// ---------- developer page ----------
+function authorLink(name, cls = "") {
+  return el("button", { class: `author-link ${cls}`.trim(), onclick: () => openAuthor(name) }, name, el("span", { class: "chev", "aria-hidden": "true" }, "›"));
+}
+function authorProfileUrl(name) {
+  const app = allApps.find((a) => a.author === name && a.source_code_url);
+  if (!app) return null;
+  const u = new URL(app.source_code_url);
+  return `${u.origin}/${encodeURIComponent(name)}`;
+}
+function avatar(name, size) {
+  let h = 0;
+  for (const c of name) h = (h * 31 + c.codePointAt(0)) % 360;
+  const a = el("span", { class: "avatar", "aria-hidden": "true" }, name.slice(0, 1).toUpperCase());
+  a.style.cssText = `width:${size}px;height:${size}px;font-size:${Math.round(size * 0.45)}px;--h:${h}`;
+  return a;
+}
+function authorView(name) {
+  const apps = allApps.filter((a) => a.author === name);
+  const cats = [...new Set(apps.map((a) => a.category))];
+  const profile = authorProfileUrl(name);
+  return [
+    el("div", { class: "a-head" }, avatar(name, 88),
+      el("div", {}, el("small", { class: "muted" }, "Developer"), el("h1", { id: "a-name" }, name),
+        el("p", { class: "muted" }, `${apps.length} app${apps.length === 1 ? "" : "s"}`),
+        profile ? el("a", { class: "pill-btn", href: profile }, "Profile on " + new URL(profile).hostname.replace(/^www\./, "")) : null)),
+    ...cats.map((cat) => el("section", { class: "block" },
+      el("div", { class: "block-head" }, el("h2", { class: "with-icon" }, catIcon(cat, 30), CATEGORY_LABEL[cat] || capitalize(cat))),
+      el("ol", { class: "chart plain" }, ...apps.filter((a) => a.category === cat).map((a) => tile(a))))),
+  ];
+}
+function openAuthor(name, push = true) {
+  if (!allApps.some((a) => a.author === name)) return;
+  $("#author-body").replaceChildren(...authorView(name).filter(Boolean));
+  $("#author").scrollTop = 0;
+  showSheet("author", push ? { sheet: "author", author: name, hash: `#developer/${encodeURIComponent(name)}` } : null);
 }
 
 // ---------- favourites (local to this browser, no account) ----------
@@ -367,6 +407,7 @@ for (const b of document.querySelectorAll("[data-close]")) b.addEventListener("c
 window.addEventListener("popstate", (e) => {
   const st = e.state;
   if (st && st.sheet === "detail") openDetail(st.app, false);
+  else if (st && st.sheet === "author") openAuthor(st.author, false);
   else if (st && st.sheet) showSheet(st.sheet);
   else hideSheets();
 });
@@ -375,6 +416,8 @@ document.addEventListener("keydown", (e) => { if (e.key === "Escape" && openShee
 window.addEventListener("hashchange", () => {
   const m = location.hash.match(/^#app\/(.+)$/);
   if (m && !(history.state && history.state.sheet)) openDetail(decodeURIComponent(m[1]), false);
+  const d = location.hash.match(/^#developer\/(.+)$/);
+  if (d && !(history.state && history.state.sheet)) openAuthor(decodeURIComponent(d[1]), false);
 });
 
 async function loadApps() {
@@ -388,6 +431,8 @@ async function loadApps() {
     setupShareLab(data.apps);
     const m = location.hash.match(/^#app\/(.+)$/);
     if (m) openDetail(decodeURIComponent(m[1]), false);
+    const d = location.hash.match(/^#developer\/(.+)$/);
+    if (d) openAuthor(decodeURIComponent(d[1]), false);
   } catch (e) {
     $("#chart").replaceChildren(el("li", { class: "empty" }, "Could not load apps."));
     note(`apps.json: ${e}`);

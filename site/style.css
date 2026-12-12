@@ -248,7 +248,7 @@ body { padding-bottom: calc(env(safe-area-inset-bottom) + 96px); }
 .cat-badge { display: inline-grid; place-items: center; flex: none; border-radius: 28%; background: var(--c); color: #fff; }
 .cat-badge svg { width: 60%; height: 60%; fill: currentColor; }
 .with-icon { display: flex; align-items: center; gap: 10px; }
-.d-stats .cat-badge { margin: 4px auto 2px; }
+.d-stats .cat-badge { display: grid; color: #fff; margin: 4px auto 2px; }
 #cat-back { padding-left: 0; }
 .top h1#cat-title { margin-top: 2px; }
 
@@ -290,3 +290,16 @@ body { padding-bottom: calc(env(safe-area-inset-bottom) + 96px); }
 .about > p b { color: var(--fg); }
 .about .menu { margin: 14px 0 0; }
 .setup-banner.end { margin-top: 26px; }
+
+/* ---------- developer page ---------- */
+.author-link { border: 0; background: none; padding: 0; font: inherit; color: var(--accent); cursor: pointer;
+  display: inline-flex; align-items: center; gap: 4px; }
+.author-link .chev { font-size: 1.2em; line-height: 1; }
+.author-link.d-dev { margin: -8px 0 12px; font-size: 14px; font-weight: 600; }
+.avatar { display: inline-grid; place-items: center; flex: none; border-radius: 50%; color: #fff; font-weight: 800;
+  background: linear-gradient(135deg, hsl(var(--h) 70% 58%), hsl(calc(var(--h) + 40) 70% 42%)); }
+.a-head { display: flex; gap: 18px; align-items: center; padding: 8px var(--pad) 12px; }
+.a-head h1 { margin: 0; font-size: 28px; font-weight: 800; line-height: 1.1; }
+.a-head p { margin: 2px 0 10px; }
+.a-head small { text-transform: uppercase; letter-spacing: .04em; font-size: 12px; font-weight: 600; }
+.a-head .pill-btn { display: inline-block; text-decoration: none; }
