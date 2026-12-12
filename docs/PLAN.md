@@ -64,12 +64,13 @@ Counterpoints raised there, worth keeping in mind:
   people use and can focus on them, and visitors get an idea how relevant an app is.
   - **Never publish exact numbers.** Only relative signals: a ranking, or buckets such as
     "popular" or "top 10 in Games". Exact counts at most for the app's own developer, later.
-  - **Start:** read the release download counters that GitHub and Codeberg already keep
-    (`download_count` in their APIs) in the daily build. No server, no tracking. Only covers
-    apps whose `.xdc` is served from a release.
-  - **Later:** the store server counts each "Get" per app and version (total and last 30 days)
-    itself: only aggregate counters, no IPs, cookies or user identifiers. Downloads through
-    Delta Chat's app picker hit the server the same way, so they count too.
+  - **Counted by our own server only**, once it exists: it counts each "Get" per app and version
+    (total and last 30 days), with only aggregate counters and no IPs, cookies or user
+    identifiers. Downloads through Delta Chat's app picker hit the server the same way, so
+    they count too.
+  - **No release counters:** GitHub/Codeberg `download_count` doesn't reflect real downloads,
+    because the official xdcget deployment fetches each file once and then acts as a CDN, and
+    our store will serve the files itself too. So nothing is counted until the server exists.
   - Sharing an app inside a chat is never counted, and re-downloads and bots add noise. So it
     stays a rough signal next to ratings, not a quality measure.
   - **Charts** list (later): most downloaded apps this month, overall and per category.
@@ -163,9 +164,8 @@ Counterpoints raised there, worth keeping in mind:
 1. **Install path prototype** (this PR). Static PWA on GitHub Pages with test apps. Find out
    what actually gets an `.xdc` into Delta Chat on Android and iOS.
 2. **Real catalog, mostly static.** Import the existing xdcget catalog, add detected tags,
-   curated featured flag and known-bug notes in a metadata file. Start with
-   the release download counters from GitHub/Codeberg (relative ranking only); our own
-   counter comes with the server.
+   curated featured flag and known-bug notes in a metadata file. Download
+   counts come later with our own server (release counters don't reflect real downloads).
 3. **Ratings and comments.** Small backend (or reuse the simple ratings server), comments
    behind a moderation queue.
 4. **Submission pipeline and admin UI.** Review tools (simulator, package/code viewer,
