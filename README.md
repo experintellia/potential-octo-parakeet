@@ -15,6 +15,10 @@ submission pipeline and an admin/moderation interface.
 
 See [docs/PLAN.md](docs/PLAN.md) for the rough plan.
 
+> **The apps listed right now are a handpicked, semi-random subset for testing the store**
+> (experintellia's own apps plus a selection from the official collection). They are not a
+> ranking or a recommendation; apps that are missing aren't worse, just not added yet.
+
 ## What exists right now
 
 The first goal is narrow: **can an installable PWA store get an app into Delta Chat
