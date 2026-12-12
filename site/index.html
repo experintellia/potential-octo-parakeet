@@ -19,16 +19,7 @@
   <div id="home">
    <div id="view-discover" class="view">
     <header class="top">
-      <div class="top-row">
-        <div>
-          <h1>Discover</h1>
-        </div>
-        <img src="icons/icon-192.png" alt="xdc store" class="avatar">
-      </div>
-      <label class="search">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 3a7.5 7.5 0 0 1 5.96 12.06l4.24 4.24-1.4 1.4-4.24-4.24A7.5 7.5 0 1 1 10.5 3Zm0 2a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11Z"/></svg>
-        <input id="search" type="search" placeholder="Apps, games, tags" autocomplete="off" aria-label="Search apps">
-      </label>
+      <h1 id="discover-title">Discover</h1>
     </header>
 
     <main>
@@ -124,17 +115,24 @@
     </footer>
   </div>
 
-  <nav class="tabbar" aria-label="Sections">
-    <button data-tab="discover" aria-current="page">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20Zm0 2a8 8 0 1 0 0 16 8 8 0 0 0 0-16Zm4.2 3.8-2.6 5.8-5.8 2.6 2.6-5.8 5.8-2.6ZM12 11a1 1 0 1 0 0 2 1 1 0 0 0 0-2Z"/></svg>
-      Discover</button>
-    <button data-tab="categories">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4V4Zm9 0h7v7h-7V4ZM4 13h7v7H4v-7Zm9 0h7v7h-7v-7Z"/></svg>
-      Categories</button>
-    <button data-tab="profile">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9Zm0 2c-4.4 0-8 2.2-8 5v2h16v-2c0-2.8-3.6-5-8-5Z"/></svg>
-      Profile</button>
-  </nav>
+  <div class="dock" id="dock">
+    <nav class="tabbar glass" aria-label="Sections">
+      <button data-tab="discover" aria-current="page">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20Zm0 2a8 8 0 1 0 0 16 8 8 0 0 0 0-16Zm4.2 3.8-2.6 5.8-5.8 2.6 2.6-5.8 5.8-2.6ZM12 11a1 1 0 1 0 0 2 1 1 0 0 0 0-2Z"/></svg>
+        Discover</button>
+      <button data-tab="categories">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4V4Zm9 0h7v7h-7V4ZM4 13h7v7H4v-7Zm9 0h7v7h-7v-7Z"/></svg>
+        Categories</button>
+      <button data-tab="profile">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9Zm0 2c-4.4 0-8 2.2-8 5v2h16v-2c0-2.8-3.6-5-8-5Z"/></svg>
+        Profile</button>
+    </nav>
+    <div class="searchbox glass" id="searchbox">
+      <button id="search-open" class="search-icon" aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 3a7.5 7.5 0 0 1 5.96 12.06l4.24 4.24-1.4 1.4-4.24-4.24A7.5 7.5 0 1 1 10.5 3Zm0 2a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11Z"/></svg></button>
+      <input id="search" type="search" placeholder="Apps, games, tags" autocomplete="off" aria-label="Search apps" tabindex="-1">
+      <button id="search-close" class="search-close" aria-label="Close search" tabindex="-1">✕</button>
+    </div>
+  </div>
 
   <!-- App detail view -->
   <div id="detail" class="sheet" role="dialog" aria-modal="true" aria-labelledby="d-name" hidden>

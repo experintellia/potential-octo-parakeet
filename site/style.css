@@ -31,6 +31,7 @@ button { font: inherit; color: inherit; }
 /* ---------- header ---------- */
 .top { padding: calc(env(safe-area-inset-top) + 18px) var(--pad) 8px; }
 .top-row { display: flex; justify-content: space-between; align-items: flex-end; }
+.top-row:empty { display: none; }
 .eyebrow { margin: 0; color: var(--muted); font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
 .top h1 { font-size: 34px; font-weight: 800; }
 .avatar { width: 38px; height: 38px; border-radius: 50%; }
@@ -191,16 +192,47 @@ footer a { color: var(--muted); }
   .d-title h1 { font-size: 30px; }
 }
 
-/* ---------- tab bar ---------- */
-body { padding-bottom: calc(env(safe-area-inset-bottom) + 64px); }
-.tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; display: flex; justify-content: center;
-  padding: 6px 0 calc(env(safe-area-inset-bottom) + 6px);
-  background: color-mix(in srgb, var(--bg) 85%, transparent); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
-  border-top: 1px solid var(--line); }
-.tabbar button { flex: 0 1 140px; display: flex; flex-direction: column; align-items: center; gap: 2px;
-  border: 0; background: none; color: var(--muted); font-size: 11px; font-weight: 600; cursor: pointer; padding: 4px 0; }
-.tabbar svg { width: 26px; height: 26px; fill: currentColor; }
-.tabbar button[aria-current="page"] { color: var(--accent); }
+/* ---------- floating glass dock: tab bar + search ---------- */
+body { padding-bottom: calc(env(safe-area-inset-bottom) + 96px); }
+.glass {
+  background: rgba(250, 250, 252, .62);
+  backdrop-filter: blur(22px) saturate(180%); -webkit-backdrop-filter: blur(22px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, .7);
+  box-shadow: 0 10px 30px rgba(17, 19, 24, .16), 0 1px 0 rgba(255, 255, 255, .8) inset, 0 -1px 0 rgba(0, 0, 0, .04) inset;
+}
+@media (prefers-color-scheme: dark) {
+  .glass { background: rgba(44, 44, 48, .58); border-color: rgba(255, 255, 255, .12);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, .5), 0 1px 0 rgba(255, 255, 255, .12) inset; }
+}
+.dock { position: fixed; z-index: 5; left: 50%; transform: translateX(-50%);
+  bottom: calc(env(safe-area-inset-bottom) + 14px); width: min(calc(100% - 28px), 460px);
+  display: flex; gap: 10px; align-items: center; }
+.tabbar { flex: 1 1 auto; display: flex; padding: 5px; border-radius: 999px; height: 62px; min-width: 62px;
+  transition: flex .35s cubic-bezier(.3,.9,.3,1), padding .35s; overflow: hidden; }
+.tabbar button { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+  border: 0; background: none; color: var(--fg); font-size: 10.5px; font-weight: 600; cursor: pointer;
+  border-radius: 999px; transition: background .2s, color .2s; min-width: 0; }
+.tabbar svg { width: 24px; height: 24px; fill: currentColor; flex: none; }
+.tabbar button[aria-current="page"] { color: var(--accent); background: rgba(127, 127, 140, .16); }
+.searchbox { flex: 0 0 62px; height: 62px; border-radius: 999px; display: flex; align-items: center;
+  transition: flex .35s cubic-bezier(.3,.9,.3,1); overflow: hidden; }
+.search-icon { flex: 0 0 60px; height: 60px; border: 0; background: none; cursor: pointer; display: grid; place-items: center; color: var(--fg); }
+.search-icon svg { width: 24px; height: 24px; fill: currentColor; }
+.searchbox input { flex: 1; min-width: 0; width: 0; border: 0; background: none; outline: none; color: var(--fg);
+  font: inherit; font-size: 17px; opacity: 0; transition: opacity .2s; padding: 0; }
+.searchbox input::-webkit-search-cancel-button { display: none; }
+.search-close { flex: none; width: 0; height: 32px; margin-right: 0; border: 0; border-radius: 50%; cursor: pointer;
+  background: rgba(127, 127, 140, .2); color: var(--fg); font-size: 13px; opacity: 0; padding: 0;
+  transition: opacity .2s, width .35s, margin .35s; }
+/* searching: tabs collapse into one round button showing the current tab, search grows into a field */
+.dock.searching .tabbar { flex: 0 0 62px; padding: 5px; }
+.dock.searching .tabbar button:not([aria-current="page"]) { display: none; }
+.dock.searching .tabbar button[aria-current="page"] { font-size: 0; gap: 0; background: none; }
+.dock.searching .searchbox { flex: 1 1 auto; }
+.dock.searching .search-icon { flex-basis: 48px; }
+.dock.searching .searchbox input { opacity: 1; }
+.dock.searching .search-close { width: 32px; margin-right: 15px; opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .tabbar, .searchbox, .search-close { transition: none; } }
 
 /* ---------- categories ---------- */
 .cat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; padding: 8px var(--pad); }

@@ -192,6 +192,7 @@ function renderSearch() {
   const q = $("#search").value.trim().toLowerCase();
   $("#browse").hidden = q !== "";
   $("#results").hidden = q === "";
+  $("#discover-title").textContent = q ? "Search" : "Discover";
   if (!q) return;
   const words = q.split(/\s+/);
   const hits = allApps.filter((app) => {
@@ -472,6 +473,32 @@ $("#picker-url").textContent = pickerUrl;
 $("#copy-url").addEventListener("click", (e) => copy(pickerUrl, e.target));
 $("#copy-report").addEventListener("click", (e) => copy($("#report").textContent, e.target));
 $("#search").addEventListener("input", renderSearch);
+
+// ---------- search button that morphs into a search field ----------
+function openSearch() {
+  if (!$("#dock").classList.contains("searching")) {
+    showTab("discover");
+    $("#dock").classList.add("searching");
+    $("#search").tabIndex = 0;
+    $("#search-close").tabIndex = 0;
+  }
+  $("#search").focus();
+}
+function closeSearch() {
+  $("#dock").classList.remove("searching");
+  $("#search").value = "";
+  $("#search").tabIndex = -1;
+  $("#search-close").tabIndex = -1;
+  $("#search").blur();
+  renderSearch();
+}
+$("#search-open").addEventListener("click", openSearch);
+$("#search-close").addEventListener("click", closeSearch);
+$("#search").addEventListener("keydown", (e) => { if (e.key === "Escape") closeSearch(); });
+// while searching, the collapsed tab button ends the search
+$(".tabbar").addEventListener("click", (e) => {
+  if ($("#dock").classList.contains("searching")) { e.stopPropagation(); closeSearch(); }
+}, true);
 setupSetup();
 
 // Skip the service worker inside Delta Chat's picker: there all requests are
