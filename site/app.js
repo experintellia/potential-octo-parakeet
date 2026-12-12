@@ -273,8 +273,8 @@ function renderHome() {
       track);
   }));
 
-  // "All apps": editor's picks first, then newest (apps.json is already in that order)
-  $("#chart").replaceChildren(...allApps.map((a, i) => tile(a, i + 1)));
+  // no numbers: there is no ranking yet (a numbered Charts list comes with real download data)
+  $("#chart").replaceChildren(...[...allApps].sort((a, b) => (b.released_at || "").localeCompare(a.released_at || "")).map((a) => tile(a)));
 }
 
 function renderSearch() {
