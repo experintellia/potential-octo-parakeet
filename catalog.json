@@ -24,6 +24,9 @@
       "subtitle": "Split bills with your group",
       "behaviour": [
         "collaborative"
+      ],
+      "tags": [
+        "organisation"
       ]
     },
     {
@@ -226,7 +229,10 @@
     {
       "xdcget": "bespinas-divvy-bill",
       "category": "finance",
-      "subtitle": "Split shared expenses with your group"
+      "subtitle": "Split shared expenses with your group",
+      "tags": [
+        "organisation"
+      ]
     },
     {
       "xdcget": "davidsm10-poll",
