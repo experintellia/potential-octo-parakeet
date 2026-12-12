@@ -60,11 +60,19 @@ Counterpoints raised there, worth keeping in mind:
 - Sorting and filters: featured, rating, recently updated, downloads, tags.
 - **Accounts and favourites** (later, not now): mark favourite apps on the website so they
   show at the top of your list in the app picker.
-- **Download counts** as a popularity signal: count each “Get” per app and version
-  (total and last 30 days), show it on the listing and use it for sorting. Privacy-friendly:
-  only aggregate counters, no IPs or user identifiers stored. Downloads through Delta Chat's
-  app picker hit the store server the same way, so they count too. Expect some noise (re-downloads,
-  bots), and treat it as a rough signal next to ratings, not a quality measure.
+- **Download counts** as a rough popularity signal, for two things: developers see which apps
+  people use and can focus on them, and visitors get an idea how relevant an app is.
+  - **Never publish exact numbers.** Only relative signals: a ranking, or buckets such as
+    "popular" or "top 10 in Games". Exact counts at most for the app's own developer, later.
+  - **Start:** read the release download counters that GitHub and Codeberg already keep
+    (`download_count` in their APIs) in the daily build. No server, no tracking. Only covers
+    apps whose `.xdc` is served from a release.
+  - **Later:** the store server counts each "Get" per app and version (total and last 30 days)
+    itself: only aggregate counters, no IPs, cookies or user identifiers. Downloads through
+    Delta Chat's app picker hit the server the same way, so they count too.
+  - Sharing an app inside a chat is never counted, and re-downloads and bots add noise. So it
+    stays a rough signal next to ratings, not a quality measure.
+  - **Charts** list (later): most downloaded apps this month, overall and per category.
 - Works inside Delta Chat's app picker on Android, iOS and desktop, and as an
   installable PWA.
 
@@ -155,9 +163,9 @@ Counterpoints raised there, worth keeping in mind:
 1. **Install path prototype** (this PR). Static PWA on GitHub Pages with test apps. Find out
    what actually gets an `.xdc` into Delta Chat on Android and iOS.
 2. **Real catalog, mostly static.** Import the existing xdcget catalog, add detected tags,
-   curated featured flag and known-bug notes in a metadata file. Start counting downloads
-   early: GitHub Pages has no stats, so this needs a tiny counter endpoint or redirect in
-   front of the `.xdc` files.
+   curated featured flag and known-bug notes in a metadata file. Start with
+   the release download counters from GitHub/Codeberg (relative ranking only); our own
+   counter comes with the server.
 3. **Ratings and comments.** Small backend (or reuse the simple ratings server), comments
    behind a moderation queue.
 4. **Submission pipeline and admin UI.** Review tools (simulator, package/code viewer,
