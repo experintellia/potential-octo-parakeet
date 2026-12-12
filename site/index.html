@@ -17,17 +17,9 @@
 </head>
 <body>
   <div id="home">
+   <div id="view-discover" class="view">
     <header class="top">
-      <div class="top-row">
-        <div>
-          <h1>Discover</h1>
-        </div>
-        <img src="icons/icon-192.png" alt="xdc store" class="avatar">
-      </div>
-      <label class="search">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 3a7.5 7.5 0 0 1 5.96 12.06l4.24 4.24-1.4 1.4-4.24-4.24A7.5 7.5 0 1 1 10.5 3Zm0 2a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11Z"/></svg>
-        <input id="search" type="search" placeholder="Apps, games, tags" autocomplete="off" aria-label="Search apps">
-      </label>
+      <h1 id="discover-title">Discover</h1>
     </header>
 
     <main>
@@ -56,13 +48,112 @@
         <ol id="results-list" class="chart plain"></ol>
       </section>
     </main>
+   </div>
 
-    <footer>
+   <div id="view-categories" class="view" hidden>
+    <header class="top">
+      <div class="top-row">
+        <button id="cat-back" class="back" hidden>‹ Categories</button>
+      </div>
+      <h1 id="cat-title">Categories</h1>
+    </header>
+    <main>
+      <div id="cat-grid" class="cat-grid"></div>
+      <ol id="cat-list" class="chart plain" hidden></ol>
+    </main>
+   </div>
+
+   <div id="view-profile" class="view" hidden>
+    <header class="top"><h1>Profile</h1></header>
+    <main class="profile">
+      <section class="signin">
+        <div class="signin-avatar" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9Zm0 2c-4.4 0-8 2.2-8 5v2h16v-2c0-2.8-3.6-5-8-5Z"/></svg>
+        </div>
+        <div class="signin-text">
+          <b>Sign in to rate and review</b>
+          <span class="muted">Scan a QR code with Delta Chat. No password, no email.</span>
+        </div>
+        <div class="signin-buttons">
+          <button class="get solid" disabled>Sign in with Delta Chat</button>
+          <button class="get" disabled>Fediverse</button>
+          <span class="soon">Coming soon</span>
+        </div>
+      </section>
+
+      <section class="block">
+        <div class="block-head"><h2>Favourites</h2><span class="sub">Saved on this device</span></div>
+        <ol id="fav-list" class="chart plain"></ol>
+      </section>
+
+      <section class="block">
+        <div class="block-head"><h2>Coming soon</h2></div>
+        <ul class="menu">
+          <li><span class="mi">★</span><span><b>Your ratings</b><span class="muted">Rate apps you've used.</span></span><span class="soon">Soon</span></li>
+          <li><span class="mi">💬</span><span><b>Your reviews</b><span class="muted">Write reviews, see replies and moderation status.</span></span><span class="soon">Soon</span></li>
+          <li><span class="mi">☰</span><span><b>Your lists</b><span class="muted">Collections you can share, synced across devices.</span></span><span class="soon">Soon</span></li>
+          <li><span class="mi">⬆</span><span><b>Submit an app</b><span class="muted">Send your own mini app for review.</span></span><span class="soon">Soon</span></li>
+        </ul>
+      </section>
+
+      <section class="block">
+        <div class="block-head"><h2>More</h2></div>
+        <ul class="menu links">
+          <li><button id="p-setup"><span class="mi">⚡</span><span><b>Add this store to Delta Chat</b></span><span class="chev">›</span></button></li>
+          <li><button id="p-test"><span class="mi">🧪</span><span><b>Platform test</b></span><span class="chev">›</span></button></li>
+        </ul>
+      </section>
+
+      <section class="block" id="about">
+        <div class="block-head"><h2>About</h2></div>
+        <div class="about">
+          <p><b>xdc store</b> is a prototype app store for <b>webxdc</b> mini apps: small apps you share
+            in a chat and use together, like editors, games, lists or polls. They run inside Delta Chat
+            and other webxdc messengers, with no server and no account.</p>
+          <p>The store highlights apps that work well and shows which chat features each one uses.
+            Ratings, reviews and app submissions are planned. Everything here is an early prototype
+            and may change.</p>
+          <ul class="menu links">
+            <li><a href="https://webxdc.org"><span class="mi">?</span><span><b>What is webxdc?</b><span class="muted">webxdc.org</span></span><span class="chev">›</span></a></li>
+            <li><a href="https://delta.chat"><span class="mi">✉</span><span><b>Get Delta Chat</b><span class="muted">delta.chat</span></span><span class="chev">›</span></a></li>
+            <li><a href="https://github.com/experintellia/potential-octo-parakeet"><span class="mi">‹›</span><span><b>Source code &amp; plan</b><span class="muted">Made by experintellia</span></span><span class="chev">›</span></a></li>
+          </ul>
+        </div>
+      </section>
+
+      <button id="p-setup-end" class="setup-banner end">
+        <span class="setup-icon">⚡</span>
+        <span><b>How to set up this store in Delta Chat</b><br><span class="muted">Step-by-step for phone and desktop.</span></span>
+        <span class="chev">›</span>
+      </button>
+    </main>
+   </div>
+
+    <footer id="footer">
       <p>A prototype app store for <a href="https://webxdc.org">webxdc</a> mini apps.
         <a href="https://github.com/experintellia/potential-octo-parakeet">Source</a> ·
         <button class="linklike" id="open-setup">Add to Delta Chat</button> ·
         <button class="linklike" id="open-test">Platform test</button></p>
     </footer>
+  </div>
+
+  <div class="dock" id="dock">
+    <nav class="tabbar glass" aria-label="Sections">
+      <button data-tab="discover" aria-current="page">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20Zm0 2a8 8 0 1 0 0 16 8 8 0 0 0 0-16Zm4.2 3.8-2.6 5.8-5.8 2.6 2.6-5.8 5.8-2.6ZM12 11a1 1 0 1 0 0 2 1 1 0 0 0 0-2Z"/></svg>
+        Discover</button>
+      <button data-tab="categories">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4V4Zm9 0h7v7h-7V4ZM4 13h7v7H4v-7Zm9 0h7v7h-7v-7Z"/></svg>
+        Categories</button>
+      <button data-tab="profile">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9Zm0 2c-4.4 0-8 2.2-8 5v2h16v-2c0-2.8-3.6-5-8-5Z"/></svg>
+        Profile</button>
+    </nav>
+    <div class="searchbox glass" id="searchbox">
+      <button id="search-open" class="search-icon" aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 3a7.5 7.5 0 0 1 5.96 12.06l4.24 4.24-1.4 1.4-4.24-4.24A7.5 7.5 0 1 1 10.5 3Zm0 2a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11Z"/></svg></button>
+      <input id="search" type="search" placeholder="Apps, games, tags" autocomplete="off" aria-label="Search apps" tabindex="-1">
+      <button id="search-close" class="search-close" aria-label="Close search" tabindex="-1">✕</button>
+    </div>
   </div>
 
   <!-- App detail view -->
@@ -72,6 +163,12 @@
       <a class="get small" id="d-get-mini" href="#">Get</a>
     </div>
     <div class="sheet-body" id="detail-body"></div>
+  </div>
+
+  <!-- Developer page: all apps by one author -->
+  <div id="author" class="sheet" role="dialog" aria-modal="true" aria-labelledby="a-name" hidden>
+    <div class="sheet-bar"><button class="back" data-close aria-label="Back">‹ Back</button></div>
+    <div class="sheet-body" id="author-body"></div>
   </div>
 
   <!-- Setup -->
