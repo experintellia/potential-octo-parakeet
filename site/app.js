@@ -316,14 +316,13 @@ function detailView(app) {
     ? el("button", { class: "share-btn", onclick: () => shareApp(app) }, "Share…")
     : null;
   if (shareBtn && app.size < PRELOAD_LIMIT) preload(app);
+  // Only what the rest of the page doesn't show already.
   const info = el("dl", { class: "info" },
-    app.author ? el("div", {}, el("dt", {}, "Developer"), el("dd", {}, authorLink(app.author))) : null,
-    el("div", {}, el("dt", {}, "Category"), el("dd", {}, catLink(app.category, CATEGORY_LABEL[app.category] || capitalize(app.category), el("span", { class: "chev", "aria-hidden": "true" }, "›")))),
-    ...[["Version", app.version],
-      ["Released", app.released], ["Size", formatSize(app.size)]]
-      .filter(([, v]) => v).map(([k, v]) => el("div", {}, el("dt", {}, k), el("dd", {}, v))),
-    app.source_code_url ? el("div", {}, el("dt", {}, "Source code"), el("dd", {}, el("a", { href: app.source_code_url }, app.source_code_url.replace(/^https?:\/\//, "")))) : null,
+    app.source_code_url ? el("div", {}, el("dt", {}, "Source code"), el("dd", {}, el("a", { href: app.source_code_url, class: "info-link" },
+      new URL(app.source_code_url).hostname.replace(/^www\./, ""), el("span", { class: "chev", "aria-hidden": "true" }, "›")))) : null,
+    app.license ? el("div", {}, el("dt", {}, "License"), el("dd", {}, app.license)) : null,
   );
+
   return [
     el("div", { class: "d-head" }, icon(app, 118),
       el("div", { class: "d-title" }, el("h1", { id: "d-name" }, app.name), el("p", {}, subtitleOf(app)),
@@ -334,7 +333,7 @@ function detailView(app) {
     shots,
     el("section", { class: "d-section" }, el("p", { class: "d-desc" }, capitalize(app.description)), tags),
     features,
-    el("section", { class: "d-section" }, el("h3", {}, "Information"), info),
+    info.children.length ? el("section", { class: "d-section" }, el("h3", {}, "Information"), info) : null,
     app.author && developers[app.author] && developers[app.author].donate
       ? el("section", { class: "d-section support" },
         el("div", {}, el("b", {}, `Support ${app.author}`), el("span", { class: "muted" }, "Like this app? Chip in so the developer can keep building it.")),

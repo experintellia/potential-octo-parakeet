@@ -88,6 +88,7 @@ def write_app(app_id: str, data: bytes, meta: dict) -> dict:
         "category": meta.get("category", "other"),
         "tags": meta.get("tags", []),
         "behaviour": meta.get("behaviour", []),
+        "license": meta.get("license") or None,
         "detected_tags": info["detected_tags"],
         "source_code_url": info["manifest"].get("source_code_url") or meta.get("source_code_url"),
         "featured": bool(meta.get("featured")),
@@ -137,6 +138,8 @@ def build_catalog_apps() -> list[dict]:
                 **item,
                 "description": item.get("description") or repo_info.get("description") or "",
                 "source_code_url": repo_info["html_url"],
+                # GitHub reports NOASSERTION when it can't tell which license a repo uses
+                "license": item.get("license") or ((repo_info.get("license") or {}).get("spdx_id") or "").replace("NOASSERTION", ""),
                 "version": release["tag_name"],
                 "released": release["published_at"][:10],
                 "released_at": release["published_at"],
