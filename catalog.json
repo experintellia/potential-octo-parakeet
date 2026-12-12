@@ -1,5 +1,9 @@
 {
   "_comment": "Starting set: experintellia's own apps. The build fetches each repo's newest non-draft GitHub release that has the asset, and serves the .xdc from this site. Optional per entry: asset (file name, default: the release's only .xdc), name/description (override manifest/repo description), category, tags (curated), featured (true = editor's pick, shown first). subtitle: one-line tagline for tiles. screenshots: folder name under site/screenshots/ (default: app id).",
+  "developers_comment": "Optional per developer (GitHub name as key): donate = an https link to a donation page (Liberapay, Open Collective, Ko-fi, GitHub Sponsors, ...). Shown as a Donate button on the developer page and in each of their apps.",
+  "developers": {
+    "experintellia": { "donate": "" }
+  },
   "apps": [
     {
       "repo": "experintellia/md-docs",

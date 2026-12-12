@@ -151,6 +151,7 @@ function getButton(app, extraClass = "") {
 
 // ---------- home ----------
 let allApps = [];
+let developers = {}; // name -> { donate }
 
 function heroCard(app) {
   const card = el("div", { class: "hero-card", role: "button", tabindex: "0", "aria-label": app.name,
@@ -163,7 +164,7 @@ function heroCard(app) {
     el("span", { class: "hero-label" }, "Editor's pick"),
     el("div", { class: "hero-title" }, subtitleOf(app)),
     app.screenshots[0] ? el("img", { class: "hero-shot", src: app.screenshots[0], alt: "" }) : null,
-    el("div", { class: "hero-foot" }, icon(app, 52), el("div", { class: "meta" }, el("b", {}, app.name), el("span", {}, CATEGORY_LABEL[app.category] || capitalize(app.category))), getButton(app)),
+    el("div", { class: "hero-foot" }, icon(app, 52), el("div", { class: "meta" }, el("b", {}, app.name), catLink(app.category, CATEGORY_LABEL[app.category] || capitalize(app.category))), getButton(app)),
   );
   card.querySelector(".hero-foot .icon").style.cssText = "width:52px;height:52px";
   return card;
@@ -196,7 +197,7 @@ function renderHome() {
     const track = el("ul", { class: "row-track" }, ...apps.map((a) => tile(a)));
     track.style.setProperty("--rows", Math.min(3, apps.length));
     return el("section", { class: "block" },
-      el("div", { class: "block-head" }, el("h2", { class: "with-icon" }, catIcon(cat, 30), CATEGORY_LABEL[cat] || capitalize(cat)), el("span", { class: "sub" }, `${apps.length} app${apps.length === 1 ? "" : "s"}`)),
+      el("div", { class: "block-head" }, el("h2", {}, catLink(cat, catIcon(cat, 30), CATEGORY_LABEL[cat] || capitalize(cat))), el("span", { class: "sub" }, `${apps.length} app${apps.length === 1 ? "" : "s"}`)),
       track);
   }));
 
@@ -222,7 +223,7 @@ function renderSearch() {
 // ---------- detail view ----------
 function detailView(app) {
   const stats = el("div", { class: "d-stats" },
-    el("div", {}, el("small", {}, "Category"), catIcon(app.category, 28), el("span", {}, CATEGORY_LABEL[app.category] || capitalize(app.category))),
+    el("div", {}, catLink(app.category, el("small", {}, "Category"), catIcon(app.category, 28), el("span", {}, CATEGORY_LABEL[app.category] || capitalize(app.category)))),
     el("div", {}, el("small", {}, "Size"), el("b", {}, formatSize(app.size))),
     el("div", {}, el("small", {}, "Version"), el("b", {}, app.version || "–"), el("span", {}, app.released || "")),
   );
@@ -244,7 +245,8 @@ function detailView(app) {
   if (shareBtn && app.size < PRELOAD_LIMIT) preload(app);
   const info = el("dl", { class: "info" },
     app.author ? el("div", {}, el("dt", {}, "Developer"), el("dd", {}, authorLink(app.author))) : null,
-    ...[["Category", CATEGORY_LABEL[app.category] || capitalize(app.category)], ["Version", app.version],
+    el("div", {}, el("dt", {}, "Category"), el("dd", {}, catLink(app.category, CATEGORY_LABEL[app.category] || capitalize(app.category), el("span", { class: "chev", "aria-hidden": "true" }, "›")))),
+    ...[["Version", app.version],
       ["Released", app.released], ["Size", formatSize(app.size)]]
       .filter(([, v]) => v).map(([k, v]) => el("div", {}, el("dt", {}, k), el("dd", {}, v))),
     app.source_code_url ? el("div", {}, el("dt", {}, "Source code"), el("dd", {}, el("a", { href: app.source_code_url }, app.source_code_url.replace(/^https?:\/\//, "")))) : null,
@@ -259,7 +261,23 @@ function detailView(app) {
     el("section", { class: "d-section" }, el("p", { class: "d-desc" }, capitalize(app.description))),
     features,
     el("section", { class: "d-section" }, el("h3", {}, "Information"), info),
+    app.author && developers[app.author] && developers[app.author].donate
+      ? el("section", { class: "d-section support" },
+        el("div", {}, el("b", {}, `Support ${app.author}`), el("span", { class: "muted" }, "Like this app? Chip in so the developer can keep building it.")),
+        donateLink(app.author))
+      : null,
   ];
+}
+
+// ---------- category links: open that category in the Categories tab ----------
+function openCategory(cat) {
+  if (openSheet) { hideSheets(); history.replaceState(null, "", location.pathname + location.search); }
+  showCategory(cat);
+  showTab("categories");
+}
+function catLink(cat, ...children) {
+  return el("button", { class: "cat-link", "aria-label": `Show all ${CATEGORY_LABEL[cat] || capitalize(cat)} apps`,
+    onclick: (e) => { e.stopPropagation(); openCategory(cat); } }, ...children);
 }
 
 // ---------- developer page ----------
@@ -279,6 +297,16 @@ function avatar(name, size) {
   a.style.cssText = `width:${size}px;height:${size}px;font-size:${Math.round(size * 0.45)}px;--h:${h}`;
   return a;
 }
+const DONATE_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.2-9.1C1.6 8 3.6 4.5 7.1 4.5c2 0 3.5 1.1 4.9 2.8 1.4-1.7 2.9-2.8 4.9-2.8 3.5 0 5.5 3.5 4.3 6.9-1.7 4.5-9.2 9.1-9.2 9.1Z"/></svg>';
+function donateLink(name, cls = "donate-btn") {
+  const url = developers[name] && developers[name].donate;
+  if (!url) return null;
+  const a = el("a", { class: cls, href: url, target: "_blank", rel: "noopener" });
+  a.innerHTML = DONATE_ICON;
+  a.append("Donate");
+  a.addEventListener("click", () => note(`donate ${name}`));
+  return a;
+}
 function authorView(name) {
   const apps = allApps.filter((a) => a.author === name);
   const cats = [...new Set(apps.map((a) => a.category))];
@@ -287,9 +315,10 @@ function authorView(name) {
     el("div", { class: "a-head" }, avatar(name, 88),
       el("div", {}, el("small", { class: "muted" }, "Developer"), el("h1", { id: "a-name" }, name),
         el("p", { class: "muted" }, `${apps.length} app${apps.length === 1 ? "" : "s"}`),
-        profile ? el("a", { class: "pill-btn", href: profile }, "Profile on " + new URL(profile).hostname.replace(/^www\./, "")) : null)),
+        el("div", { class: "a-actions" }, donateLink(name),
+          profile ? el("a", { class: "pill-btn ghost", href: profile }, new URL(profile).hostname.replace(/^www\./, "")) : null))),
     ...cats.map((cat) => el("section", { class: "block" },
-      el("div", { class: "block-head" }, el("h2", { class: "with-icon" }, catIcon(cat, 30), CATEGORY_LABEL[cat] || capitalize(cat))),
+      el("div", { class: "block-head" }, el("h2", {}, catLink(cat, catIcon(cat, 30), CATEGORY_LABEL[cat] || capitalize(cat)))),
       el("ol", { class: "chart plain" }, ...apps.filter((a) => a.category === cat).map((a) => tile(a))))),
   ];
 }
@@ -425,6 +454,7 @@ async function loadApps() {
     const res = await fetch("apps.json", { cache: "no-cache" });
     const data = await res.json();
     allApps = data.apps;
+    developers = data.developers || {};
     renderHome();
     renderCategories();
     renderProfile();
