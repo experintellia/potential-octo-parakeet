@@ -124,6 +124,26 @@ def official_apps() -> dict:
     return _official
 
 
+def official_description(entry: dict) -> str:
+    """The handwritten text from the official collection; its first line is the short one, the rest the long one."""
+    lines = (entry.get("description") or "").strip().split("\n", 1)
+    return lines[1].strip() if len(lines) > 1 and lines[1].strip() else lines[0]
+
+
+def official_description_for_repo(html_url: str) -> str:
+    """If a GitHub-hosted app is also in the official collection, use its handwritten description there."""
+    try:
+        entries = official_apps().values()
+    except Exception as e:
+        print(f"  official collection unavailable: {e}", file=sys.stderr)
+        return ""
+    want = html_url.rstrip("/").lower()
+    for e in entries:
+        if (e.get("source_code_url") or "").rstrip("/").lower() == want:
+            return official_description(e)
+    return ""
+
+
 def build_official_app(item: dict) -> dict | None:
     """An app from the official collection, hosted wherever its author releases it (GitHub, Codeberg, ...)."""
     entry = official_apps().get(item["xdcget"])
@@ -132,11 +152,10 @@ def build_official_app(item: dict) -> dict | None:
         return None
     data = http_get(entry["url"], accept="application/octet-stream")
     # the first line of an xdcget description is the short one, the rest the long one
-    lines = (entry.get("description") or "").strip().split("\n", 1)
     meta = {
         **item,
         "name": item.get("name") or entry.get("name"),
-        "description": item.get("description") or (lines[1].strip() if len(lines) > 1 and lines[1].strip() else lines[0]),
+        "description": item.get("description") or official_description(entry),
         "source_code_url": entry.get("source_code_url"),
         "version": entry.get("tag_name"),
         "released": (entry.get("date") or "")[:10] or None,
@@ -179,7 +198,8 @@ def build_catalog_apps() -> list[dict]:
             app_id = asset["name"][:-4] if item.get("asset") else repo.split("/")[1].lower()
             meta = {
                 **item,
-                "description": item.get("description") or repo_info.get("description") or "",
+                "description": item.get("description") or official_description_for_repo(repo_info["html_url"])
+                or repo_info.get("description") or "",
                 "source_code_url": repo_info["html_url"],
                 # GitHub reports NOASSERTION when it can't tell which license a repo uses
                 "license": item.get("license") or ((repo_info.get("license") or {}).get("spdx_id") or "").replace("NOASSERTION", ""),
