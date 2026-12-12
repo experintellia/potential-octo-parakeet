@@ -234,13 +234,81 @@ function detailView(app) {
   return [
     el("div", { class: "d-head" }, icon(app, 118),
       el("div", { class: "d-title" }, el("h1", { id: "d-name" }, app.name), el("p", {}, subtitleOf(app)),
-        el("div", { class: "d-actions" }, getButton(app, "solid"), shareBtn))),
+        el("div", { class: "d-actions" }, getButton(app, "solid"), favButton(app), shareBtn))),
     stats,
     shots,
     el("section", { class: "d-section" }, el("p", { class: "d-desc" }, capitalize(app.description))),
     features,
     el("section", { class: "d-section" }, el("h3", {}, "Information"), info),
   ];
+}
+
+// ---------- favourites (local to this browser, no account) ----------
+const FAV_KEY = "favourites";
+function getFavs() {
+  try { return JSON.parse(localStorage.getItem(FAV_KEY)) || []; } catch { return []; }
+}
+function setFavs(ids) {
+  try { localStorage.setItem(FAV_KEY, JSON.stringify(ids)); } catch {}
+  renderProfile();
+}
+const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.2-9.1C1.6 8 3.6 4.5 7.1 4.5c2 0 3.5 1.1 4.9 2.8 1.4-1.7 2.9-2.8 4.9-2.8 3.5 0 5.5 3.5 4.3 6.9-1.7 4.5-9.2 9.1-9.2 9.1Z"/></svg>';
+function favButton(app) {
+  const b = el("button", { class: "fav-btn" });
+  b.innerHTML = HEART;
+  const sync = () => {
+    const on = getFavs().includes(app.id);
+    b.setAttribute("aria-pressed", String(on));
+    b.setAttribute("aria-label", on ? `Remove ${app.name} from favourites` : `Add ${app.name} to favourites`);
+  };
+  b.addEventListener("click", () => {
+    const favs = getFavs();
+    setFavs(favs.includes(app.id) ? favs.filter((id) => id !== app.id) : [...favs, app.id]);
+    sync();
+  });
+  sync();
+  return b;
+}
+
+// ---------- tabs: Discover, Categories, Profile ----------
+function showTab(name) {
+  for (const v of document.querySelectorAll(".view")) v.hidden = v.id !== `view-${name}`;
+  for (const b of document.querySelectorAll(".tabbar button")) {
+    if (b.dataset.tab === name) b.setAttribute("aria-current", "page");
+    else b.removeAttribute("aria-current");
+  }
+  window.scrollTo(0, 0);
+}
+for (const b of document.querySelectorAll(".tabbar button")) {
+  b.addEventListener("click", () => {
+    // tapping the active Categories tab again goes back to the category grid
+    if (b.dataset.tab === "categories") showCategory(null);
+    showTab(b.dataset.tab);
+  });
+}
+
+function renderCategories() {
+  const byCat = new Map();
+  for (const a of allApps) byCat.set(a.category, [...(byCat.get(a.category) || []), a]);
+  $("#cat-grid").replaceChildren(...[...byCat].map(([cat, apps]) =>
+    el("button", { class: "cat-card", onclick: () => showCategory(cat) },
+      el("div", { class: "cat-icons" }, ...apps.slice(0, 4).map((a) => icon(a, 43))),
+      el("div", {}, el("b", {}, CATEGORY_LABEL[cat] || capitalize(cat)), el("br"), el("span", {}, `${apps.length} app${apps.length === 1 ? "" : "s"}`)))));
+}
+function showCategory(cat) {
+  $("#cat-grid").hidden = !!cat;
+  $("#cat-list").hidden = !cat;
+  $("#cat-back").hidden = !cat;
+  $("#cat-title").textContent = cat ? CATEGORY_LABEL[cat] || capitalize(cat) : "Categories";
+  if (cat) $("#cat-list").replaceChildren(...allApps.filter((a) => a.category === cat).map((a) => tile(a)));
+  window.scrollTo(0, 0);
+}
+$("#cat-back").addEventListener("click", () => showCategory(null));
+
+function renderProfile() {
+  const favs = getFavs().map((id) => allApps.find((a) => a.id === id)).filter(Boolean);
+  $("#fav-list").replaceChildren(...(favs.length ? favs.map((a) => tile(a))
+    : [el("li", { class: "empty" }, "Tap the heart on an app to save it here.")]));
 }
 
 // Sheets open with history.pushState (no page navigation, so it is safe in Delta Chat's picker)
@@ -295,6 +363,8 @@ async function loadApps() {
     const data = await res.json();
     allApps = data.apps;
     renderHome();
+    renderCategories();
+    renderProfile();
     setupShareLab(data.apps);
     const m = location.hash.match(/^#app\/(.+)$/);
     if (m) openDetail(decodeURIComponent(m[1]), false);
@@ -390,6 +460,9 @@ function setupSetup() {
   $("#setup-banner").addEventListener("click", open);
   $("#open-setup").addEventListener("click", open);
   $("#open-test").addEventListener("click", () => showSheet("test", { sheet: "test", hash: "#test" }));
+  $("#p-setup").addEventListener("click", open);
+  $("#p-test").addEventListener("click", () => showSheet("test", { sheet: "test", hash: "#test" }));
+  if (env.probablyDeltaChatPicker) $("#p-setup").closest("li").hidden = true;
   if (env.probablyDeltaChatPicker) $("#open-setup").hidden = true;
 }
 

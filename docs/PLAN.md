@@ -100,7 +100,19 @@ Counterpoints raised there, worth keeping in mind:
     The AI only suggests; a human reviewer approves.
 - **Admin / moderation UI**: approve submissions and comments, set curated tags and
   featured flags, record known bugs, hide or remove apps.
-- **Login via Delta Chat** as the auth method for the store website:
+- **Store app layout**: bottom tabs *Discover*, *Categories*, *Profile*. Profile holds sign-in,
+  favourites, your ratings, reviews and lists, and later app submission. Features that need the
+  server are shown as "coming soon" until it exists.
+- **Server backend** (needed sooner or later): ratings, reviews/comments, synced lists, download
+  counts, submissions and moderation. Fits together with the tag database. Until then the store
+  stays a static site.
+- **Order of user features**:
+  1. favourites stored locally in the browser, no login (done);
+  2. login + ratings and reviews;
+  3. app submission from the Profile tab.
+- **Login via Delta Chat** as the auth method for the store website. The Delta Chat forum already
+  does this: a hack that turns a securejoin QR code (joining a group/contact) into an OAuth-style
+  login. Optionally also Fediverse login for instances that offer OAuth.
   - authors get notified when their app was reviewed or has reported issues;
   - users log in to rate and comment.
   Anyone can create a new Delta Chat profile in seconds, so ratings need usage / rating
@@ -135,8 +147,8 @@ Counterpoints raised there, worth keeping in mind:
   a store can't see that on its own.
 - How do ratings and comments get posted from *inside* Delta Chat's picker? On Android its
   network requests go through the Delta Chat core, so forms/POSTs need testing.
-- What does "login via Delta Chat" look like concretely (scan a QR / open a link that sends a
-  message to the store's bot address)? Which bot detection signals are good enough?
+- Can we reuse the Delta Chat forum's login (securejoin QR → OAuth) as is, or does it need its own
+  bot? Which bot detection signals are good enough?
 - How far can API detection go before it needs a human (or a headless test harness that
   runs the app with a fake `webxdc.js`)?
 - Do we want upstream changes in Delta Chat (e.g. an "open with" handler for `.xdc` on

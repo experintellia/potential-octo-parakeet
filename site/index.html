@@ -17,6 +17,7 @@
 </head>
 <body>
   <div id="home">
+   <div id="view-discover" class="view">
     <header class="top">
       <div class="top-row">
         <div>
@@ -56,6 +57,64 @@
         <ol id="results-list" class="chart plain"></ol>
       </section>
     </main>
+   </div>
+
+   <div id="view-categories" class="view" hidden>
+    <header class="top">
+      <div class="top-row">
+        <button id="cat-back" class="back" hidden>‹ Categories</button>
+      </div>
+      <h1 id="cat-title">Categories</h1>
+    </header>
+    <main>
+      <div id="cat-grid" class="cat-grid"></div>
+      <ol id="cat-list" class="chart plain" hidden></ol>
+    </main>
+   </div>
+
+   <div id="view-profile" class="view" hidden>
+    <header class="top"><h1>Profile</h1></header>
+    <main class="profile">
+      <section class="signin">
+        <div class="signin-avatar" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9Zm0 2c-4.4 0-8 2.2-8 5v2h16v-2c0-2.8-3.6-5-8-5Z"/></svg>
+        </div>
+        <div class="signin-text">
+          <b>Sign in to rate and review</b>
+          <span class="muted">Scan a QR code with Delta Chat. No password, no email.</span>
+        </div>
+        <div class="signin-buttons">
+          <button class="get solid" disabled>Sign in with Delta Chat</button>
+          <button class="get" disabled>Fediverse</button>
+          <span class="soon">Coming soon</span>
+        </div>
+      </section>
+
+      <section class="block">
+        <div class="block-head"><h2>Favourites</h2><span class="sub">Saved on this device</span></div>
+        <ol id="fav-list" class="chart plain"></ol>
+      </section>
+
+      <section class="block">
+        <div class="block-head"><h2>Coming soon</h2></div>
+        <ul class="menu">
+          <li><span class="mi">★</span><span><b>Your ratings</b><span class="muted">Rate apps you've used.</span></span><span class="soon">Soon</span></li>
+          <li><span class="mi">💬</span><span><b>Your reviews</b><span class="muted">Write reviews, see replies and moderation status.</span></span><span class="soon">Soon</span></li>
+          <li><span class="mi">☰</span><span><b>Your lists</b><span class="muted">Collections you can share, synced across devices.</span></span><span class="soon">Soon</span></li>
+          <li><span class="mi">⬆</span><span><b>Submit an app</b><span class="muted">Send your own mini app for review.</span></span><span class="soon">Soon</span></li>
+        </ul>
+      </section>
+
+      <section class="block">
+        <div class="block-head"><h2>More</h2></div>
+        <ul class="menu links">
+          <li><button id="p-setup"><span class="mi">⚡</span><span><b>Add this store to Delta Chat</b></span><span class="chev">›</span></button></li>
+          <li><button id="p-test"><span class="mi">🧪</span><span><b>Platform test</b></span><span class="chev">›</span></button></li>
+          <li><a href="https://github.com/experintellia/potential-octo-parakeet"><span class="mi">‹›</span><span><b>Source code</b></span><span class="chev">›</span></a></li>
+        </ul>
+      </section>
+    </main>
+   </div>
 
     <footer>
       <p>A prototype app store for <a href="https://webxdc.org">webxdc</a> mini apps.
@@ -64,6 +123,18 @@
         <button class="linklike" id="open-test">Platform test</button></p>
     </footer>
   </div>
+
+  <nav class="tabbar" aria-label="Sections">
+    <button data-tab="discover" aria-current="page">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20Zm0 2a8 8 0 1 0 0 16 8 8 0 0 0 0-16Zm4.2 3.8-2.6 5.8-5.8 2.6 2.6-5.8 5.8-2.6ZM12 11a1 1 0 1 0 0 2 1 1 0 0 0 0-2Z"/></svg>
+      Discover</button>
+    <button data-tab="categories">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4V4Zm9 0h7v7h-7V4ZM4 13h7v7H4v-7Zm9 0h7v7h-7v-7Z"/></svg>
+      Categories</button>
+    <button data-tab="profile">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9Zm0 2c-4.4 0-8 2.2-8 5v2h16v-2c0-2.8-3.6-5-8-5Z"/></svg>
+      Profile</button>
+  </nav>
 
   <!-- App detail view -->
   <div id="detail" class="sheet" role="dialog" aria-modal="true" aria-labelledby="d-name" hidden>
