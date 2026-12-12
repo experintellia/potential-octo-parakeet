@@ -270,6 +270,12 @@ function renderHome() {
     [...$("#hero-dots").children].forEach((d, j) => d.classList.toggle("on", j === i));
   };
 
+  const newest = [...allApps].sort((a, b) => (b.released_at || "").localeCompare(a.released_at || ""));
+  const newTrack = el("ul", { class: "row-track" }, ...newest.slice(0, 10).map((a) => tile(a)));
+  newTrack.style.setProperty("--rows", Math.min(3, newest.length));
+  $("#new-row").replaceChildren(el("section", { class: "block" },
+    el("div", { class: "block-head" }, el("h2", {}, "New"), el("span", { class: "sub" }, "Latest releases")), newTrack));
+
   const byCat = new Map();
   for (const a of allApps) byCat.set(a.category, [...(byCat.get(a.category) || []), a]);
   // biggest categories first; tiny ones only appear in the Categories tab
@@ -281,8 +287,9 @@ function renderHome() {
       track);
   }));
 
-  // no numbers: there is no ranking yet (a numbered Charts list comes with real download data)
-  $("#chart").replaceChildren(...[...allApps].sort((a, b) => (b.released_at || "").localeCompare(a.released_at || "")).map((a) => tile(a)));
+  // "All apps" is its own page; no numbers: there is no ranking yet (a numbered Charts list comes with real download data)
+  $("#chart").replaceChildren(...newest.map((a) => tile(a)));
+  $("#show-all").replaceChildren(`Show all ${allApps.length} apps `, el("span", { class: "chev", "aria-hidden": "true" }, "›"));
 }
 
 function renderSearch() {
@@ -656,6 +663,7 @@ function setupSetup() {
   $("#p-setup").addEventListener("click", open);
   $("#p-setup-end").addEventListener("click", open);
   $("#p-test").addEventListener("click", () => showSheet("test", { sheet: "test", hash: "#test" }));
+  $("#show-all").addEventListener("click", () => { $("#allapps").scrollTop = 0; showSheet("allapps", { sheet: "allapps", hash: "#all" }); });
   $("#p-webxdc").addEventListener("click", () => showSheet("webxdc", { sheet: "webxdc", hash: "#webxdc" }));
   if (env.probablyDeltaChatPicker) {
     $("#p-setup").closest("li").hidden = true;

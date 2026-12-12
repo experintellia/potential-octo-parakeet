@@ -35,12 +35,10 @@
           <span class="chev">›</span>
         </button>
 
+        <div id="new-row"></div>
         <div id="rows"></div>
 
-        <section class="block">
-          <div class="block-head"><h2>All apps</h2><span class="sub">Newest first · test selection</span></div>
-          <ul id="chart" class="chart plain"></ul>
-        </section>
+        <button id="show-all" class="show-all">Show all apps <span class="chev" aria-hidden="true">›</span></button>
       </div>
 
       <section id="results" class="block" hidden>
@@ -176,6 +174,16 @@
   </div>
 
   <!-- More about webxdc -->
+  <!-- All apps -->
+  <div id="allapps" class="sheet" role="dialog" aria-modal="true" aria-labelledby="allapps-title" hidden>
+    <div class="sheet-bar"><button class="back" data-close aria-label="Back">‹ Back</button></div>
+    <div class="sheet-body">
+      <div style="padding: 0 var(--pad)"><h2 id="allapps-title" class="big">All apps</h2>
+        <p class="muted">Newest first. A handpicked test selection, not a ranking.</p></div>
+      <ul id="chart" class="chart plain"></ul>
+    </div>
+  </div>
+
   <div id="webxdc" class="sheet" role="dialog" aria-modal="true" aria-labelledby="webxdc-title" hidden>
     <div class="sheet-bar"><button class="back" data-close aria-label="Back">‹ Back</button></div>
     <div class="sheet-body pad about">

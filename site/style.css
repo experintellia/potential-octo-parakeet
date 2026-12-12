@@ -348,3 +348,8 @@ body { padding-bottom: calc(env(safe-area-inset-bottom) + 96px); }
 .about .small { font-size: 13px; margin: 0 0 8px; }
 .about .menu + .menu { margin-top: 12px; }
 .sheet-body.pad .menu { margin-left: 0; margin-right: 0; }
+
+/* "Show all apps" link at the bottom of Discover */
+.show-all { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 8px var(--pad) 24px;
+  width: calc(100% - 2 * var(--pad)); padding: 14px; border: 0; border-radius: 14px; background: var(--get-bg);
+  color: var(--get-fg); font: inherit; font-weight: 600; font-size: 16px; cursor: pointer; }
