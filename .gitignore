@@ -5,3 +5,4 @@ __pycache__/
 site/xdcget-lock.json
 site/screenshots/auto/
 node_modules/
+site/screenshots/readme/
