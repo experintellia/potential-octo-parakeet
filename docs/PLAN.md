@@ -128,6 +128,19 @@ Counterpoints raised there, worth keeping in mind:
   Anyone can create a new Delta Chat profile in seconds, so ratings need usage / rating
   pattern detection to tell bots and sock puppets apart from real users. Plus rate limits
   and the moderation queue.
+- **Logged-in view inside Delta Chat**: the picker in Delta Chat is a plain web view without our
+  login, so a personal view (your favourites at the top, your lists) needs a **personal picker
+  URL** with a secret token, especially for desktop, which only reads `xdcget-lock.json` from the
+  URL. Then:
+  - after login, remind the user to put their personal URL into Delta Chat (and show it again in
+    Profile), with a one-tap copy;
+  - say clearly that there are two kinds of addresses: the **anonymous** store URL (the same for
+    everyone, nothing tied to you) and the **personal** URL (linked to your account, so the store
+    can tell it's you whenever Delta Chat loads it). Allow resetting the token.
+- **Privacy policy**: required as soon as login exists (what is stored, personal URLs, ratings
+  and comments, download counts, retention, deletion of the account).
+- **Takedown requests**: a way to report copyright (DMCA) and abuse issues with an app, a review
+  or a comment, handled in the admin UI. See issue #7.
 - **Federation**: import approved lists from allowlisted other store instances (like xdcget
   sources, but including moderation data). Fediverse integration as a later experiment,
   e.g. as a source of comments. Comments from any source, Fediverse included, go through

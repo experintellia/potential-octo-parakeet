@@ -1,8 +1,10 @@
 {
-  "_comment": "Starting set: experintellia's own apps. The build fetches each repo's newest non-draft GitHub release that has the asset, and serves the .xdc from this site. Optional per entry: asset (file name, default: the release's only .xdc), name/description (override manifest/repo description), category, tags (curated), featured (true = editor's pick, shown first). subtitle: one-line tagline for tiles. screenshots: folder name under site/screenshots/ (default: app id).",
+  "_comment": "Starting set: experintellia's own apps. The build fetches each repo's newest non-draft GitHub release that has the asset, and serves the .xdc from this site. Optional per entry: asset (file name, default: the release's only .xdc), name/description (override manifest/repo description), category, tags (curated), featured (true = editor's pick, shown first). subtitle: one-line tagline for tiles. screenshots: folder name under site/screenshots/ (default: app id). edition: groups variants of one app by the same author into one store entry ({group: shared id, label: short name for the switch, note: one line on what's different, main: true for the default edition}); Delta Chat Desktop still lists each edition separately.",
   "developers_comment": "Optional per developer (GitHub name as key): donate = an https link to a donation page (Liberapay, Open Collective, Ko-fi, GitHub Sponsors, ...). Shown as a Donate button on the developer page and in each of their apps.",
   "developers": {
-    "experintellia": { "donate": "" }
+    "experintellia": {
+      "donate": ""
+    }
   },
   "apps": [
     {
@@ -27,19 +29,30 @@
       "repo": "experintellia/data_dealer",
       "asset": "data-dealer-casual.xdc",
       "category": "game",
-      "description": "Revived Data Dealer as a standalone webxdc game. Casual build: smaller download (~5.5 MiB).",
+      "description": "Revived Data Dealer as a standalone webxdc game.",
       "screenshots": "data-dealer",
       "subtitle": "Satirical data-trading idle game",
-      "name": "Data Dealer"
+      "name": "Data Dealer",
+      "edition": {
+        "group": "data-dealer",
+        "label": "Casual",
+        "note": "Compressed graphics, smaller download.",
+        "main": true
+      }
     },
     {
       "repo": "experintellia/data_dealer",
       "asset": "data-dealer-hq.xdc",
       "category": "game",
       "name": "Data Dealer HQ",
-      "description": "Revived Data Dealer as a standalone webxdc game. HQ build: lossless art (~14 MiB).",
+      "description": "Revived Data Dealer as a standalone webxdc game.",
       "screenshots": "data-dealer",
-      "subtitle": "Lossless graphics edition"
+      "subtitle": "Lossless graphics edition",
+      "edition": {
+        "group": "data-dealer",
+        "label": "HQ",
+        "note": "Lossless graphics for big screens, bigger download."
+      }
     }
   ]
 }
