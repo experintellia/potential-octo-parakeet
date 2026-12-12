@@ -342,3 +342,8 @@ body { padding-bottom: calc(env(safe-area-inset-bottom) + 96px); }
   font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; }
 .fineprint { margin: 8px 2px 0; font-size: 12px; color: var(--muted); }
 .info-link { text-decoration: none; display: inline-flex; align-items: center; gap: 4px; } .info-link .chev { font-size: 1.2em; line-height: 1; }
+
+.menu .mi svg { width: 18px; height: 18px; fill: currentColor; }
+.about-sub { margin: 18px 0 4px; font-size: 17px; }
+.about .small { font-size: 13px; margin: 0 0 8px; }
+.about .menu + .menu { margin-top: 12px; }
