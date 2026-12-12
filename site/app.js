@@ -274,6 +274,7 @@ function favButton(app) {
 // ---------- tabs: Discover, Categories, Profile ----------
 function showTab(name) {
   for (const v of document.querySelectorAll(".view")) v.hidden = v.id !== `view-${name}`;
+  $("#footer").hidden = name !== "discover"; // Profile has its own About section
   for (const b of document.querySelectorAll(".tabbar button")) {
     if (b.dataset.tab === name) b.setAttribute("aria-current", "page");
     else b.removeAttribute("aria-current");
@@ -462,8 +463,12 @@ function setupSetup() {
   $("#open-setup").addEventListener("click", open);
   $("#open-test").addEventListener("click", () => showSheet("test", { sheet: "test", hash: "#test" }));
   $("#p-setup").addEventListener("click", open);
+  $("#p-setup-end").addEventListener("click", open);
   $("#p-test").addEventListener("click", () => showSheet("test", { sheet: "test", hash: "#test" }));
-  if (env.probablyDeltaChatPicker) $("#p-setup").closest("li").hidden = true;
+  if (env.probablyDeltaChatPicker) {
+    $("#p-setup").closest("li").hidden = true;
+    $("#p-setup-end").hidden = true;
+  }
   if (env.probablyDeltaChatPicker) $("#open-setup").hidden = true;
 }
 

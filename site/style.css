@@ -276,3 +276,10 @@ body { padding-bottom: calc(env(safe-area-inset-bottom) + 96px); }
 .fav-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; }
 .fav-btn[aria-pressed="true"] { color: #ef4444; }
 .fav-btn[aria-pressed="true"] svg { fill: currentColor; }
+
+/* about */
+.about { margin: 0 var(--pad); }
+.about > p { margin: 0 0 12px; color: var(--muted); font-size: 15px; }
+.about > p b { color: var(--fg); }
+.about .menu { margin: 14px 0 0; }
+.setup-banner.end { margin-top: 26px; }
