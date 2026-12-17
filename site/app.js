@@ -539,7 +539,7 @@ for (const sh of document.querySelectorAll(".sheet")) {
   sh.append(scroll);
 }
 const scrollBox = (id) => $(`#${id} .sheet-scroll`);
-const SHEET_HASH = { setup: "#setup", test: "#test", allapps: "#all", webxdc: "#webxdc" };
+const SHEET_HASH = { setup: "#setup", test: "#test", allapps: "#all", webxdc: "#webxdc", privacy: "#privacy", submit: "#submit" };
 let nav = { tab: "discover", cat: null, sheet: null, d: 0 };
 let openSheet = null;
 function hashOf(s) {
@@ -743,6 +743,8 @@ function setupSetup() {
   $("#p-test").addEventListener("click", () => showSheet("test", { sheet: "test", hash: "#test" }));
   $("#show-all").addEventListener("click", () => showSheet("allapps"));
   $("#p-webxdc").addEventListener("click", () => showSheet("webxdc", { sheet: "webxdc", hash: "#webxdc" }));
+  for (const id of ["#p-privacy", "#open-privacy", "#p-signin-privacy", "#submit-privacy"]) $(id).addEventListener("click", () => showSheet("privacy"));
+  $("#p-submit").addEventListener("click", () => showSheet("submit"));
   if (env.probablyDeltaChatPicker) {
     $("#p-setup").closest("li").hidden = true;
     $("#p-setup-end").hidden = true;

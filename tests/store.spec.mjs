@@ -250,3 +250,38 @@ test.describe("Get link", () => {
     await ctx.close();
   });
 });
+
+test.describe("Privacy and submissions", () => {
+  test("the privacy policy opens from Profile, the footer and the sign-in box", async ({ page }) => {
+    await open(page);
+    await page.click("#open-privacy");
+    await expect(page.locator("#privacy")).toBeVisible();
+    await expect(page).toHaveURL(/#privacy$/);
+    await page.keyboard.press("Escape");
+    await expect(page.locator("#privacy")).toBeHidden();
+    await page.click('.tabbar [data-tab="profile"]');
+    await page.click("#p-signin-privacy");
+    await expect(page.locator("#privacy")).toBeVisible();
+    await page.click("#privacy [data-close]");
+    await page.click("#p-privacy");
+    await expect(page.locator("#privacy-submissions")).toBeAttached();
+  });
+
+  test("submitting says up front that it becomes a public pull request", async ({ page }) => {
+    await open(page, "#profile");
+    await page.click("#p-submit");
+    await expect(page.locator("#submit")).toBeVisible();
+    await expect(page).toHaveURL(/#submit$/);
+    await expect(page.locator("#submit .notice")).toContainText("public");
+    await expect(page.locator("#submit .notice")).toContainText("pull request on GitHub");
+    await page.click("#submit-privacy");
+    await expect(page.locator("#privacy")).toBeVisible();
+    await page.goBack();
+    await expect(page.locator("#submit")).toBeVisible();
+  });
+
+  test("deep links open the sheets", async ({ page }) => {
+    await open(page, "#privacy");
+    await expect(page.locator("#privacy")).toBeVisible();
+  });
+});

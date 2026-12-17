@@ -77,6 +77,7 @@
           <button class="get" disabled>Fediverse</button>
           <span class="soon">Coming soon</span>
         </div>
+        <button class="linklike signin-privacy" id="p-signin-privacy">What signing in will store</button>
       </section>
 
       <section class="block">
@@ -90,7 +91,9 @@
           <li><span class="mi">★</span><span><b>Your ratings</b><span class="muted">Rate apps you've used.</span></span><span class="soon">Soon</span></li>
           <li><span class="mi">💬</span><span><b>Your reviews</b><span class="muted">Write reviews, see replies and moderation status.</span></span><span class="soon">Soon</span></li>
           <li><span class="mi">☰</span><span><b>Your lists</b><span class="muted">Collections you can share, synced across devices.</span></span><span class="soon">Soon</span></li>
-          <li><span class="mi">⬆</span><span><b>Submit an app</b><span class="muted">Send your own mini app for review.</span></span><span class="soon">Soon</span></li>
+        </ul>
+        <ul class="menu links">
+          <li><button id="p-submit"><span class="mi">⬆</span><span><b>Submit an app</b><span class="muted">Send your own mini app for review. Submissions are public on GitHub.</span></span><span class="soon">Soon</span><span class="chev">›</span></button></li>
         </ul>
       </section>
 
@@ -99,6 +102,7 @@
         <ul class="menu links">
           <li><button id="p-setup"><span class="mi">⚡</span><span><b>Add this store to Delta Chat</b></span><span class="chev">›</span></button></li>
           <li><button id="p-test"><span class="mi">🧪</span><span><b>Platform test</b></span><span class="chev">›</span></button></li>
+          <li><button id="p-privacy"><span class="mi">🔒</span><span><b>Privacy policy</b><span class="muted">What this store stores, now and later</span></span><span class="chev">›</span></button></li>
         </ul>
       </section>
 
@@ -135,7 +139,8 @@
       <p>A prototype app store for <a href="https://webxdc.org">webxdc</a> mini apps.
         <a href="https://github.com/experintellia/potential-octo-parakeet">Source</a> ·
         <button class="linklike" id="open-setup">Add to Delta Chat</button> ·
-        <button class="linklike" id="open-test">Platform test</button></p>
+        <button class="linklike" id="open-test">Platform test</button> ·
+        <button class="linklike" id="open-privacy">Privacy</button></p>
     </footer>
   </div>
 
@@ -252,6 +257,131 @@
       </div>
       <pre id="report"></pre>
       <button id="copy-report" class="pill-btn">Copy report</button>
+    </div>
+  </div>
+
+  <!-- Privacy policy -->
+  <div id="privacy" class="sheet" role="dialog" aria-modal="true" aria-labelledby="privacy-title" hidden>
+    <div class="sheet-bar"><button class="back" data-close aria-label="Back">‹ Back</button></div>
+    <div class="sheet-body pad policy">
+      <h2 id="privacy-title" class="big">Privacy policy</h2>
+      <p class="muted small">Last updated 17 December 2026. This store is an early prototype; so is this policy.
+        Parts marked <span class="tag-planned">Planned</span> describe features that don't exist yet.
+        This policy will be updated before any of them goes live.</p>
+
+      <div class="notice">
+        <b>In short</b>
+        <ul>
+          <li>Right now there are no accounts, no cookies, no analytics and no ads.</li>
+          <li>Your favourites stay on your device.</li>
+          <li>The pages are hosted on GitHub Pages, so GitHub sees your IP address when you open them.</li>
+          <li>Planned sign-in for star ratings will store a few things about your account, never your IP address.</li>
+          <li>Planned app submissions are <b>public pull requests on GitHub</b>.</li>
+        </ul>
+      </div>
+
+      <h3>Who runs this store</h3>
+      <p>The store is run by the maintainer of the GitHub repository
+        <a href="https://github.com/experintellia/potential-octo-parakeet">experintellia/potential-octo-parakeet</a>.
+        For questions about this policy or your data, open an issue there. Please don't post personal data in a public issue;
+        ask for a private contact instead.</p>
+
+      <h3>What happens today</h3>
+      <p><b>Hosting.</b> The store and the app files are served by GitHub Pages. Like any web server, GitHub receives your
+        IP address and technical details such as your browser type when your browser or Delta Chat loads the store, and may
+        log them for security and operation. That is covered by
+        <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub's privacy statement</a>;
+        the store operator has no access to those logs.</p>
+      <p><b>No third parties in the page.</b> The store loads no fonts, scripts, trackers or images from other servers.
+        Links to other websites only open when you tap them.</p>
+      <p><b>On your device.</b> Favourites are saved in your browser's local storage. If you install the store as an app,
+        your browser keeps a copy of the store's files for offline use. Nothing of this is sent anywhere. Clearing this
+        site's data in your browser removes it. The Platform test report stays on your device unless you copy it yourself.</p>
+      <p><b>Delta Chat's app picker.</b> When you put the store address into Delta Chat, Delta Chat loads the same pages
+        and files. The address is the same for everyone, so it doesn't identify you.</p>
+      <p><b>Downloads.</b> Downloads are not counted today.</p>
+
+      <h3>Signing in and star ratings <span class="tag-planned">Planned</span></h3>
+      <p>You will be able to sign in with Delta Chat (by scanning a QR code) or with a Fediverse account, to rate apps with stars.
+        Signing in is optional; browsing and getting apps will always work without it. When you sign in and rate, the store's
+        server will store:</p>
+      <ul>
+        <li><b>an identifier for your account</b>, so each account rates an app only once and can change its rating;</li>
+        <li><b>your ratings</b> and <b>when</b> you gave them;</li>
+        <li><b>your Fediverse instance or the domain of your chat address</b> (for example <code>example.org</code>);</li>
+        <li>for Fediverse accounts, <b>the account's age and post count</b> when you sign in.</li>
+      </ul>
+      <p>The domain, account age and post count are only there to spot fake accounts and mass sign-ups, because a new Delta Chat
+        profile takes seconds to create. The store will <b>not</b> store your IP address, and it won't read your messages,
+        contacts or followers. Apps will show an average rating; your individual ratings will not be public.
+        Written reviews, if they come later, will be public under the name you choose and only after moderation.</p>
+      <p>The legal basis is the store's legitimate interest in fair ratings that bots can't fake (Art. 6(1)(f) GDPR).
+        You will be able to delete your account, which removes your account identifier and your ratings.
+        The server and its hosting provider will be named here before it goes live.</p>
+
+      <h3>Personal store address <span class="tag-planned">Planned</span></h3>
+      <p>To see your favourites inside Delta Chat's app picker, you will be able to use a personal store address with a secret
+        part in it. When Delta Chat loads that address, the store can tell it's you. The normal address stays anonymous.
+        You will be able to reset the secret at any time.</p>
+
+      <h3>Download counts <span class="tag-planned">Planned</span></h3>
+      <p>Once the server exists, it will count how often each app is downloaded, as totals per app and version only:
+        no IP addresses, cookies or anything that identifies you. Exact numbers won't be published.</p>
+
+      <h3 id="privacy-submissions">App submissions are public <span class="tag-planned">Planned</span></h3>
+      <div class="notice warn">
+        <b>Submitting an app creates a public pull request on GitHub.</b>
+        <span>Anyone can see it, and it can't be fully deleted later.</span>
+      </div>
+      <p>The submission form will open a pull request in this store's GitHub repository. Everything in it is public on GitHub,
+        under GitHub's terms, and stays in the repository's history even if the pull request is closed:</p>
+      <ul>
+        <li>the app's name, description, category and tags, and the links to its source and release;</li>
+        <li>the <code>.xdc</code> file and any screenshots you add;</li>
+        <li>the name or GitHub account the pull request is opened under, and any contact details you enter in the form;</li>
+        <li>the automatic checks, AI-made screenshots and an AI report that flags suspicious code;</li>
+        <li>the discussion with reviewers.</li>
+      </ul>
+      <p>For the AI screenshots and the code report, the app's files are sent to an AI service run by another company.
+        Only submit what you're happy to publish, and don't put private contact details, passwords or keys in a submission.</p>
+
+      <h3>Your rights</h3>
+      <p>Under the GDPR you can ask what data the store holds about you, have it corrected or deleted, object to its use,
+        and complain to a data protection authority. Today the store operator holds no personal data about visitors;
+        that changes only with the planned features above.</p>
+
+      <h3>Changes</h3>
+      <p>This policy changes as the store grows. Its history is public in the
+        <a href="https://github.com/experintellia/potential-octo-parakeet/commits/main/site/index.html">repository</a>.</p>
+    </div>
+  </div>
+
+  <!-- Submit an app -->
+  <div id="submit" class="sheet" role="dialog" aria-modal="true" aria-labelledby="submit-title" hidden>
+    <div class="sheet-bar"><button class="back" data-close aria-label="Back">‹ Back</button></div>
+    <div class="sheet-body pad policy">
+      <h2 id="submit-title" class="big">Submit an app</h2>
+      <p class="muted">Coming soon. This is how it will work.</p>
+      <div class="notice warn">
+        <b>Your submission will be public.</b>
+        <span>Submitting opens a pull request on GitHub. Anyone can see the app, everything you enter in the form,
+          the automatic checks and the review discussion. It stays in the repository's history, even if the
+          pull request is closed.</span>
+      </div>
+      <ol class="steps">
+        <li><b>You fill in the form</b>: a link to your app's source and release, a description, category, and screenshots if you have them.</li>
+        <li><b>A public pull request opens</b> on GitHub with all of that.</li>
+        <li><b>Automatic checks run</b>: the file is validated, an AI uses the app to take screenshots, and an AI report flags
+          suspicious code. Both are posted publicly on the pull request. For this, the app's files are sent to an AI service.</li>
+        <li><b>A person reviews it</b>. The AI only suggests; a reviewer decides.</li>
+        <li><b>Once approved</b>, the app shows up in the store.</li>
+      </ol>
+      <p class="muted small">Only submit what you're happy to publish. Don't put private contact details, passwords or keys in a submission.</p>
+      <label class="consent"><input type="checkbox" disabled> I understand that my submission will be a public pull request on GitHub.</label>
+      <button class="get solid" disabled>Submit for review</button> <span class="soon">Coming soon</span>
+      <ul class="menu links">
+        <li><button id="submit-privacy"><span class="mi">🔒</span><span><b>Privacy policy</b><span class="muted">What a submission makes public</span></span><span class="chev">›</span></button></li>
+      </ul>
     </div>
   </div>
 
