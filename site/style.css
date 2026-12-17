@@ -385,3 +385,6 @@ body { padding-bottom: calc(env(safe-area-inset-bottom) + 96px); }
 .policy > .get:disabled { opacity: .55; cursor: default; }
 .signin-privacy { grid-column: 1 / -1; justify-self: start; margin-top: 6px; font-size: 13px; }
 .block .menu + .menu { margin-top: 12px; }
+.notice.operator b { margin: 2px 0; }
+.notice.operator .address { white-space: pre-line; color: var(--fg); }
+.notice.operator a { display: block; margin-top: 4px; }

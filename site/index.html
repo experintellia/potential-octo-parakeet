@@ -281,10 +281,12 @@
       </div>
 
       <h3>Who runs this store</h3>
-      <p>The store is run by the maintainer of the GitHub repository
-        <a href="https://github.com/experintellia/potential-octo-parakeet">experintellia/potential-octo-parakeet</a>.
-        For questions about this policy or your data, open an issue there. Please don't post personal data in a public issue;
-        ask for a private contact instead.</p>
+      <!-- filled from operator.json, which the deploy writes from repository variables -->
+      <div id="operator" class="notice operator">
+        <span>This copy of the store hasn't named who runs it yet. If it was set up from someone else's code,
+          they are not responsible for it.</span>
+      </div>
+      <p id="operator-contact">For questions about this policy or your data, write to the contact above.</p>
 
       <h3>What happens today</h3>
       <p><b>Hosting.</b> The store and the app files are served by GitHub Pages. Like any web server, GitHub receives your
@@ -352,7 +354,7 @@
 
       <h3>Changes</h3>
       <p>This policy changes as the store grows. Its history is public in the
-        <a href="https://github.com/experintellia/potential-octo-parakeet/commits/main/site/index.html">repository</a>.</p>
+        <a id="policy-history" href="https://github.com/experintellia/potential-octo-parakeet/commits/main/site/index.html">repository</a>.</p>
     </div>
   </div>
 

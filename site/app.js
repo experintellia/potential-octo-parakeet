@@ -752,6 +752,27 @@ function setupSetup() {
   if (env.probablyDeltaChatPicker) $("#open-setup").hidden = true;
 }
 
+// ---------- operator details for the privacy policy ----------
+// operator.json is written at deploy time from repository variables (scripts/write_operator.py),
+// so no name or address is in the code and a fork shows none until its owner sets their own.
+async function loadOperator() {
+  let op = {};
+  try { const r = await fetch("operator.json", { cache: "no-cache" }); if (r.ok) op = await r.json(); } catch {}
+  if (op.repository && /^[\w.-]+\/[\w.-]+$/.test(op.repository))
+    $("#policy-history").href = `https://github.com/${op.repository}/commits/main/site/index.html`;
+  if (!op.name) {
+    $("#operator-contact").hidden = true;
+    return;
+  }
+  const email = op.email && /^[^\s@<>]+@[^\s@<>]+$/.test(op.email) ? op.email : null;
+  $("#operator").replaceChildren(
+    el("span", {}, "This store is run by"),
+    el("b", {}, op.name),
+    op.address ? el("span", { class: "address" }, op.address) : null,
+    email ? el("a", { href: `mailto:${email}` }, email) : null);
+  if (!email) $("#operator-contact").textContent = "For questions about this policy or your data, write to the address above.";
+}
+
 // ---------- init ----------
 const pickerUrl = new URL("./", location.href).href;
 $("#picker-url").textContent = pickerUrl;
@@ -794,3 +815,4 @@ if ("serviceWorker" in navigator && !env.probablyDeltaChatPicker) {
 
 renderReport();
 loadApps();
+loadOperator();

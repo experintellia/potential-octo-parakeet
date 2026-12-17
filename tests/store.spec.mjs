@@ -280,6 +280,22 @@ test.describe("Privacy and submissions", () => {
     await expect(page.locator("#submit")).toBeVisible();
   });
 
+  test("without operator details the policy names no one", async ({ page }) => {
+    await open(page, "#privacy");
+    await expect(page.locator("#operator")).toContainText("hasn't named who runs it");
+    await expect(page.locator("#operator-contact")).toBeHidden();
+  });
+
+  test("operator details come from operator.json at deploy time", async ({ page }) => {
+    await page.route("**/operator.json", (r) => r.fulfill({ json: {
+      name: "Jane Example", address: "Example Street 1\n12345 Example City", email: "privacy@example.org", repository: "someone/store" } }));
+    await open(page, "#privacy");
+    await expect(page.locator("#operator b")).toHaveText("Jane Example");
+    await expect(page.locator("#operator .address")).toContainText("12345 Example City");
+    await expect(page.locator('#operator a[href="mailto:privacy@example.org"]')).toBeVisible();
+    await expect(page.locator("#policy-history")).toHaveAttribute("href", /github\.com\/someone\/store\//);
+  });
+
   test("deep links open the sheets", async ({ page }) => {
     await open(page, "#privacy");
     await expect(page.locator("#privacy")).toBeVisible();

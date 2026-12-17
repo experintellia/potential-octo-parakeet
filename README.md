@@ -61,6 +61,22 @@ In the repo settings, set *Pages → Build and deployment → Source* to **GitHu
 After that every push to `main` deploys to
 `https://experintellia.github.io/potential-octo-parakeet/`.
 
+### Operator details for the privacy policy
+
+The privacy policy names who runs the store, but no name or address is in the code: a fork would
+otherwise show someone else's details. The deploy writes `site/operator.json` from these repository
+variables (*Settings → Secrets and variables → Actions → Variables*):
+
+| Variable | What |
+| --- | --- |
+| `STORE_OPERATOR_NAME` | Person or organisation responsible for the store |
+| `STORE_OPERATOR_ADDRESS` | Postal address, lines separated by `\n` or line breaks |
+| `STORE_OPERATOR_EMAIL` | Contact address for privacy questions and requests |
+
+They end up on the public site, so they are variables, not secrets. Forks don't copy them: without
+them the policy says the store hasn't named its operator yet. Re-run the Pages workflow after
+changing them.
+
 ## Tests
 
 End-to-end tests (Playwright) check the main flows of the store page: Discover, app details,
