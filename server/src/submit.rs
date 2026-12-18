@@ -49,6 +49,7 @@ pub const FIELD_ORDER: &[&str] = &[
     "screenshot_urls",
     "donate",
     "contact_note",
+    "imported",
 ];
 
 const CATEGORIES: &[&str] = &[
@@ -61,6 +62,47 @@ const CATEGORIES: &[&str] = &[
     "media",
     "retro",
     "dev",
+];
+
+/// Topic tags (schema.js TOPICS); a category id other than the app's own also works as a tag.
+const TOPICS: &[&str] = &[
+    "finance",
+    "education",
+    "wellbeing",
+    "reading",
+    "social",
+    "family",
+    "travel",
+    "game:puzzle",
+    "game:arcade",
+    "game:board",
+    "game:card",
+    "game:word",
+    "game:strategy",
+];
+
+/// Chat behaviours (schema.js BEHAVIOURS) and the ones that mean nothing is shared.
+const BEHAVIOURS: &[&str] = &[
+    "collaborative",
+    "realtime",
+    "multiplayer",
+    "game:turn-based",
+    "game:realtime",
+    "highscore",
+    "solo",
+    "this-device-only",
+    "live-only",
+];
+const SHARES_NOTHING: &[&str] = &["solo", "this-device-only"];
+
+/// The store page: the fields a reviewer may rewrite when approving (see review::pin).
+pub const LISTING: &[&str] = &[
+    "name",
+    "subtitle",
+    "description",
+    "category",
+    "tags",
+    "behaviour",
 ];
 
 /// A catalog file as text: fields in FIELD_ORDER (unknown ones after), two-space indent, newline.
@@ -104,7 +146,7 @@ pub fn validate(id: &str, sub: &Map<String, Value>) -> Vec<String> {
         }
     }
     for k in [
-        "repo", "forge", "asset", "xdc_url", "version", "sha256", "upload",
+        "repo", "forge", "asset", "xdc_url", "version", "sha256", "upload", "imported",
     ] {
         if sub.contains_key(k) {
             errs.push(format!("\"{k}\" is set by the service for uploads."));
@@ -147,6 +189,74 @@ pub fn validate(id: &str, sub: &Map<String, Value>) -> Vec<String> {
             }
             Some(_) => errs.push(format!("\"{k}\" must be a list of up to {max} texts.")),
         }
+    }
+    errs
+}
+
+/// The store page fields of a whole catalog file, with the same rules as schema.js `validate`.
+pub fn validate_listing(sub: &Map<String, Value>) -> Vec<String> {
+    let mut errs = vec![];
+    for (k, max, required) in [
+        ("name", 40, false),
+        ("subtitle", 60, true),
+        ("description", 1500, true),
+    ] {
+        match sub.get(k) {
+            None if required => errs.push(format!("\"{k}\" is required.")),
+            None => {}
+            Some(Value::String(s)) if !s.trim().is_empty() && s.chars().count() <= max => {}
+            Some(_) => errs.push(format!("\"{k}\" must be a text of up to {max} characters.")),
+        }
+    }
+    let category = sub.get("category").and_then(Value::as_str).unwrap_or("");
+    if !CATEGORIES.contains(&category) {
+        errs.push(format!(
+            "\"category\" must be one of: {}.",
+            CATEGORIES.join(", ")
+        ));
+    }
+    let list = |k: &str, max: usize, ok: &dyn Fn(&str) -> bool, errs: &mut Vec<String>| {
+        let Some(v) = sub.get(k) else { return vec![] };
+        let items: Option<Vec<&str>> = v
+            .as_array()
+            .and_then(|a| a.iter().map(Value::as_str).collect());
+        match items {
+            Some(items) if items.len() <= max => {
+                for x in &items {
+                    if !ok(x) {
+                        errs.push(format!("\"{k}\": \"{x}\" is not allowed."));
+                    }
+                }
+                let mut seen = items.clone();
+                seen.sort_unstable();
+                seen.dedup();
+                if seen.len() != items.len() {
+                    errs.push(format!("\"{k}\" lists something twice."));
+                }
+                items.iter().map(|s| s.to_string()).collect()
+            }
+            _ => {
+                errs.push(format!("\"{k}\" must be a list of up to {max} texts."));
+                vec![]
+            }
+        }
+    };
+    list(
+        "tags",
+        5,
+        &|t| TOPICS.contains(&t) || (CATEGORIES.contains(&t) && t != category),
+        &mut errs,
+    );
+    let behaviour = list("behaviour", 6, &|b| BEHAVIOURS.contains(&b), &mut errs);
+    if behaviour.iter().any(|b| b == "solo")
+        && behaviour
+            .iter()
+            .any(|b| !SHARES_NOTHING.contains(&b.as_str()))
+    {
+        errs.push(
+            "\"solo\" means nothing is shared, so it can't go with shared or live behaviours."
+                .into(),
+        );
     }
     errs
 }

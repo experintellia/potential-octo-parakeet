@@ -1,6 +1,6 @@
 // Review UI. Everything shown here comes from submitters (names, descriptions, code, AI text), so it is
 // only ever put into the page as text, never as HTML.
-"use strict";
+import { CATEGORIES, TOPICS, BEHAVIOURS, BEHAVIOUR_GROUPS, BEHAVIOUR_ICONS, LIMITS, validate } from "/static/schema.js";
 
 const $ = (s, r = document) => r.querySelector(s);
 const main = $("#main");
@@ -85,14 +85,25 @@ async function showPr(n) {
   }
   const allOk = data.apps.length && data.apps.every((a) => a.report.ok);
   const picks = new Map(); // app id -> ordered list of approved screenshot files
+  const pages = new Map(); // app id -> the store page editor's state
   const approve = el("button", { class: "btn primary", disabled: !allOk || pr.state !== "open", onclick: async () => {
     const shots = Object.fromEntries([...picks].map(([id, list]) => [id, [...list]]));
     const count = Object.values(shots).flat().length;
-    const note = await ask("Approve and merge?", `This merges #${pr.number} into the store and adds ${count} screenshot(s). The store updates on its next build.`, { ok: "Approve and merge" });
+    const listing = {}, edited = [], open = [];
+    for (const [id, page] of pages) {
+      const changes = pageChanges(page);
+      if (changes) { listing[id] = changes; edited.push(id); }
+      const errs = pageErrors(page);
+      if (errs.length) return toast(`Fix the store page of ${id} first: ${errs[0]}`);
+      open.push(...pageTodo(page, picks).filter((t) => !t.done).map((t) => `${id}: ${t.text}`));
+    }
+    const text = `This merges #${pr.number} into the store and adds ${count} screenshot(s)${edited.length ? `, with your edits to the store page of ${edited.join(", ")}` : ""}. The store updates on its next build.`
+      + (open.length ? `\n\nNot done yet on the store page: ${open.join("; ")}.` : "");
+    const note = await ask(open.length ? "Approve with an unfinished store page?" : "Approve and merge?", text, { ok: open.length ? "Approve anyway" : "Approve and merge" });
     if (note === null) return;
     approve.disabled = true;
     try {
-      const r = await api(`/api/submissions/${n}/approve`, { head_sha: pr.head_sha, screenshots: shots, note });
+      const r = await api(`/api/submissions/${n}/approve`, { head_sha: pr.head_sha, screenshots: shots, listing, note });
       toast(r.problems.length ? `Merged, but: ${r.problems.join("; ")}` : "Approved and merged.");
       showPr(n);
     } catch (e) { toast(e.message); approve.disabled = false; }
@@ -105,7 +116,7 @@ async function showPr(n) {
   } }, "Request changes");
   head.append(el("div", { class: "row" }, changes, approve));
 
-  const sections = data.apps.map((app) => appSection(n, app, picks));
+  const sections = data.apps.map((app) => appSection(n, app, picks, pages));
   const hist = data.decisions.length ? el("div", { class: "card" }, el("h3", {}, "History"),
     data.decisions.map((d) => el("div", {}, `${new Date(d.at * 1000).toLocaleString()}: ${d.by} ${d.decision === "approve" ? "approved" : "requested changes"} ${d.app_id} at ${d.head_sha.slice(0, 12)}${d.note ? `: ${d.note}` : ""}`))) : null;
   const notes = [];
@@ -114,16 +125,23 @@ async function showPr(n) {
   main.replaceChildren(head, ...notes, ...sections, hist || "");
 }
 
-function appSection(n, app, picks) {
+/** An xdcget import whose provenance the checks confirmed (an error on the "imported" marker means it came from any other pull request). */
+const isImport = (report) => (report.submission || {}).imported === "xdcget" && !(report.findings || []).some((f) => f.code === "imported" && f.level === "error");
+
+function appSection(n, app, picks, pages) {
   const r = app.report, sub = r.submission || {};
   const ch = app.changes && app.changes.from ? app.changes : null;
-  const tabs = [...(ch ? [["changes", "Changes"]] : []), ["checks", "Checks"], ["ai", "AI report"], ["test", "Test"], ["shots", "Screenshots"], ["code", "Code"]];
+  const imported = isImport(r);
+  const tabs = [...(ch ? [["changes", "Changes"]] : []), ...(imported ? [["store", "Store page"]] : []), ["checks", "Checks"], ["ai", "AI report"],
+    ["test", "Test"], ["shots", "Screenshots"], ...(imported ? [] : [["store", "Store page"]]), ["code", "Code"]];
   const body = el("div");
   const bar = el("div", { class: "tabs", role: "tablist" });
   const views = {};
   const open = (key) => {
     for (const b of bar.children) b.setAttribute("aria-selected", String(b.dataset.key === key));
-    if (!views[key]) views[key] = render[key]();
+    if (key === "test") page.tested = true;
+    // the store page shows the current screenshot picks and checklist, so it is drawn fresh each time
+    if (!views[key] || key === "store") views[key] = render[key]();
     body.replaceChildren(views[key]);
   };
   for (const [key, label] of tabs) bar.append(el("button", { role: "tab", "data-key": key, onclick: () => open(key) }, label));
@@ -134,18 +152,22 @@ function appSection(n, app, picks) {
     shots: () => shotsView(n, app, picks),
     code: () => codeView(n, app),
     changes: () => changesView(n, app, ch),
+    store: () => storeView(n, app, page, picks),
   };
   // build the screenshot picks right away so Approve sends the defaults even if the tab is never opened
   defaultPicks(app, picks);
+  if (!pages.has(app.id)) pages.set(app.id, newPage(app));
+  const page = pages.get(app.id);
   const s = el("section", { class: "card", style: "margin-bottom:16px" },
     el("div", { class: "row" },
       el("h2", { style: "margin:0" }, sub.name || r.manifest?.name || app.id),
       el("span", { class: `badge ${r.ok ? "ok" : "error"}` }, r.ok ? "checks passed" : "checks failed"),
       ch ? el("span", { class: "badge update" }, `update ${ch.from.version || ch.from.sha256.slice(0, 8)} → ${ch.to.version || ch.to.sha256.slice(0, 8)}`) : null,
       app.ai?.risk ? el("span", { class: `badge ${app.ai.risk}` }, `AI risk: ${app.ai.risk}`) : null,
+      imported ? el("span", { class: "badge import" }, "imported from xdcget") : null,
       el("span", { class: "muted mono" }, `catalog/${app.id}.json`)),
     bar, body);
-  open(ch ? "changes" : "checks");
+  open(ch ? "changes" : imported ? "store" : "checks");
   return s;
 }
 
@@ -192,6 +214,181 @@ function aiView(ai, sub) {
       el("tr", {}, el("td", {}, "Tags"), el("td", {}, (s.tags || []).join(", ") || "-"))),
     ai.notes ? el("p", {}, ai.notes) : null,
     el("p", { class: "muted" }, `${ai.provider} / ${ai.model}${ai.not_included?.length ? ` · not read (too big): ${ai.not_included.join(", ")}` : ""}`));
+}
+
+// ---------- store page: the reviewer rewrites the listing before approving ----------
+// Submitters write their own store page; apps from the xdcget import come with a one-line description,
+// so the reviewer writes it here (with the AI's draft at hand). Edits go with Approve and land in the
+// merged catalog file. Only these fields can be edited; the server checks them again.
+const LISTING = ["name", "subtitle", "description", "category", "tags", "behaviour"];
+
+function newPage(app) {
+  const sub = app.report.submission || {};
+  const values = Object.fromEntries(LISTING.map((k) => [k, Array.isArray(sub[k]) ? [...sub[k]] : sub[k] ?? (k === "tags" || k === "behaviour" ? [] : "")]));
+  return { app, sub, values, ok: new Set(), tested: false, imported: isImport(app.report) };
+}
+
+const same = (a, b) => JSON.stringify(Array.isArray(a) ? [...a].sort() : a ?? "") === JSON.stringify(Array.isArray(b) ? [...b].sort() : b ?? "");
+
+/** The edited fields, or null when the page is as submitted. */
+function pageChanges(page) {
+  const out = {};
+  for (const k of LISTING) {
+    const v = page.values[k], before = page.sub[k] ?? (k === "tags" || k === "behaviour" ? [] : "");
+    if (!same(v, before)) out[k] = typeof v === "string" ? v.trim() : v;
+  }
+  return Object.keys(out).length ? out : null;
+}
+
+function pageErrors(page) {
+  const sub = { ...page.sub };
+  for (const k of LISTING) {
+    const v = page.values[k];
+    if (v === "" || (Array.isArray(v) && !v.length)) delete sub[k]; else sub[k] = typeof v === "string" ? v.trim() : v;
+  }
+  return validate(sub, page.app.id).filter((e) => LISTING.some((k) => e.includes(`"${k}"`)));
+}
+
+/** What an imported app's page still needs. A field counts as done once edited or marked as fine. */
+function pageTodo(page, picks) {
+  if (!page.imported) return [];
+  const done = (k) => page.ok.has(k) || !same(page.values[k], page.sub[k] ?? (k === "behaviour" ? [] : ""));
+  return [
+    { key: "subtitle", text: "subtitle written", done: done("subtitle") },
+    { key: "description", text: "description written", done: done("description") && page.values.description.trim().length >= 80 },
+    { key: "category", text: "category checked", done: done("category") },
+    { key: "behaviour", text: "chat behaviours picked", done: page.values.behaviour.length > 0 && done("behaviour") },
+    { key: "shots", text: "screenshots picked", done: (picks.get(page.app.id) || []).length > 0 },
+    { key: "test", text: "tried in the Test tab", done: page.tested },
+  ];
+}
+
+function storeView(n, app, page, picks) {
+  const v = page.values, ai = app.ai && !app.ai.skipped ? app.ai.suggested || {} : {};
+  const r = app.report;
+  const root = el("div", { class: "store-edit" });
+  const errBox = el("div", { class: "errs", role: "alert" });
+  const todoBox = el("ul", { class: "todo" });
+  const preview = el("div", { class: "preview", "aria-label": "Store page preview" });
+  const refresh = () => {
+    const errs = pageErrors(page);
+    errBox.replaceChildren(...errs.map((e) => el("p", { class: "warn" }, e)));
+    todoBox.replaceChildren(...pageTodo(page, picks).map((t) => el("li", { class: t.done ? "done" : "" }, el("span", { class: "tick", "aria-hidden": "true" }, t.done ? "✓" : "○"), t.text)));
+    preview.replaceChildren(...storePreview(n, app, page, picks));
+    for (const [k, b] of okButtons) b.setAttribute("aria-pressed", String(page.ok.has(k)));
+  };
+  const set = (k, value) => { v[k] = value; refresh(); };
+  const okButtons = new Map();
+  const okButton = (k) => {
+    if (!page.imported) return null;
+    const b = el("button", { class: "chip ok-toggle", type: "button", title: "Mark as reviewed without changing it",
+      onclick: () => { page.ok.has(k) ? page.ok.delete(k) : page.ok.add(k); refresh(); } }, "Looks good");
+    okButtons.set(k, b);
+    return b;
+  };
+  const counter = (k, max) => {
+    const c = el("small", { class: "muted count" });
+    const upd = () => { c.textContent = `${v[k].length} / ${max}`; c.classList.toggle("over", v[k].length > max); };
+    upd();
+    return [c, upd];
+  };
+  const suggestion = (k, label, show, apply) => {
+    const has = Array.isArray(ai[k]) ? ai[k].length : ai[k];
+    if (!has || same(ai[k], v[k])) return null;
+    return el("div", { class: "suggest" }, el("span", { class: "muted" }, `AI ${label}: `), el("span", { class: k === "description" ? "pre" : "" }, show(ai[k])),
+      el("button", { class: "link", type: "button", onclick: () => { apply(ai[k]); views(); } }, "Use this"));
+  };
+  // redraw the form after "Use this" so inputs and suggestions show the new value
+  const views = () => root.replaceWith(storeView(n, app, page, picks));
+
+  const field = (k, label, input, extra = []) => el("div", { class: "field" },
+    el("div", { class: "row between" }, el("label", { for: `f-${app.id}-${k}` }, label), el("div", { class: "row" }, ...extra, okButton(k))), input);
+
+  const name = el("input", { id: `f-${app.id}-name`, value: v.name, maxlength: String(LIMITS.name + 20), oninput: (e) => set("name", e.target.value) });
+  const [subCount, subUpd] = counter("subtitle", LIMITS.subtitle);
+  const subtitle = el("input", { id: `f-${app.id}-subtitle`, value: v.subtitle, oninput: (e) => { set("subtitle", e.target.value); subUpd(); } });
+  const [descCount, descUpd] = counter("description", LIMITS.description);
+  const desc = el("textarea", { id: `f-${app.id}-description`, rows: "9", oninput: (e) => { set("description", e.target.value); descUpd(); } });
+  desc.value = v.description;
+  const cat = el("select", { id: `f-${app.id}-category`, onchange: (e) => { set("category", e.target.value); views(); } },
+    !CATEGORIES[v.category] ? el("option", { value: "", selected: true }, "Pick one") : null,
+    Object.entries(CATEGORIES).map(([id, label]) => el("option", { value: id, selected: id === v.category }, label)));
+
+  const toggle = (k, id, max) => (e) => {
+    const list = v[k];
+    if (e.target.checked) { if (list.length >= max) { e.target.checked = false; return toast(`At most ${max}.`); } list.push(id); }
+    else list.splice(list.indexOf(id), 1);
+    refresh();
+  };
+  const groups = BEHAVIOUR_GROUPS[v.category === "game" ? "game" : "app"];
+  const shown = new Set(groups.flatMap(([, ids]) => ids));
+  const extraB = v.behaviour.filter((b) => !shown.has(b)); // picked earlier under the other kind
+  const behaviour = el("div", { class: "behaviours" },
+    [...groups, ...(extraB.length ? [["Also picked", extraB]] : [])].map(([title, ids]) => el("fieldset", {}, el("legend", {}, title),
+      ids.map((id) => el("label", { class: "check", title: BEHAVIOURS[id][1] },
+        el("input", { type: "checkbox", checked: v.behaviour.includes(id), onchange: toggle("behaviour", id, 6) }),
+        el("span", {}, el("b", {}, BEHAVIOURS[id][0]), el("small", { class: "muted" }, BEHAVIOURS[id][1])))))));
+  const tagIds = [...TOPICS, ...Object.keys(CATEGORIES)].filter((t) => t !== v.category);
+  const tags = el("div", { class: "tags" }, tagIds.map((t) => el("label", { class: "check chip" },
+    el("input", { type: "checkbox", checked: v.tags.includes(t), onchange: toggle("tags", t, LIMITS.tags) }), CATEGORIES[t] || t)));
+
+  const detected = (r.detected || []).length ? el("p", { class: "muted" }, "Detected in the code: ", (r.detected || []).map((b) => BEHAVIOURS[b]?.[0] || b).join(", ")) : null;
+  const intro = page.imported
+    ? el("div", { class: "card import-note" },
+        el("b", {}, "Imported from the webxdc.org collection."),
+        el("p", { class: "muted" }, "The developer didn't write this page: it is xdcget's one-line description plus our earlier picks. Make it a page worth showing before approving."),
+        todoBox)
+    : el("p", { class: "muted" }, "The store page as the developer wrote it. Edits here go with the approval, in the merged file.");
+
+  root.append(intro,
+    el("div", { class: "store-grid" },
+      el("div", { class: "stack" },
+        field("name", "Name", name),
+        field("subtitle", "Subtitle", subtitle, [subCount]),
+        suggestion("subtitle", "subtitle", (x) => x, (x) => { v.subtitle = x.slice(0, LIMITS.subtitle); }),
+        field("description", "Description", desc, [descCount]),
+        suggestion("description", "description", (x) => x, (x) => { v.description = x.slice(0, LIMITS.description); }),
+        field("category", "Category", cat),
+        suggestion("category", "category", (x) => CATEGORIES[x] || x, (x) => { if (CATEGORIES[x]) v.category = x; }),
+        field("behaviour", "In the chat", behaviour),
+        detected,
+        suggestion("behaviour", "behaviours", (x) => x.map((b) => BEHAVIOURS[b]?.[0] || b).join(", "), (x) => { v.behaviour = x.filter((b) => b in BEHAVIOURS).slice(0, 6); }),
+        field("tags", "Tags", tags),
+        errBox),
+      el("div", {}, el("h3", {}, "Preview"), preview)));
+  refresh();
+  return root;
+}
+
+function behaviourChip(id) {
+  const [d, color] = BEHAVIOUR_ICONS[id] || [];
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("aria-hidden", "true");
+  const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  p.setAttribute("d", d || "");
+  p.setAttribute("fill", color || "currentColor");
+  svg.append(p);
+  return el("span", { class: "bchip" }, svg, BEHAVIOURS[id]?.[0] || id);
+}
+
+function storePreview(n, app, page, picks) {
+  const v = page.values, sub = page.sub;
+  const icon = app.report.icon
+    ? el("img", { class: "app-icon", src: `/api/submissions/${n}/${app.id}/icon`, alt: "" })
+    : el("div", { class: "app-icon blank" }, (v.name || app.id).slice(0, 1).toUpperCase());
+  const shots = (picks.get(app.id) || []).map((f) => el("img", { src: `/api/submissions/${n}/${app.id}/shot/${encodeURIComponent(f)}`, alt: "", loading: "lazy" }));
+  return [
+    el("div", { class: "phone" },
+      el("div", { class: "row app-head" }, icon,
+        el("div", {}, el("div", { class: "app-name" }, v.name || app.report.manifest?.name || app.id),
+          el("div", { class: "muted" }, v.subtitle || "No subtitle"),
+          el("div", { class: "muted small" }, [sub.author, CATEGORIES[v.category]].filter(Boolean).join(" · ")))),
+      v.behaviour.length ? el("div", { class: "row bchips" }, v.behaviour.map(behaviourChip)) : null,
+      el("div", { class: "pshots" }, shots.length ? shots : el("p", { class: "muted small" }, "No screenshots picked.")),
+      el("div", { class: "pdesc" }, v.description.split(/\n\s*\n/).filter((p) => p.trim()).map((p) => el("p", {}, p.trim()))),
+      v.tags.length ? el("div", { class: "row" }, v.tags.map((t) => el("span", { class: "chip" }, CATEGORIES[t] || t))) : null),
+  ];
 }
 
 // ---------- emulator: several chat members side by side ----------

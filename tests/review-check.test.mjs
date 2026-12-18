@@ -7,7 +7,7 @@ import os from "node:os";
 import path from "node:path";
 import zlib from "node:zlib";
 import { readZip, safeName } from "../scripts/review/zip.mjs";
-import { inspect, parseManifest, checkSubmission, diffFiles } from "../scripts/review/check.mjs";
+import { inspect, parseManifest, checkSubmission, diffFiles, provenance, curatedIds } from "../scripts/review/check.mjs";
 import { validate } from "../site/submit/schema.js";
 import { parseJson, aiConfig } from "../scripts/review/ai.mjs";
 import { comment, plain } from "../scripts/review/ai-comment.mjs";
@@ -197,6 +197,32 @@ test("schema: forge and author_url", () => {
   assert.ok(validate({ ...base, xdc_url: "https://x.org/a.xdc", source_code_url: "https://x.org", forge: "codeberg.org" }, "my-app").length);
   assert.ok(validate({ ...base, repo: "ada/app", forge: "not a host" }, "my-app").length);
   assert.ok(validate({ ...base, repo: "ada/app", author_url: "http://x" }, "my-app").length);
+});
+
+test("provenance: the xdcget marker and curated ids only from the import's own branch", async () => {
+  const sub = { repo: "dev/shared-list", forge: "codeberg.org", subtitle: "Shared list", description: "A list.", category: "tool", imported: "xdcget" };
+  const curated = curatedIds({ apps: [{ xdcget: "Shared-List" }, { repo: "me/other" }] });
+  assert.deepEqual([...curated], ["shared-list"]);
+  const codes = (f) => f.map((x) => `${x.level}:${x.code}`);
+  const own = { head_ref: "import/xdcget/shared-list", same_repo: true };
+  assert.deepEqual(provenance("shared-list", sub, { pr: own, curated }), []);
+  // a fork's branch of the same name, another branch, another id
+  assert.deepEqual(codes(provenance("shared-list", sub, { pr: { ...own, same_repo: false }, curated })), ["error:imported", "error:curated-id"]);
+  assert.deepEqual(codes(provenance("shared-list", sub, { pr: { head_ref: "submit/shared-list", same_repo: true }, curated })), ["error:imported", "error:curated-id"]);
+  assert.deepEqual(codes(provenance("other-app", sub, { pr: own, curated })), ["error:imported"]);
+  // a plain submission that collides with a curated id
+  const { imported, ...plainSub } = sub;
+  assert.deepEqual(codes(provenance("shared-list", plainSub, { pr: { head_ref: "submit/x", same_repo: false }, curated })), ["error:curated-id"]);
+  assert.deepEqual(provenance("my-app", plainSub, { pr: { head_ref: "submit/x", same_repo: false }, curated }), []);
+  // an update of an app that was imported before keeps the marker
+  assert.deepEqual(provenance("shared-list", sub, { pr: { head_ref: "update/shared-list", same_repo: true }, curated, previous: { sub } }), []);
+  // local files can't be verified
+  assert.deepEqual(codes(provenance("other-app", sub, {})), ["warn:imported"]);
+  // and the check reports it, so the review can't approve it
+  const out = fs.mkdtempSync(path.join(os.tmpdir(), "prov-"));
+  const r = await checkSubmission("shared-list", sub, out, { xdc: { data: fs.readFileSync(FIXTURE), url: "x" }, pr: { head_ref: "x", same_repo: false }, curated });
+  assert.equal(r.ok, false);
+  assert.ok(r.findings.some((f) => f.code === "imported"));
 });
 
 test("the ai job only reuses AI bundles that submission.yml made", async () => {

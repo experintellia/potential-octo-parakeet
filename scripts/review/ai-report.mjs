@@ -21,6 +21,13 @@ cryptocurrency mining, unsafe handling of data from other chat members (innerHTM
 misleading behaviour compared to the description, and anything else a store reviewer should know.
 Be concrete and short. Do not invent findings: if the app looks fine, say so.
 
+Also draft the app's store page, from what the code actually does. If the submission has "imported": "xdcget",
+the developer did not write it: it was copied from a one-line catalogue entry, so your draft matters most.
+The subtitle is one plain phrase of at most 60 characters saying what it is for. The description is plain
+text, at most 1200 characters, in two or three short paragraphs: what it does, how it works when several
+people in a chat use it (shared, live, turn-based, or each on their own), and who it is for. No marketing
+words, no emoji, no Markdown, nothing the code doesn't show.
+
 Reply with one JSON object only, no prose around it:
 {"risk": "low" | "medium" | "high",
  "summary": "two or three sentences for the reviewer",
@@ -28,7 +35,9 @@ Reply with one JSON object only, no prose around it:
  "matches_description": true | false,
  "suggested": {"category": one of ${JSON.stringify(Object.keys(CATEGORIES))},
                "behaviour": subset of ${JSON.stringify(Object.keys(BEHAVIOURS))},
-               "tags": ["..."]},
+               "tags": ["..."],
+               "subtitle": "...",
+               "description": "..."},
  "notes": "anything else, or empty"}`;
 
 export function collectCode(dir, files) {

@@ -18,7 +18,7 @@ jobs:
           npm ci --no-audit --no-fund
           npx playwright install --with-deps chromium
       - name: Unit tests of the submission checks
-        run: node --test tests/review-check.test.mjs
+        run: node --test tests/review-check.test.mjs tests/import-xdcget.test.mjs
       - name: End-to-end tests (Playwright, against site/ with tests/fixtures/apps.json)
         run: npx playwright test
         env:

@@ -1,0 +1,50 @@
+name: xdcget import
+
+# Brings the apps of the official webxdc collection (webxdc.org/apps, built with xdcget) into the store
+# one by one, each as its own pull request through the submission checks and the review, with a store page
+# that the reviewer rewrites before approving. Only a few are open at a time: when one is merged or closed,
+# the next one opens. Closing one without merging leaves that app out. See scripts/review/import-xdcget.mjs.
+# Needs Settings → Actions → General → "Allow GitHub Actions to create and approve pull requests".
+on:
+  workflow_dispatch:
+    inputs:
+      max_open:
+        description: "How many import pull requests may be open at once"
+        default: "2"
+      apps:
+        description: "Import exactly these xdcget app ids (comma-separated), also ones skipped before"
+        default: ""
+  schedule:
+    - cron: "41 5 * * *"   # picks up new apps in the collection
+  # the next app when an import pull request is merged or closed. pull_request_target runs this
+  # workflow from the base branch and nothing here reads the pull request's files.
+  pull_request_target:
+    types: [closed]
+
+permissions:
+  contents: write       # the import branch
+  pull-requests: write  # the pull request and its label
+  actions: write        # start the submission checks on it
+
+concurrency:
+  group: xdcget-import
+  cancel-in-progress: false
+
+jobs:
+  import:
+    if: github.event_name != 'pull_request_target' || startsWith(github.event.pull_request.head.ref, 'import/xdcget/')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Open the next import pull requests
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          MAX_OPEN: ${{ inputs.max_open || vars.XDCGET_MAX_OPEN || '2' }}
+          APPS: ${{ inputs.apps }}
+        run: node scripts/review/import-xdcget.mjs --repo "$GITHUB_REPOSITORY" --max-open "$MAX_OPEN" --apps "$APPS"

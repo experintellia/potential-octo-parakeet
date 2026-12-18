@@ -7,6 +7,9 @@ import path from "node:path";
 import { readZip } from "./zip.mjs";
 import { validate, BEHAVIOURS, NEEDS_UPDATES, NEEDS_REALTIME, SHARES_NOTHING } from "../../site/submit/schema.js";
 
+/** Branch prefix of the xdcget import's pull requests (scripts/review/import-xdcget.mjs BRANCH). */
+export const IMPORT_BRANCH = "import/xdcget/";
+
 export const MAX_XDC = 50 * 1024 * 1024;
 const BIG_XDC = 10 * 1024 * 1024;
 
@@ -239,17 +242,44 @@ async function compareWithApproved(dir, previous, files, report) {
 }
 
 /**
+ * Where a submission comes from. The "imported": "xdcget" marker (store page not written by the developer,
+ * replaces the hand-picked official listing on approval) is only trusted on the import's own pull requests:
+ * an import/xdcget/<id> branch of this repository, or an update of a file that was imported before.
+ * `pr` is {head_ref, same_repo} (null when checking local files), `curated` the ids of the hand-picked
+ * official apps in catalog.json.
+ */
+export function provenance(id, sub, { pr = null, curated = new Set(), previous = null } = {}) {
+  const findings = [];
+  const fromImport = Boolean(pr && pr.same_repo && pr.head_ref === IMPORT_BRANCH + id);
+  const wasImported = previous?.sub?.imported === "xdcget";
+  const imported = sub.imported === "xdcget";
+  if (imported && !fromImport && !wasImported)
+    findings.push(pr
+      ? { level: "error", code: "imported", text: `"imported": "xdcget" is set only by the xdcget import, on an ${IMPORT_BRANCH}${id} branch of this repository. Remove it.` }
+      : { level: "warn", code: "imported", text: `"imported": "xdcget" can't be verified outside a pull request from the xdcget import.` });
+  if (curated.has(id) && !(imported && (fromImport || wasImported)))
+    findings.push({ level: "error", code: "curated-id", text: `"${id}" is a hand-picked app from the official webxdc collection in catalog.json. Only its xdcget import can replace that listing; pick another id.` });
+  return findings;
+}
+
+/** Ids of the hand-picked official apps in catalog.json (lowercase, like file names). */
+export function curatedIds(catalog) {
+  return new Set((catalog.apps || []).filter((a) => a.xdcget).map((a) => String(a.xdcget).toLowerCase()));
+}
+
+/**
  * Full check of one submission file into outDir/<id>/: submission.json, app.xdc, files/, report.json.
  * For an update, `previous` is the approved version ({sub, xdc?}) and the bundle also gets previous/ and
  * changes.json, so the reviewer sees what changed.
  */
-export async function checkSubmission(id, sub, outDir, { isUpdate = false, otherChanges = [], xdc = null, previous = null } = {}) {
+export async function checkSubmission(id, sub, outDir, { isUpdate = false, otherChanges = [], xdc = null, previous = null, pr = null, curated = new Set() } = {}) {
   const dir = path.join(outDir, id);
   fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(path.join(dir, "submission.json"), JSON.stringify(sub, null, 2) + "\n");
   const report = { id, checked_at: new Date().toISOString(), ok: false, findings: [], submission: sub };
   const fail = (code, text) => { report.findings.push({ level: "error", code, text }); };
   for (const e of validate(sub, id)) fail("format", e);
+  report.findings.push(...provenance(id, sub, { pr, curated, previous }));
   for (const f of otherChanges) report.findings.push({ level: "warn", code: "other-files", text: `The pull request also changes ${f}. Submissions should only add or change catalog/<id>.json.` });
 
   if (!report.findings.some((f) => f.level === "error")) {

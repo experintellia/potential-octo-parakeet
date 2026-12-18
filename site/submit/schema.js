@@ -113,6 +113,8 @@ export function validate(sub, id) {
   list("tags", (t) => TOPICS.includes(t) || (CATEGORIES[t] && t !== sub.category), LIMITS.tags);
   list("behaviour", (b) => b in BEHAVIOURS, 6);
   list("screenshot_urls", https, LIMITS.screenshots);
+  // set by the xdcget import (scripts/review/import-xdcget.mjs): the developer didn't write this store page
+  if (sub.imported !== undefined && sub.imported !== "xdcget") errs.push('"imported" can only be "xdcget".');
   if (sub.donate !== undefined && !https(sub.donate)) errs.push('"donate" must be an https link.');
   if (sub.author_url !== undefined && !https(sub.author_url)) errs.push('"author_url" (the developer\'s profile link) must be an https link.');
   const b = new Set(sub.behaviour || []);
@@ -123,7 +125,7 @@ export function validate(sub, id) {
 
 /** Field order for the file the submit page writes, so diffs stay readable. */
 export const FIELD_ORDER = ["repo", "forge", "asset", "xdc_url", "upload", "source_code_url", "version", "sha256", "name", "author", "author_url",
-  "subtitle", "description", "category", "tags", "behaviour", "license", "screenshot_urls", "donate", "contact_note"];
+  "subtitle", "description", "category", "tags", "behaviour", "license", "screenshot_urls", "donate", "contact_note", "imported"];
 
 export function toFile(sub) {
   const out = {};

@@ -256,10 +256,58 @@ def build_upload_app(item: dict) -> dict:
     return write_app(item["id"], data, {**item, "version": item.get("version"), "released": None, "released_at": None})
 
 
+def same_source(reviewed: dict, entry: dict | None) -> bool:
+    """Whether a reviewed catalog/<id>.json points at the same app as its official collection entry:
+    the same source repo (and forge), or for apps not on GitHub/Codeberg the same direct link."""
+    if not entry:
+        return False
+    if reviewed.get("repo"):
+        m = re.match(r"^https://([A-Za-z0-9.-]+)/([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+?)(?:\.git)?/?(?:[#?].*)?$",
+                     entry.get("source_code_url") or "")
+        if not m:
+            return False
+        forge = (reviewed.get("forge") or "github.com").lower()
+        return (m[1].lower(), m[2].lower()) == (forge, reviewed["repo"].lower())
+    return bool(reviewed.get("xdc_url")) and reviewed["xdc_url"] == entry.get("url")
+
+
+def replaces_pick(reviewed: dict, entry: dict | None) -> bool:
+    """A reviewed catalog/<id>.json replaces the hand-picked official listing with the same id only when
+    it came through the xdcget import ("imported": "xdcget") and points at the same source as the official
+    entry. Anything else with a curated id is a collision, and the curated listing stays."""
+    return reviewed.get("imported") == "xdcget" and same_source(reviewed, entry)
+
+
 def build_catalog_apps() -> list[dict]:
     catalog = json.loads((ROOT / "catalog.json").read_text())
+    submitted = submitted_apps()
+    # An app from the official collection that went through the xdcget import and review has its own
+    # catalog/<id>.json now; it replaces the hand-picked entry, which only keeps its editorial flags.
+    by_id = {s["id"]: s for s in submitted}
+    picked = []
+    for item in catalog["apps"]:
+        xid = (item.get("xdcget") or "").lower()
+        reviewed = by_id.get(xid) if xid else None
+        if reviewed is None:
+            picked.append(item)
+            continue
+        try:
+            entry = official_apps().get(item["xdcget"])
+        except Exception as e:
+            print(f"  {xid}: official collection unavailable ({e})", file=sys.stderr)
+            entry = None
+        if not replaces_pick(reviewed, entry):
+            # never let an unrelated submission silently take over an official listing
+            print(f"  skip catalog/{xid}.json: it collides with the hand-picked official app {item['xdcget']} "
+                  "but isn't its xdcget import (\"imported\": \"xdcget\" and the same source)", file=sys.stderr)
+            submitted.remove(reviewed)
+            picked.append(item)
+            continue
+        for k in ("featured", "edition"):
+            if k in item and k not in reviewed:
+                reviewed[k] = item[k]
     apps = []
-    for item in catalog["apps"] + submitted_apps():
+    for item in picked + submitted:
         if item.get("upload"):
             try:
                 apps.append(build_upload_app(item))
