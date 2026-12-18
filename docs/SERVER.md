@@ -1,6 +1,6 @@
 # The service (`server/`)
 
-> Status: first version. It runs login (Delta Chat, Fediverse) and the review UI; ratings and reviews come next (issue #24).
+> Status: first version. It runs login (Delta Chat, Fediverse), star ratings and the review UI; written reviews come next (issue #24).
 
 One binary (Rust) with an SQLite file. Everything people *read* in the store stays static, so if the
 service is down, browsing still works. The domain isn't decided yet, so nothing in the code assumes one:
@@ -29,6 +29,10 @@ GITHUB_WEBHOOK_SECRET=... XDCSTORE_DATA=/var/lib/xdcstore \
 | `XDCSTORE_MODERATORS` | | the same for the moderator role |
 | `XDCSTORE_DELTACHAT_URL` | | base URL of a deltachat-loginbot; with `_CLIENT_ID` and `_CLIENT_SECRET` turns on Delta Chat login |
 | `XDCSTORE_FEDIVERSE` | on | `0` turns Fediverse login off |
+| `XDCSTORE_EXPORT_DIR` | `<data>/public` | where the static JSON (rating averages) is written |
+| `XDCSTORE_EXPORT_SECS` | `300` | how often to write it, when something changed |
+| `XDCSTORE_EXPORT_HOOK` | | shell command run in the export folder after each export, e.g. an rsync or CDN upload; retried next round if it fails |
+| `XDCSTORE_APPS` | `<first store origin>/apps.json` | the store's `apps.json` (URL or file path); only apps listed there can be rated. Unset with no store origin: any app id |
 | `XDCSTORE_INSECURE_FEDIVERSE` | | tests only: Fediverse login over plain http to local mock servers |
 | `XDCSTORE_FORGE` | `github` | which forge adapter: `github` or `local` |
 | `XDCSTORE_MONACO_DIR` | | serve the code editor from here (`monaco-editor/min`) instead of jsDelivr |
@@ -50,8 +54,8 @@ and commits are written to `/tmp/forge/actions.jsonl` instead, committed files t
 ones to `main/`.
 
 Rate limits (in memory only, nothing is stored): starting a sign-in, 20 per client and 2000 overall per
-15 minutes; registering the app on a Fediverse server we haven't seen, 100 per hour; uploads, 5 per
-client per hour and 50 overall per day.
+15 minutes; registering the app on a Fediverse server we haven't seen, 5 per client, 3 per domain and 500
+overall per hour; uploads, 5 per client per hour and 50 overall per day.
 
 ## Login and roles
 
@@ -94,6 +98,31 @@ afterwards (`next`) must be a plain path on this service. Answers from Fediverse
 256 kB, and new servers get an app registered at most 5 per client, 3 per domain and 500 overall per hour.
 
 The store shows sign-in when its `<meta name="xdcstore-service">` names this service.
+
+## Ratings and the static export
+
+One star rating (1 to 5) per account per app of the store's `apps.json` (reloaded every 10 minutes);
+rating again replaces it. Each vote also keeps what was known about the account when it voted: its
+server, and when it was made and its post count as of its latest sign-in (they are read at sign-in, not
+at each vote). No IP addresses.
+Every vote counts the same for now; weighting and caps per server come later and only change
+`Db::summaries`. Moderators can read the raw votes at `GET /api/moderation/votes`.
+
+The store never asks the service for averages. Every few minutes, when something changed, the service
+writes `ratings.json` into the export folder (`generated_at` only changes when the numbers do):
+
+```json
+{ "generated_at": 1797600000, "apps": { "md-docs": { "count": 2, "average": 3.0, "histogram": [0, 1, 0, 1, 0] } } }
+```
+
+Put that folder on the CDN (with `XDCSTORE_EXPORT_HOOK`), or let the CDN fetch it from `/public/` on the
+service (served with `Access-Control-Allow-Origin: *`). The store reads it from
+`<meta name="xdcstore-public">`, or from `<service>/public` when that meta tag is empty. If the service
+is down, the store still shows the last averages; only rating stops working.
+
+API for the store (bearer token): `GET /api/ratings/mine`, `PUT /api/ratings/{app}` with
+`{"stars": 1..5}` (404 for an app that isn't in the store), `DELETE /api/ratings/{app}`. 200 rating
+changes (including removals) per person per hour.
 
 ## Forges are adapters
 

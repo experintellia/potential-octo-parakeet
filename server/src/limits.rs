@@ -16,7 +16,7 @@ use std::time::{Duration, Instant};
 type Events<K> = (HashMap<K, Vec<Instant>>, Vec<Instant>);
 
 /// At most `per_client` events per client and `total` events overall in any `window`. A client is an
-/// IP address unless said otherwise (e.g. a domain).
+/// IP address unless said otherwise (e.g. a domain, or a user id).
 pub struct Limiter<K = IpAddr> {
     per_client: usize,
     total: usize,
@@ -122,5 +122,13 @@ mod tests {
         assert!(l.take(Some("evil.example".into())));
         assert!(!l.allowed(Some(&"evil.example".to_string())));
         assert!(l.allowed(Some(&"social.example".to_string())));
+    }
+
+    #[test]
+    fn per_user() {
+        let l: Limiter<i64> = Limiter::new(2, usize::MAX, Duration::from_secs(60));
+        assert!(l.take(Some(1)) && l.take(Some(1)));
+        assert!(!l.take(Some(1)));
+        assert!(l.take(Some(2)));
     }
 }

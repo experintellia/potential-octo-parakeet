@@ -273,7 +273,7 @@ function tile(app, rank) {
     onkeydown: (e) => { if (e.key === "Enter") openDetail(app.id); } },
     icon(app, 64),
     rank ? el("span", { class: "rank" }, String(rank)) : null,
-    el("div", { class: "tile-text" }, el("b", {}, app.name), el("span", {}, subtitleOf(app))),
+    el("div", { class: "tile-text" }, el("b", {}, app.name), el("span", {}, subtitleOf(app)), tileRating(app)),
     el("div", { class: "get-wrap" }, getButton(app),
       el("span", { class: "get-note" }, app.editions ? `${app.editions.length} editions` : formatSize(app.size))),
   );
@@ -348,6 +348,7 @@ function editionPicker(app) {
 }
 function detailView(app) {
   const stats = el("div", { class: "d-stats" },
+    ratingStat(app),
     el("div", {}, catLink(app.category, el("small", {}, "Category"), catIcon(app.category, 28), el("span", {}, CATEGORY_LABEL[app.category] || capitalize(app.category)))),
     el("div", {}, el("small", {}, "Size"), el("b", {}, formatSize(app.size))),
     el("div", {}, el("small", {}, "Version"), el("b", {}, app.version || "–"), el("span", {}, app.released || "")),
@@ -393,6 +394,7 @@ function detailView(app) {
     shots,
     el("section", { class: "d-section" }, el("p", { class: "d-desc" }, capitalize(app.description)), tags),
     features,
+    ratingSection(app),
     info.children.length ? el("section", { class: "d-section" }, el("h3", {}, "Information"), info) : null,
     app.author && developers[app.author] && developers[app.author].donate
       ? el("section", { class: "d-section support" },
@@ -530,7 +532,17 @@ function updateCatBar() {
 }
 window.addEventListener("scroll", updateCatBar, { passive: true });
 
+function renderMyRatings() {
+  const rated = Object.entries(myRatings).map(([id, n]) => [findApp(id), n]).filter(([a]) => a);
+  $("#p-ratings").hidden = !rated.length;
+  $("#p-ratings-list").replaceChildren(...rated.map(([a, n]) => {
+    const t = tile(a);
+    t.querySelector(".tile-text").append(el("span", { class: "my-stars", "aria-label": `You gave ${n} stars` }, "★".repeat(n), el("i", {}, "★".repeat(5 - n))));
+    return t;
+  }));
+}
 function renderProfile() {
+  renderMyRatings();
   // favourites saved before an app got editions point at an edition id
   const favs = [...new Set(getFavs().map((id) => allApps.find((a) => a.id === id || (a.editions && a.editions.some((e) => e.id === id)))))].filter(Boolean);
   $("#fav-list").replaceChildren(...(favs.length ? favs.map((a) => tile(a))
@@ -650,6 +662,8 @@ $("#d-get-mini").addEventListener("click", (e) => {
 $("#detail-back").addEventListener("click", back);
 for (const b of document.querySelectorAll("[data-close]")) b.addEventListener("click", back);
 
+let appsLoadedResolve;
+const appsLoaded = new Promise((r) => { appsLoadedResolve = r; });
 async function loadApps() {
   try {
     const res = await fetch("apps.json", { cache: "no-cache" });
@@ -667,6 +681,8 @@ async function loadApps() {
   } catch (e) {
     $("#chart").replaceChildren(el("li", { class: "empty" }, "Could not load apps."));
     note(`apps.json: ${e}`);
+  } finally {
+    appsLoadedResolve(); // the account still loads without the app list
   }
 }
 
@@ -870,6 +886,7 @@ function renderAccount() {
   $("#p-signin-dc").disabled = !on;
   $("#p-signin-fedi").disabled = !on;
   $("#p-signin-soon").hidden = on;
+  $("#p-soon-ratings").hidden = on;
   card.classList.toggle("signed-in", !!me);
   const avatar = card.querySelector(".signin-avatar");
   const text = card.querySelector(".signin-text");
@@ -905,6 +922,7 @@ async function loadMe() {
   try {
     me = await svc("/api/me");
     renderAccount();
+    await appsLoaded;
     accountChanged();
   } catch (e) { note(`account: ${e.message}`); }
 }
@@ -912,6 +930,105 @@ async function loadMe() {
 const accountHooks = [];
 function accountChanged() { for (const f of accountHooks) f(); }
 if (loginError) setTimeout(() => openSignIn(), 0);
+
+// ---------- ratings: averages from the static export, your own rating through the service ----------
+// Reading needs no service at all: the averages are a JSON file (ratings.json) the service exports.
+const PUBLIC = (document.querySelector('meta[name="xdcstore-public"]')?.content || (SERVICE ? `${SERVICE}/public` : "")).replace(/\/+$/, "");
+let ratings = {};   // app id -> { count, average, histogram }
+let myRatings = {}; // app id -> stars, once signed in
+let justRated = null;
+function starRow(value, label) {
+  const pct = Math.max(0, Math.min(100, (value / 5) * 100));
+  return el("span", { class: "stars", role: "img", "aria-label": label || `${value} out of 5 stars` },
+    el("span", { class: "s-bg", "aria-hidden": "true" }, "★★★★★"),
+    el("span", { class: "s-fg", "aria-hidden": "true", style: `width:${pct}%` }, "★★★★★"));
+}
+const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+function tileRating(app) {
+  const r = ratings[app.id];
+  return r && r.count ? el("span", { class: "tile-rating" }, el("i", { "aria-hidden": "true" }, "★"), ` ${r.average.toFixed(1)}`, el("small", {}, ` (${r.count})`)) : null;
+}
+function ratingStat(app) {
+  if (!PUBLIC) return null;
+  const r = ratings[app.id];
+  const go = () => document.getElementById("ratings")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  return el("div", {}, el("button", { class: "stat-link", onclick: go, "aria-label": "Show ratings" },
+    el("small", {}, r && r.count ? plural(r.count, "rating") : "Ratings"),
+    el("b", {}, r && r.count ? r.average.toFixed(1) : "–"),
+    r && r.count ? starRow(r.average) : el("span", {}, "None yet")));
+}
+function ratingSection(app) {
+  if (!PUBLIC) return null;
+  const r = ratings[app.id];
+  const mine = myRatings[app.id] || 0;
+  const summary = r && r.count
+    ? el("div", { class: "r-sum" },
+      el("div", { class: "r-avg" }, el("b", {}, r.average.toFixed(1)), el("span", {}, "out of 5")),
+      el("div", { class: "r-bars", "aria-hidden": "true" }, ...[5, 4, 3, 2, 1].map((n) =>
+        el("div", { class: "r-bar" }, el("span", { class: "r-n" }, "★".repeat(n)),
+          el("span", { class: "r-track" }, el("span", { style: `width:${r.count ? (r.histogram[n - 1] / r.count) * 100 : 0}%` }))))),
+      el("p", { class: "r-count" }, plural(r.count, "rating")))
+    : el("p", { class: "muted r-none" }, "No ratings yet.");
+  const buttons = el("div", { class: "r-stars", role: "group", "aria-label": `Rate ${app.name}` },
+    ...[1, 2, 3, 4, 5].map((n) => el("button", { class: n <= mine ? "on" : "", "aria-label": plural(n, "star"),
+      "aria-pressed": String(n === mine), onclick: () => rateApp(app, n) }, "★")));
+  const rate = el("div", { class: "r-rate" },
+    el("span", { class: "r-label" }, mine ? "Your rating" : "Tap to rate"), buttons,
+    mine ? el("button", { class: "linklike r-remove", onclick: () => rateApp(app, 0) }, "Remove") : null);
+  const thanks = justRated === app.id
+    ? el("p", { class: "r-thanks", role: "status" }, "Thanks! The average above updates within a few minutes.",
+      me && me.instance && me.instance !== "deltachat"
+        ? el("a", { class: "r-share", href: `https://${me.instance}/share?text=${encodeURIComponent(
+          `I gave ${app.name} ${"★".repeat(mine)} in the xdc store: ${location.origin}${location.pathname}#app/${app.id}`)}`, target: "_blank", rel: "noopener" },
+        `Share on ${me.instance}`) : null)
+    : null;
+  return el("section", { class: "d-section ratings", id: "ratings" },
+    el("h3", {}, "Ratings & Reviews"), summary, rate, thanks);
+}
+async function rateApp(app, stars) {
+  if (!me) {
+    try { sessionStorage.setItem("xs_pending_rating", JSON.stringify({ app: app.id, stars })); } catch {}
+    return openSignIn(`Sign in to rate ${app.name}. No password and no email.`);
+  }
+  try {
+    if (stars) await svc(`/api/ratings/${encodeURIComponent(app.id)}`, { method: "PUT", body: { stars } });
+    else await svc(`/api/ratings/${encodeURIComponent(app.id)}`, { method: "DELETE" });
+    if (stars) myRatings[app.id] = stars; else delete myRatings[app.id];
+    justRated = stars ? app.id : null;
+  } catch (e) {
+    if (e.status === 401) return openSignIn(`Sign in again to rate ${app.name}.`);
+    note(`rating: ${e.message}`);
+  }
+  refreshRatings();
+}
+function refreshRatings() {
+  if (!allApps.length) return;
+  renderHome();
+  renderCategories();
+  renderProfile();
+  if (nav.sheet === "detail" && findApp(nav.app)) renderDetail(findApp(nav.app));
+}
+async function loadRatings() {
+  if (!PUBLIC) return;
+  try {
+    const data = await (await fetch(`${PUBLIC}/ratings.json`, { cache: "no-cache" })).json();
+    ratings = data.apps || {};
+    refreshRatings();
+  } catch (e) { note(`ratings.json: ${e}`); }
+}
+accountHooks.push(async () => {
+  try {
+    myRatings = await svc("/api/ratings/mine");
+    // a star tapped before signing in
+    const pending = JSON.parse(sessionStorage.getItem("xs_pending_rating") || "null");
+    sessionStorage.removeItem("xs_pending_rating");
+    const app = pending && findApp(pending.app);
+    if (app) await rateApp(app, pending.stars);
+    else refreshRatings();
+  } catch (e) { note(`my ratings: ${e.message}`); }
+});
+loadRatings();
+
 loadMe();
 
 // iOS (and Android Chrome) draw the keyboard over the page without shrinking it, so the fixed dock

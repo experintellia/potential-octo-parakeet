@@ -16,6 +16,8 @@
   <link rel="stylesheet" href="style.css">
   <!-- the service (server/) for signing in, rating and reviewing; empty = those stay off -->
   <meta name="xdcstore-service" content="">
+  <!-- where the service's static export (ratings.json) is served; empty = <service>/public -->
+  <meta name="xdcstore-public" content="">
 </head>
 <body>
   <div id="home">
@@ -89,6 +91,11 @@
         <ul class="menu links" id="p-staff-list"></ul>
       </section>
 
+      <section class="block" id="p-ratings" hidden>
+        <div class="block-head"><h2>Your ratings</h2></div>
+        <ol id="p-ratings-list" class="chart plain"></ol>
+      </section>
+
       <section class="block">
         <div class="block-head"><h2>Favourites</h2><span class="sub">Saved on this device</span></div>
         <ol id="fav-list" class="chart plain"></ol>
@@ -97,7 +104,7 @@
       <section class="block">
         <div class="block-head"><h2>Coming soon</h2></div>
         <ul class="menu">
-          <li><span class="mi">★</span><span><b>Your ratings</b><span class="muted">Rate apps you've used.</span></span><span class="soon">Soon</span></li>
+          <li id="p-soon-ratings"><span class="mi">★</span><span><b>Your ratings</b><span class="muted">Rate apps you've used.</span></span><span class="soon">Soon</span></li>
           <li><span class="mi">💬</span><span><b>Your reviews</b><span class="muted">Write reviews, see replies and moderation status.</span></span><span class="soon">Soon</span></li>
           <li><span class="mi">☰</span><span><b>Your lists</b><span class="muted">Collections you can share, synced across devices.</span></span><span class="soon">Soon</span></li>
         </ul>

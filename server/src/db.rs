@@ -128,6 +128,21 @@ CREATE TABLE IF NOT EXISTS decisions (
   created_at INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS decisions_pr ON decisions(pr);
+-- One star rating per account per app. Next to the stars it keeps what was known about the account when
+-- it voted (its server, and its age and post count as of its latest sign-in), so spam can be weighed
+-- later. No IP addresses.
+CREATE TABLE IF NOT EXISTS ratings (
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  app_id TEXT NOT NULL,
+  stars INTEGER NOT NULL CHECK (stars BETWEEN 1 AND 5),
+  instance TEXT NOT NULL,
+  account_created_at INTEGER,
+  post_count INTEGER,
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL,
+  PRIMARY KEY (user_id, app_id)
+);
+CREATE INDEX IF NOT EXISTS ratings_app ON ratings(app_id);
 ";
 
 fn kind_str(k: SessionKind) -> &'static str {
@@ -394,6 +409,121 @@ impl Db {
     }
 }
 
+/// One app's ratings, as the store shows them.
+#[derive(Serialize, Default, Clone, PartialEq, Debug)]
+pub struct Summary {
+    pub count: i64,
+    /// Rounded to one decimal.
+    pub average: f64,
+    /// How many gave 1, 2, 3, 4 and 5 stars.
+    pub histogram: [i64; 5],
+}
+
+/// One vote with what was known about the account, for moderators (spam handling).
+#[derive(Serialize)]
+pub struct Vote {
+    pub app_id: String,
+    pub stars: i64,
+    pub name: String,
+    pub identity: String,
+    pub instance: String,
+    pub account_created_at: Option<i64>,
+    pub post_count: Option<i64>,
+    pub at: i64,
+}
+
+impl Db {
+    /// Rate `app` (1 to 5 stars), replacing this person's earlier rating of it.
+    pub fn rate(&self, user: &User, app: &str, stars: u8) -> Result<()> {
+        self.0.lock().unwrap().execute(
+            "INSERT INTO ratings (user_id, app_id, stars, instance, account_created_at, post_count, created_at, updated_at)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?7)
+             ON CONFLICT(user_id, app_id) DO UPDATE SET stars = excluded.stars, instance = excluded.instance,
+               account_created_at = excluded.account_created_at, post_count = excluded.post_count,
+               updated_at = excluded.updated_at",
+            params![user.id, app, stars, user.instance, user.account_created_at, user.post_count, now()],
+        )?;
+        Ok(())
+    }
+
+    /// Remove this person's rating of `app`. False if there was none.
+    pub fn unrate(&self, user_id: i64, app: &str) -> Result<bool> {
+        let n = self.0.lock().unwrap().execute(
+            "DELETE FROM ratings WHERE user_id = ?1 AND app_id = ?2",
+            params![user_id, app],
+        )?;
+        Ok(n > 0)
+    }
+
+    /// app id -> stars, for one person.
+    pub fn my_ratings(&self, user_id: i64) -> Result<Vec<(String, i64)>> {
+        let c = self.0.lock().unwrap();
+        let mut st = c.prepare(
+            "SELECT app_id, stars FROM ratings WHERE user_id = ?1 ORDER BY updated_at DESC",
+        )?;
+        let rows = st.query_map([user_id], |r| Ok((r.get(0)?, r.get(1)?)))?;
+        Ok(rows.collect::<rusqlite::Result<_>>()?)
+    }
+
+    /// Every rated app with its summary, sorted by app id. Every vote counts the same for now; weighting
+    /// (account age, caps per server) comes later and only changes this function.
+    pub fn summaries(&self) -> Result<Vec<(String, Summary)>> {
+        let c = self.0.lock().unwrap();
+        let mut st = c.prepare(
+            "SELECT app_id, stars, COUNT(*) FROM ratings GROUP BY app_id, stars ORDER BY app_id",
+        )?;
+        let rows = st.query_map([], |r| {
+            Ok((
+                r.get::<_, String>(0)?,
+                r.get::<_, i64>(1)?,
+                r.get::<_, i64>(2)?,
+            ))
+        })?;
+        let mut out: Vec<(String, Summary)> = Vec::new();
+        for row in rows {
+            let (app, stars, n) = row?;
+            if out.last().is_none_or(|(a, _)| *a != app) {
+                out.push((app, Summary::default()));
+            }
+            let s = &mut out.last_mut().unwrap().1;
+            s.histogram[(stars - 1) as usize] = n;
+        }
+        for (_, s) in &mut out {
+            s.count = s.histogram.iter().sum();
+            let total: i64 = s
+                .histogram
+                .iter()
+                .enumerate()
+                .map(|(i, n)| (i as i64 + 1) * n)
+                .sum();
+            s.average = (total as f64 / s.count as f64 * 10.0).round() / 10.0;
+        }
+        Ok(out)
+    }
+
+    /// The newest votes, for moderators.
+    pub fn recent_votes(&self, limit: i64) -> Result<Vec<Vote>> {
+        let c = self.0.lock().unwrap();
+        let mut st = c.prepare(
+            "SELECT r.app_id, r.stars, u.name, u.identity, r.instance, r.account_created_at, r.post_count, r.updated_at
+             FROM ratings r JOIN users u ON u.id = r.user_id ORDER BY r.updated_at DESC LIMIT ?1",
+        )?;
+        let rows = st.query_map([limit], |r| {
+            Ok(Vote {
+                app_id: r.get(0)?,
+                stars: r.get(1)?,
+                name: r.get(2)?,
+                identity: r.get(3)?,
+                instance: r.get(4)?,
+                account_created_at: r.get(5)?,
+                post_count: r.get(6)?,
+                at: r.get(7)?,
+            })
+        })?;
+        Ok(rows.collect::<rusqlite::Result<_>>()?)
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -502,6 +632,48 @@ mod tests {
             db.session_user("store", SessionKind::Store)
                 .unwrap()
                 .is_some()
+        );
+    }
+
+    #[test]
+    fn one_rating_per_account_per_app() {
+        let db = Db::memory().unwrap();
+        let p = |id: &'static str| Profile {
+            identity: id,
+            name: id,
+            instance: "fediverse.example",
+            account_created_at: Some(1),
+            post_count: Some(2),
+        };
+        let a = db.login_user(&p("a"), Role::User).unwrap();
+        let b = db.login_user(&p("b"), Role::User).unwrap();
+        db.rate(&a, "md-docs", 5).unwrap();
+        db.rate(&a, "md-docs", 4).unwrap(); // replaces
+        db.rate(&b, "md-docs", 1).unwrap();
+        db.rate(&b, "halvsies", 3).unwrap();
+        let s = db.summaries().unwrap();
+        assert_eq!(s[0].0, "halvsies");
+        assert_eq!(
+            s[1],
+            (
+                "md-docs".into(),
+                Summary {
+                    count: 2,
+                    average: 2.5,
+                    histogram: [1, 0, 0, 1, 0]
+                }
+            )
+        );
+        assert!(db.unrate(b.id, "md-docs").unwrap());
+        assert!(
+            !db.unrate(b.id, "md-docs").unwrap(),
+            "nothing left to remove"
+        );
+        assert_eq!(db.summaries().unwrap()[1].1.count, 1);
+        let v = db.recent_votes(10).unwrap();
+        assert_eq!(
+            (v[0].instance.as_str(), v[0].post_count),
+            ("fediverse.example", Some(2))
         );
     }
 

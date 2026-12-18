@@ -6,11 +6,14 @@
 
 pub mod auth;
 pub mod bundles;
+pub mod catalog;
 pub mod config;
 pub mod db;
+pub mod export;
 pub mod forge;
 pub mod limits;
 pub mod login;
+pub mod ratings;
 pub mod review;
 pub mod sandbox;
 pub mod submit;
@@ -33,17 +36,27 @@ pub struct AppState {
     pub limits: Limits,
     /// Logins in progress on another server (see login/mod.rs).
     pub logins: login::PendingLogins,
+    /// The static JSON files (see export.rs).
+    pub export: export::Export,
+    /// The store's app ids (see catalog.rs).
+    pub catalog: catalog::Catalog,
 }
 
 impl AppState {
     pub fn new(cfg: config::Config, db: db::Db, forge: Arc<dyn forge::Forge>) -> Self {
         Self {
-            cfg,
             db,
             forge,
             caps: Default::default(),
             limits: Default::default(),
             logins: Default::default(),
+            export: export::Export::new(
+                cfg.export_dir.clone(),
+                std::time::Duration::from_secs(cfg.export_secs),
+                cfg.export_hook.clone(),
+            ),
+            catalog: catalog::Catalog::new(cfg.apps_source.clone()),
+            cfg,
         }
     }
 }
@@ -56,6 +69,8 @@ pub struct Limits {
     /// 500 overall, and 3 per domain (so wildcard DNS under one domain can't use up the overall limit).
     pub fedi_apps: limits::Limiter,
     pub fedi_app_domains: limits::Limiter<String>,
+    /// Rating changes: 200 per person (by user id, no addresses) per hour.
+    pub ratings: limits::Limiter<i64>,
     /// Anonymous app uploads: 5 per client per hour, 50 overall per day.
     pub submit_client: limits::Limiter,
     pub submit_total: limits::Limiter,
@@ -68,6 +83,7 @@ impl Default for Limits {
             login_starts: limits::Limiter::new(20, 2000, Duration::from_secs(15 * 60)),
             fedi_apps: limits::Limiter::new(5, 500, Duration::from_secs(3600)),
             fedi_app_domains: limits::Limiter::new(3, usize::MAX, Duration::from_secs(3600)),
+            ratings: limits::Limiter::new(200, usize::MAX, Duration::from_secs(3600)),
             submit_client: limits::Limiter::new(5, usize::MAX, Duration::from_secs(3600)),
             submit_total: limits::Limiter::new(usize::MAX, 50, Duration::from_secs(24 * 3600)),
         }
@@ -122,6 +138,8 @@ pub fn router(state: Arc<AppState>) -> Router {
             post(review::request_changes),
         )
         .route("/webhook", post(review::webhook))
+        .route("/public/{*path}", get(export::serve))
+        .route("/api/moderation/votes", get(ratings::votes))
         .route(
             "/api/submit",
             post(submit::submit)
@@ -143,6 +161,13 @@ fn store_api(state: Arc<AppState>) -> Router<Arc<AppState>> {
     Router::new()
         .route("/api/me", get(auth::me).options(|| async {}))
         .route("/api/logout", post(auth::store_logout).options(|| async {}))
+        .route("/api/ratings/mine", get(ratings::mine).options(|| async {}))
+        .route(
+            "/api/ratings/{app}",
+            axum::routing::put(ratings::put)
+                .delete(ratings::delete)
+                .options(|| async {}),
+        )
         .layer(axum::middleware::from_fn_with_state(
             state,
             auth::store_cors,
