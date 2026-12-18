@@ -324,6 +324,8 @@ test.describe("Privacy and submissions", () => {
   test("deep links open the sheets", async ({ page }) => {
     await open(page, "#privacy");
     await expect(page.locator("#privacy")).toBeVisible();
+    await open(page, "#submit");
+    await expect(page.locator("#submit")).toBeVisible();
   });
 });
 
