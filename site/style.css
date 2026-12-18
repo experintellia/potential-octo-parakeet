@@ -128,9 +128,18 @@ a.get.small { min-width: 64px; padding: 4px 14px; font-size: 13px; }
 @media (prefers-reduced-motion: reduce) { .sheet { animation: none; } }
 .sheet-bar { position: absolute; top: 0; left: 0; right: 0; z-index: 2; box-sizing: border-box; height: var(--bar-h);
   touch-action: none; /* a bar is not something to drag */ display: flex; justify-content: space-between; align-items: center;
-  padding: calc(env(safe-area-inset-top) + 8px) 12px 8px; background: color-mix(in srgb, var(--bg) 82%, transparent);
-  backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); }
-.back { border: 0; background: none; color: var(--accent); font-size: 17px; cursor: pointer; padding: 6px 8px; }
+  padding: calc(env(safe-area-inset-top) + 4px) 12px 4px; isolation: isolate; }
+/* Liquid Glass style (iOS 26): the bar itself has no background. Its controls float as glass
+   buttons, and a soft "scroll edge" fade keeps them readable over content scrolling beneath. */
+.sheet-bar::before, .page-bar::before { content: ""; position: absolute; z-index: -1; inset: 0 0 -18px 0; pointer-events: none;
+  background: linear-gradient(var(--bg) 0, color-mix(in srgb, var(--bg) 75%, transparent) 60%, transparent);
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  -webkit-mask-image: linear-gradient(#000 55%, transparent); mask-image: linear-gradient(#000 55%, transparent); }
+.back { width: 44px; height: 44px; border-radius: 50%; padding: 0; display: grid; place-items: center;
+  color: var(--fg); cursor: pointer; flex: none; }
+.back svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.4;
+  stroke-linecap: round; stroke-linejoin: round; margin-left: -2px; }
+.back:active { transform: scale(.94); }
 #d-get-mini { visibility: hidden; }
 #d-get-mini.show { visibility: visible; }
 .sheet-body { padding-bottom: calc(env(safe-area-inset-bottom) + 40px); }
@@ -258,7 +267,18 @@ body { padding-bottom: calc(env(safe-area-inset-bottom) + 96px); }
 .cat-badge svg { width: 60%; height: 60%; fill: currentColor; }
 .with-icon { display: flex; align-items: center; gap: 10px; }
 .d-stats .cat-badge { display: grid; color: #fff; margin: 0; }
-#cat-back { padding-left: 0; }
+/* bar on category pages, same height and look as the sheet bars */
+.page-bar { position: fixed; top: 0; left: 0; right: 0; z-index: 4; box-sizing: border-box;
+  height: calc(env(safe-area-inset-top) + 52px); padding: calc(env(safe-area-inset-top) + 4px) 12px 4px;
+  display: flex; align-items: center; touch-action: none; isolation: isolate; }
+.page-bar::before { opacity: 0; transition: opacity .2s; }
+.page-bar.scrolled::before { opacity: 1; }
+.page-bar-title { position: absolute; left: 50%; transform: translateX(-50%); max-width: 56%;
+  font-size: 17px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  display: flex; align-items: center; gap: 8px; opacity: 0; transition: opacity .2s; pointer-events: none; }
+.page-bar-title .cat-badge { border-radius: 6px; flex: none; }
+.page-bar.titled .page-bar-title { opacity: 1; }
+#view-categories.in-cat .top { padding-top: calc(env(safe-area-inset-top) + 52px); }
 .top h1#cat-title { margin-top: 2px; }
 
 /* ---------- profile ---------- */
@@ -388,3 +408,21 @@ body { padding-bottom: calc(env(safe-area-inset-bottom) + 96px); }
 .notice.operator b { margin: 2px 0; }
 .notice.operator .address { white-space: pre-line; color: var(--fg); }
 .notice.operator a { display: block; margin-top: 4px; }
+
+/* real messenger icons in the "Other messengers" list */
+.menu .mi.logo { background: none; overflow: hidden; box-shadow: 0 0 0 .5px rgba(0, 0, 0, .14); } /* keeps white icons apart from white cards */
+.menu .mi.logo img { width: 100%; height: 100%; object-fit: contain; display: block; }
+
+/* the Get button in the app bar floats as glass, like the Back button */
+.sheet-bar a.get.glass { height: 44px; box-sizing: border-box; padding: 0 20px; font-size: 15px; display: inline-flex;
+  align-items: center; justify-content: center; border-radius: 999px; color: var(--accent);
+  background: rgba(250, 250, 252, .62); border: 1px solid rgba(255, 255, 255, .7); }
+@media (prefers-color-scheme: dark) { .sheet-bar a.get.glass { background: rgba(44, 44, 48, .58); border-color: rgba(255, 255, 255, .12); } }
+.bar-app-icon { position: absolute; left: 50%; top: calc(env(safe-area-inset-top) + 11px); transform: translateX(-50%) scale(.85); opacity: 0;
+  transition: opacity .2s, transform .2s; pointer-events: none; line-height: 0; }
+.bar-app-icon.show { opacity: 1; transform: translateX(-50%); }
+@media (prefers-reduced-motion: reduce) { .bar-app-icon { transition: none; } }
+
+/* keyboard open: the dock rides on top of the keyboard (see fitDockToKeyboard in app.js) */
+.keyboard .dock { bottom: calc(var(--kb) + 10px); }
+.keyboard body { padding-bottom: calc(var(--kb) + 96px); }

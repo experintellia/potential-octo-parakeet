@@ -115,6 +115,31 @@ test.describe("Scrolling", () => {
   });
 });
 
+test("app page bar shows the app icon and a small Get once scrolled", async ({ page }) => {
+  await open(page, "#app/md-docs");
+  await expect(page.locator("#d-bar-icon")).not.toHaveClass(/show/);
+  await page.locator("#detail .sheet-scroll").evaluate((e) => (e.scrollTop = 300));
+  await expect(page.locator("#d-bar-icon")).toHaveClass(/show/);
+  await expect(page.locator("#d-bar-icon img")).toHaveCount(1);
+  await expect(page.locator("#d-get-mini")).toBeVisible();
+});
+
+test("category pages keep Back in a bar and move the title into it when scrolling", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 360 }); // the fixture category is short
+  await open(page, "#category/game");
+  const bar = page.locator("#cat-bar");
+  await expect(bar).toBeVisible();
+  await expect(bar).not.toHaveClass(/titled/);
+  await page.evaluate(() => window.scrollTo(0, 200));
+  await expect(bar).toHaveClass(/scrolled/);
+  await expect(bar).toHaveClass(/titled/);
+  await expect(page.locator("#cat-bar-title")).toHaveText("Games");
+  expect((await bar.boundingBox()).y).toBe(0);
+  await page.click("#cat-back");
+  await expect(page.locator("#cat-grid")).toBeVisible();
+  await expect(bar).toBeHidden();
+});
+
 test.describe("Escape", () => {
   test("closes an app every time, also after opening several", async ({ page }) => {
     await open(page);
@@ -300,4 +325,24 @@ test.describe("Privacy and submissions", () => {
     await open(page, "#privacy");
     await expect(page.locator("#privacy")).toBeVisible();
   });
+});
+
+test("search field stays above the on-screen keyboard", async ({ page }) => {
+  // fake a keyboard covering the bottom 300 px of the screen via the visual viewport
+  await page.addInitScript(() => {
+    const vv = new EventTarget();
+    let h = window.innerHeight;
+    Object.defineProperties(vv, { height: { get: () => h }, width: { get: () => window.innerWidth }, offsetTop: { get: () => 0 } });
+    Object.defineProperty(window, "visualViewport", { value: vv });
+    window.__keyboard = (px) => { h = window.innerHeight - px; vv.dispatchEvent(new Event("resize")); };
+  });
+  await open(page);
+  await page.click("#search-open");
+  await page.evaluate(() => window.__keyboard(300));
+  const vh = await page.evaluate(() => window.innerHeight);
+  const box = await page.locator("#dock").boundingBox();
+  expect(box.y + box.height).toBeLessThanOrEqual(vh - 300);
+  await page.evaluate(() => window.__keyboard(0));
+  const after = await page.locator("#dock").boundingBox();
+  expect(after.y + after.height).toBeGreaterThan(vh - 100);
 });
