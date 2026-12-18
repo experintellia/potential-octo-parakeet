@@ -65,7 +65,8 @@ test.describe("ratings", () => {
     await expect(page.locator(".d-stats .stat-link b")).toHaveText("3.0");
     await page.click("#detail-back");
     await page.click(".tabbar [data-tab=profile]");
-    await expect(page.locator("#p-ratings")).toBeVisible();
+    await expect(page.locator("#p-ratings-sum")).toHaveText("1 app rated");
+    await page.click("#p-ratings-row");
     await expect(page.locator("#p-ratings-list .my-stars")).toHaveAttribute("aria-label", "You gave 2 stars");
     await expect(page.locator("#p-soon-ratings")).toBeHidden();
   });

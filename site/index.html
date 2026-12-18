@@ -83,6 +83,10 @@
           <button class="get" id="p-signin-fedi" disabled>Fediverse</button>
           <span class="soon" id="p-signin-soon">Coming soon</span>
         </div>
+        <label class="show-handle" id="p-show-handle" hidden>
+          <span><b>Show my handle on my reviews</b><span class="muted">Off: your reviews show only your name. Moderators always see your handle.</span></span>
+          <input type="checkbox" role="switch">
+        </label>
         <button class="linklike signout" id="p-signout">Sign out</button>
       </section>
 
@@ -91,21 +95,23 @@
         <ul class="menu links" id="p-staff-list"></ul>
       </section>
 
-      <section class="block" id="p-ratings" hidden>
-        <div class="block-head"><h2>Your ratings</h2></div>
-        <ol id="p-ratings-list" class="chart plain"></ol>
-      </section>
-
       <section class="block">
         <div class="block-head"><h2>Favourites</h2><span class="sub">Saved on this device</span></div>
         <ol id="fav-list" class="chart plain"></ol>
+      </section>
+
+      <section class="block" id="p-mine" hidden>
+        <ul class="menu links">
+          <li id="p-ratings" hidden><button id="p-ratings-row"><span class="mi">★</span><span><b>Your ratings</b><span class="muted" id="p-ratings-sum"></span></span><span class="chev">›</span></button></li>
+          <li id="p-reviews" hidden><button id="p-reviews-row"><span class="mi">💬</span><span><b>Your reviews</b><span class="muted" id="p-reviews-sum"></span></span><span class="chev">›</span></button></li>
+        </ul>
       </section>
 
       <section class="block">
         <div class="block-head"><h2>Coming soon</h2></div>
         <ul class="menu">
           <li id="p-soon-ratings"><span class="mi">★</span><span><b>Your ratings</b><span class="muted">Rate apps you've used.</span></span><span class="soon">Soon</span></li>
-          <li><span class="mi">💬</span><span><b>Your reviews</b><span class="muted">Write reviews, see replies and moderation status.</span></span><span class="soon">Soon</span></li>
+          <li id="p-soon-reviews"><span class="mi">💬</span><span><b>Your reviews</b><span class="muted">Write reviews, see replies and moderation status.</span></span><span class="soon">Soon</span></li>
           <li><span class="mi">☰</span><span><b>Your lists</b><span class="muted">Collections you can share, synced across devices.</span></span><span class="soon">Soon</span></li>
         </ul>
       </section>
@@ -202,6 +208,24 @@
     </div>
   </div>
 
+  <div id="myratings" class="sheet" role="dialog" aria-modal="true" aria-labelledby="myratings-title" hidden>
+    <div class="sheet-bar"><button class="back" data-close aria-label="Back">‹ Back</button></div>
+    <div class="sheet-body">
+      <div style="padding: 0 var(--pad)"><h2 id="myratings-title" class="big">Your ratings</h2>
+        <p class="muted">Your stars count right away. Tap an app to change them.</p></div>
+      <ol id="p-ratings-list" class="chart plain"></ol>
+    </div>
+  </div>
+
+  <div id="myreviews" class="sheet" role="dialog" aria-modal="true" aria-labelledby="myreviews-title" hidden>
+    <div class="sheet-bar"><button class="back" data-close aria-label="Back">‹ Back</button></div>
+    <div class="sheet-body">
+      <div style="padding: 0 var(--pad)"><h2 id="myreviews-title" class="big">Your reviews</h2>
+        <p class="muted">A moderator reads each review before it's published. Tap one to see it on the app's page or change it.</p></div>
+      <ul id="p-reviews-list" class="my-reviews"></ul>
+    </div>
+  </div>
+
   <div id="webxdc" class="sheet" role="dialog" aria-modal="true" aria-labelledby="webxdc-title" hidden>
     <div class="sheet-bar"><button class="back glass" data-close aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4.5 7.5 12l7.5 7.5"/></svg></button></div>
     <div class="sheet-body pad about">
@@ -248,12 +272,31 @@
       <div class="si-keep">
         <h3>What the store keeps</h3>
         <ul>
-          <li><b>Your name and handle</b>, shown next to your reviews.</li>
+          <li><b>Your name</b>, shown next to your reviews. Your Fediverse handle only if you turn that on.</li>
           <li><b>When your account was made and how many posts it has</b>, so fake ratings are easier to spot.</li>
           <li><b>Your ratings and reviews.</b></li>
         </ul>
         <p class="fineprint">No password, no email address, no IP addresses.</p>
       </div>
+    </div>
+  </div>
+
+  <!-- Write a review -->
+  <div id="write" class="sheet" role="dialog" aria-modal="true" aria-labelledby="write-title" hidden>
+    <div class="sheet-bar"><button class="back" data-close aria-label="Back">‹ Back</button></div>
+    <div class="sheet-body pad write-sheet">
+      <div class="w-app" id="w-app"></div>
+      <h2 id="write-title" class="big">Write a review</h2>
+      <form id="w-form">
+        <div class="w-stars" role="radiogroup" aria-label="Your rating" id="w-stars"></div>
+        <label for="w-body" class="w-label">What do you like, what could be better?</label>
+        <textarea id="w-body" rows="7" maxlength="2000" required placeholder="We use it to plan our weekly shopping. Syncing between two phones works well, but …"></textarea>
+        <div class="w-foot"><span id="w-count" class="muted">0 / 2000</span></div>
+        <p class="w-note">A moderator checks every review before it shows up. Once published, it shows your name (and your Fediverse handle, if you turned that on in your profile). Please leave out personal details about yourself or others.</p>
+        <p id="w-error" class="si-error" role="alert" hidden></p>
+        <button class="si-btn primary" id="w-send">Send for review</button>
+        <button type="button" class="linklike w-delete" id="w-delete" hidden>Delete my review</button>
+      </form>
     </div>
   </div>
 

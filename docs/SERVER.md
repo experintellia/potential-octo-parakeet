@@ -1,6 +1,6 @@
 # The service (`server/`)
 
-> Status: first version. It runs login (Delta Chat, Fediverse), star ratings and the review UI; written reviews come next (issue #24).
+> Status: first version. It runs login (Delta Chat, Fediverse), star ratings, written reviews with moderation and the review UI (issue #24).
 
 One binary (Rust) with an SQLite file. Everything people *read* in the store stays static, so if the
 service is down, browsing still works. The domain isn't decided yet, so nothing in the code assumes one:
@@ -29,7 +29,7 @@ GITHUB_WEBHOOK_SECRET=... XDCSTORE_DATA=/var/lib/xdcstore \
 | `XDCSTORE_MODERATORS` | | the same for the moderator role |
 | `XDCSTORE_DELTACHAT_URL` | | base URL of a deltachat-loginbot; with `_CLIENT_ID` and `_CLIENT_SECRET` turns on Delta Chat login |
 | `XDCSTORE_FEDIVERSE` | on | `0` turns Fediverse login off |
-| `XDCSTORE_EXPORT_DIR` | `<data>/public` | where the static JSON (rating averages) is written |
+| `XDCSTORE_EXPORT_DIR` | `<data>/public` | where the static JSON (rating averages, published reviews) is written |
 | `XDCSTORE_EXPORT_SECS` | `300` | how often to write it, when something changed |
 | `XDCSTORE_EXPORT_HOOK` | | shell command run in the export folder after each export, e.g. an rsync or CDN upload; retried next round if it fails |
 | `XDCSTORE_APPS` | `<first store origin>/apps.json` | the store's `apps.json` (URL or file path); only apps listed there can be rated. Unset with no store origin: any app id |
@@ -123,6 +123,43 @@ is down, the store still shows the last averages; only rating stops working.
 API for the store (bearer token): `GET /api/ratings/mine`, `PUT /api/ratings/{app}` with
 `{"stars": 1..5}` (404 for an app that isn't in the store), `DELETE /api/ratings/{app}`. 200 rating
 changes (including removals) per person per hour.
+
+## Written reviews and moderation
+
+Someone writes a review together with their stars (`PUT /api/reviews/{app}` with `{"stars", "body"}`,
+up to 2000 characters, 20 per person per day). Nothing is public until a moderator published it; editing
+sends it back to the queue and off the store. Readers can report a published review
+(`POST /api/reviews/{id}/report`, reasons spam / abusive / off-topic / personal-data / other), which puts
+it in front of a moderator again (not your own review; reporting again after a moderator kept it doesn't
+reopen it, an edit clears its reports). Authors see the status of their reviews (`GET /api/reviews/mine`) and,
+when one wasn't published, the reason and the moderator's note.
+
+Published reviews go into the export as `reviews/<app>.json` (name, stars, text, date, helpful count),
+most helpful first, and `ratings.json` gets a `reviews` count per app so the store only fetches files
+that exist. The Fediverse handle is only exported when its owner turned on "Show my handle on my
+reviews" in the store's profile (`PUT /api/me {"show_handle": true}`, off by default); moderators always
+see it. Delta Chat accounts have no handle, only a name, and the key fingerprint is never shown.
+
+Readers can mark a published review as helpful, once each and not their own
+(`POST /api/reviews/{id}/helpful {"on": bool}`, `GET /api/helpful/mine`). Each vote is kept with who and
+when; moderators see how many helpful votes an author gave, as one more sign of a real person.
+Replies from developers are an idea for later and not built.
+
+The moderation page is `/moderate` (moderators and reviewers, cookie sign-in):
+- **Waiting**: new and edited reviews, oldest first. Each shows the stars, the app, the text and the
+  author: server, account age, post count and their earlier reviews here, with young accounts, few posts
+  and earlier rejections highlighted. Publish, or don't publish with a reason and an optional note.
+- **Reported**: published reviews with open reports. Keep published (closes the reports) or take down.
+- **Decided**: everything decided, newest first, to change a decision.
+- Decisions (`POST /api/moderation/reviews/{id}` with `{"action": "approve"|"reject"|"reopen",
+  "updated_at", "reason"?, "note"?}`) carry the review's `updated_at` as the moderator saw it and fail
+  with 409 if the author edited it since. Nobody decides on their own review (403). `reopen` is Undo:
+  it reopens the reports the moderator's last decision closed and publishes the review again, or else
+  puts it back in Waiting. `GET /api/moderation/queue?limit=0` returns just the counts.
+- **Votes**: the newest star ratings with what was known about each account, and votes per server.
+- **People** (reviewers only): give and take the moderator and reviewer roles. Nobody can change their
+  own role. A role from `XDCSTORE_REVIEWERS` / `XDCSTORE_MODERATORS` comes back at the next sign-in; the
+  answer then has `configured_role` and the page says so.
 
 ## Forges are adapters
 

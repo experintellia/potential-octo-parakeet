@@ -175,8 +175,13 @@ pub async fn store_logout(State(state): State<Arc<AppState>>, headers: HeaderMap
 }
 
 /// GET /api/me: who is signed in. The store shows the name and the handle.
-pub async fn me(SignedIn(u): SignedIn) -> axum::Json<serde_json::Value> {
+pub async fn me(
+    State(st): State<Arc<AppState>>,
+    SignedIn(u): SignedIn,
+) -> axum::Json<serde_json::Value> {
     axum::Json(json!({
+        "show_handle": st.db.show_handle(u.id).unwrap_or(false),
+        "id": u.id,
         "name": u.name,
         "handle": handle(&u.identity),
         "identity": u.identity,

@@ -46,7 +46,7 @@ jobs:
           npm ci --no-audit --no-fund
           npx playwright install --with-deps chromium
       - name: Service end to end (login with mock servers, reviewer UI on the local forge)
-        run: npx playwright test tests/review-ui.spec.mjs tests/login.spec.mjs tests/ratings.spec.mjs
+        run: npx playwright test tests/review-ui.spec.mjs tests/login.spec.mjs tests/ratings.spec.mjs tests/reviews.spec.mjs
         env:
           CI: "1"
           XDCSTORE_BIN: ${{ github.workspace }}/server/target/debug/xdcstore

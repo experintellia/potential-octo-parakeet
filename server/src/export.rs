@@ -3,10 +3,13 @@
 //!
 //! Files are written into XDCSTORE_EXPORT_DIR (default `<data>/public`) when something changed, at most
 //! every XDCSTORE_EXPORT_SECS (default 300). XDCSTORE_EXPORT_HOOK, if set, runs after each export (with
-//! `sh -c`, in the export folder), e.g. an rsync or a CDN upload; if it fails, it runs again next round. The service also serves the folder at
-//! /public/ with open CORS, for setups that put the CDN straight in front of it.
+//! `sh -c`, in the export folder), e.g. an rsync or a CDN upload; if it fails, it runs again next
+//! round. The service also serves the folder at /public/ with open CORS, for setups that put the CDN
+//! straight in front of it.
 //!
-//! - `ratings.json`: `{ "generated_at": …, "apps": { "<id>": { "count", "average", "histogram" } } }`
+//! - `ratings.json`: `{ "generated_at": …, "apps": { "<id>": { "count", "average", "histogram", "reviews" } } }`
+//! - `reviews/<id>.json`: `{ "generated_at": …, "reviews": [{ "id", "name", "handle", "stars", "body", "date" }] }`,
+//!   published reviews only, newest first, for every app that has any.
 
 use crate::AppState;
 use crate::bundles::safe_join;
@@ -62,30 +65,57 @@ pub fn write_json(dir: &FsPath, name: &str, v: &Value) -> Result<()> {
 
 /// Write every export file now. True if anything in them changed.
 pub fn export_all(st: &AppState) -> Result<bool> {
-    let apps: serde_json::Map<String, Value> = st
+    let dir = &st.export.dir;
+    let reviews = st.db.public_reviews()?;
+    let mut apps: serde_json::Map<String, Value> = st
         .db
         .summaries()?
         .into_iter()
         .map(|(id, s)| (id, json!(s)))
         .collect();
-    write_ratings(&st.export.dir, apps)
+    for (id, list) in &reviews {
+        if let Some(a) = apps.get_mut(id) {
+            a["reviews"] = json!(list.len());
+        }
+    }
+    let mut changed = write_ratings(dir, apps)?;
+    // one file per app with published reviews; files of apps that have none left go away
+    let rdir = dir.join("reviews");
+    std::fs::create_dir_all(&rdir)?;
+    let keep: std::collections::HashSet<String> =
+        reviews.iter().map(|(id, _)| format!("{id}.json")).collect();
+    for e in std::fs::read_dir(&rdir)? {
+        let name = e?.file_name().to_string_lossy().to_string();
+        if !keep.contains(&name) && std::fs::remove_file(rdir.join(name)).is_ok() {
+            changed = true;
+        }
+    }
+    for (id, list) in reviews {
+        changed |= write_if_changed(&rdir, &format!("{id}.json"), "reviews", json!(list))?;
+    }
+    Ok(changed)
 }
 
 /// Write `ratings.json` unless it already has these `apps`, so `generated_at` only moves when the
 /// numbers do (and an unchanged file isn't uploaded again). True if it was written.
 fn write_ratings(dir: &FsPath, apps: serde_json::Map<String, Value>) -> Result<bool> {
+    write_if_changed(dir, "ratings.json", "apps", Value::Object(apps))
+}
+
+/// Write `{ "generated_at": now, key: value }` to `name` unless the file already has this `value`
+/// under `key`. True if it was written.
+fn write_if_changed(dir: &FsPath, name: &str, key: &str, value: Value) -> Result<bool> {
     std::fs::create_dir_all(dir)?;
-    let apps = Value::Object(apps);
-    let old: Option<Value> = std::fs::read(dir.join("ratings.json"))
+    let old: Option<Value> = std::fs::read(dir.join(name))
         .ok()
         .and_then(|d| serde_json::from_slice(&d).ok());
-    if old.as_ref().is_some_and(|o| o["apps"] == apps) {
+    if old.as_ref().is_some_and(|o| o[key] == value) {
         return Ok(false);
     }
     write_json(
         dir,
-        "ratings.json",
-        &json!({ "generated_at": crate::db::now(), "apps": apps }),
+        name,
+        &json!({ "generated_at": crate::db::now(), key: value }),
     )?;
     Ok(true)
 }

@@ -440,6 +440,77 @@ body { padding-bottom: calc(env(safe-area-inset-bottom) + 96px); }
 .my-stars { color: var(--accent) !important; letter-spacing: 1px; font-size: 13px !important; }
 .my-stars i { font-style: normal; color: var(--line); }
 
+/* ---------- written reviews ---------- */
+.r-write { display: flex; align-items: center; gap: 8px; margin-top: 14px; border: 0; background: var(--get-bg); color: var(--get-fg);
+  border-radius: 12px; padding: 11px 14px; font: inherit; font-weight: 650; cursor: pointer; width: 100%; justify-content: center; }
+.my-review { margin-top: 14px; background: var(--surface); border-radius: 16px; padding: 12px 14px; }
+.mr-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.mr-body { margin: 6px 0 0; white-space: pre-line; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.mr-why { margin: 8px 0 0; font-size: 14px; color: #c2410c; }
+.r-edit { color: var(--accent); text-decoration: none; margin-top: 6px; font-size: 14px; }
+.st { font-size: 12px; font-weight: 700; border-radius: 999px; padding: 3px 9px; white-space: nowrap; }
+.st.pending { background: color-mix(in srgb, #d97706 18%, transparent); color: #b45309; }
+.st.approved { background: color-mix(in srgb, #16a34a 16%, transparent); color: #15803d; }
+.st.rejected { background: color-mix(in srgb, #dc2626 14%, transparent); color: #dc2626; }
+@media (prefers-color-scheme: dark) {
+  .st.pending { color: #fbbf24; } .st.approved { color: #4ade80; } .st.rejected { color: #f87171; } .mr-why { color: #fb923c; }
+}
+.rv-wrap h4 { margin: 22px 0 8px; font-size: 15px; color: var(--muted); font-weight: 600; }
+.rv-list { list-style: none; margin: 0 calc(-1 * var(--pad)); padding: 0 var(--pad) 4px; display: flex; gap: 12px; overflow-x: auto;
+  scroll-snap-type: x mandatory; scroll-padding: 0 var(--pad); scrollbar-width: none; }
+.rv { flex: 0 0 min(300px, 82%); scroll-snap-align: start; background: var(--surface); border-radius: 16px; padding: 14px 16px;
+  display: flex; flex-direction: column; gap: 6px; min-height: 170px; }
+.rv-head { display: flex; justify-content: space-between; align-items: center; }
+.rv-stars { color: var(--accent); letter-spacing: 1px; font-size: 14px; }
+.rv-stars i { font-style: normal; color: var(--line); }
+.rv-date { font-size: 13px; color: var(--muted); }
+.rv-body { margin: 0; flex: 1; font-size: 15px; white-space: pre-line; display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; }
+.rv-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px; }
+.rv-who { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rv-who span { color: var(--muted); }
+.rv-report { border: 0; background: none; color: var(--muted); font: inherit; font-size: 13px; cursor: pointer; padding: 2px 0; }
+.rv-reasons { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 13px; }
+.rv-reasons button { border: 1px solid var(--line); background: none; color: var(--fg); border-radius: 999px; padding: 4px 10px; font: inherit; cursor: pointer; }
+.rv-reported { font-size: 13px; color: var(--muted); }
+.write-sheet { max-width: 560px; margin: 0 auto; }
+.w-app { display: flex; gap: 12px; align-items: center; margin: 4px 0 14px; }
+.w-app .icon { width: 44px; height: 44px; }
+.w-app b, .w-app span { display: block; }
+.w-app span { font-size: 13px; }
+.w-stars { display: flex; gap: 4px; margin: 4px 0 18px; }
+.w-stars button { border: 0; background: none; font-size: 40px; line-height: 1; padding: 0 2px; cursor: pointer; color: transparent; -webkit-text-stroke: 1.5px var(--accent); }
+.w-stars button.on { color: var(--accent); }
+.w-label { display: block; font-weight: 600; font-size: 14px; margin: 0 2px 6px; }
+.write-sheet textarea { width: 100%; font: inherit; font-size: 16px; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--line);
+  background: var(--surface); color: var(--fg); resize: vertical; }
+.w-foot { display: flex; justify-content: flex-end; font-size: 12px; margin: 4px 2px 0; }
+.w-note { font-size: 13px; color: var(--muted); margin: 10px 2px 16px; }
+.w-delete { display: block; margin: 16px auto 0; color: #dc2626; text-decoration: none; }
+.my-reviews { list-style: none; margin: 0 var(--pad); padding: 0; background: var(--surface); border-radius: 16px; overflow: hidden; }
+.my-reviews li + li { border-top: 1px solid var(--line); }
+.my-reviews button { display: grid; grid-template-columns: 40px 1fr auto; gap: 12px; align-items: center; width: 100%; padding: 10px 14px;
+  border: 0; background: none; text-align: left; font: inherit; color: inherit; cursor: pointer; }
+.my-reviews .icon { width: 40px; height: 40px; }
+.my-reviews b, .my-reviews .muted { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.my-reviews .muted { font-size: 13px; }
+.my-reviews button > span:nth-child(2) { min-width: 0; }
+
+.show-handle { grid-column: 1 / -1; display: none; align-items: center; gap: 12px; margin-top: 10px; padding-top: 12px; border-top: 1px solid var(--line); cursor: pointer; }
+.signin.signed-in .show-handle:not([hidden]) { display: flex; }
+.show-handle > span { flex: 1; min-width: 0; }
+.show-handle b { display: block; font-size: 15px; font-weight: 600; }
+.show-handle .muted { display: block; font-size: 13px; }
+.show-handle input { appearance: none; -webkit-appearance: none; width: 51px; height: 31px; border-radius: 999px; background: var(--line);
+  position: relative; cursor: pointer; flex: 0 0 auto; transition: background .2s; margin: 0; }
+.show-handle input::after { content: ""; position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%; background: #fff;
+  box-shadow: 0 1px 3px rgba(0,0,0,.3); transition: transform .2s; }
+.show-handle input:checked { background: #34c759; }
+.show-handle input:checked::after { transform: translateX(20px); }
+.rv-helpful { align-self: flex-start; display: inline-flex; gap: 6px; align-items: center; border: 1px solid var(--line); background: none; color: var(--muted);
+  border-radius: 999px; padding: 4px 11px; font: inherit; font-size: 13px; cursor: pointer; }
+.rv-helpful.on { border-color: var(--accent); color: var(--accent); background: var(--get-bg); }
+.rv-helpful-n { font-size: 13px; color: var(--muted); }
+
 /* real messenger icons in the "Other messengers" list */
 .menu .mi.logo { background: none; overflow: hidden; box-shadow: 0 0 0 .5px rgba(0, 0, 0, .14); } /* keeps white icons apart from white cards */
 .menu .mi.logo img { width: 100%; height: 100%; object-fit: contain; display: block; }

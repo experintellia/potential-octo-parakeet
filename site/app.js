@@ -535,6 +535,8 @@ window.addEventListener("scroll", updateCatBar, { passive: true });
 function renderMyRatings() {
   const rated = Object.entries(myRatings).map(([id, n]) => [findApp(id), n]).filter(([a]) => a);
   $("#p-ratings").hidden = !rated.length;
+  $("#p-ratings-sum").textContent = `${rated.length} app${rated.length === 1 ? "" : "s"} rated`;
+  $("#p-mine").hidden = $("#p-ratings").hidden && $("#p-reviews").hidden;
   $("#p-ratings-list").replaceChildren(...rated.map(([a, n]) => {
     const t = tile(a);
     t.querySelector(".tile-text").append(el("span", { class: "my-stars", "aria-label": `You gave ${n} stars` }, "★".repeat(n), el("i", {}, "★".repeat(5 - n))));
@@ -543,6 +545,7 @@ function renderMyRatings() {
 }
 function renderProfile() {
   renderMyRatings();
+  renderMyReviews();
   // favourites saved before an app got editions point at an edition id
   const favs = [...new Set(getFavs().map((id) => allApps.find((a) => a.id === id || (a.editions && a.editions.some((e) => e.id === id)))))].filter(Boolean);
   $("#fav-list").replaceChildren(...(favs.length ? favs.map((a) => tile(a))
@@ -562,7 +565,7 @@ for (const sh of document.querySelectorAll(".sheet")) {
   sh.append(scroll);
 }
 const scrollBox = (id) => $(`#${id} .sheet-scroll`);
-const SHEET_HASH = { setup: "#setup", test: "#test", allapps: "#all", webxdc: "#webxdc", signin: "#signin" };
+const SHEET_HASH = { setup: "#setup", test: "#test", allapps: "#all", webxdc: "#webxdc", signin: "#signin", write: "#write", myratings: "#my-ratings", myreviews: "#my-reviews" };
 let nav = { tab: "discover", cat: null, sheet: null, d: 0 };
 let openSheet = null;
 function hashOf(s) {
@@ -887,6 +890,7 @@ function renderAccount() {
   $("#p-signin-fedi").disabled = !on;
   $("#p-signin-soon").hidden = on;
   $("#p-soon-ratings").hidden = on;
+  $("#p-soon-reviews").hidden = on;
   card.classList.toggle("signed-in", !!me);
   const avatar = card.querySelector(".signin-avatar");
   const text = card.querySelector(".signin-text");
@@ -898,10 +902,21 @@ function renderAccount() {
       el("span", { class: "muted" }, "With Delta Chat or your Fediverse account. No password, no email."));
     buttons.hidden = false;
     $("#p-staff").hidden = true;
+    $("#p-show-handle").hidden = true;
     return;
   }
   avatar.textContent = (me.name.trim()[0] || "?").toUpperCase();
   text.replaceChildren(el("b", {}, me.name), el("span", { class: "muted" }, me.handle || "Signed in with Delta Chat"));
+  const toggle = $("#p-show-handle");
+  toggle.hidden = !me.handle; // Delta Chat has no handle to show
+  if (me.handle) {
+    const box = toggle.querySelector("input");
+    box.checked = !!me.show_handle;
+    box.onchange = async () => {
+      try { await svc("/api/me", { method: "PUT", body: { show_handle: box.checked } }); me.show_handle = box.checked; }
+      catch (e) { box.checked = !box.checked; note(`setting: ${e.message}`); }
+    };
+  }
   buttons.hidden = true;
   const staff = me.role === "reviewer" || me.role === "moderator";
   $("#p-staff").hidden = !staff;
@@ -983,7 +998,7 @@ function ratingSection(app) {
         `Share on ${me.instance}`) : null)
     : null;
   return el("section", { class: "d-section ratings", id: "ratings" },
-    el("h3", {}, "Ratings & Reviews"), summary, rate, thanks);
+    el("h3", {}, "Ratings & Reviews"), summary, rate, thanks, myReviewRow(app), reviewList(app));
 }
 async function rateApp(app, stars) {
   if (!me) {
@@ -1028,6 +1043,158 @@ accountHooks.push(async () => {
   } catch (e) { note(`my ratings: ${e.message}`); }
 });
 loadRatings();
+
+// ---------- written reviews: published ones from the static export, your own through the service ----------
+let myReviews = {};      // app id -> { id, body, stars, status, reason, note }
+const appReviews = {};   // app id -> published reviews (loaded when the app page opens)
+const REVIEW_STATUS = { pending: "Waiting for a moderator", approved: "Published", rejected: "Not published" };
+const REJECT_TEXT = { spam: "it looked like spam or advertising", "off-topic": "it wasn't about the app", abusive: "it was abusive",
+  "personal-data": "it had personal details in it", other: "of something else" };
+function fmtDate(t) { return new Date(t * 1000).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }); }
+function myReviewRow(app) {
+  const r = myReviews[app.id];
+  if (!r) return el("button", { class: "r-write", onclick: () => openWrite(app) },
+    el("span", { "aria-hidden": "true" }, "✎"), "Write a review");
+  return el("div", { class: `my-review ${r.status}` },
+    el("div", { class: "mr-head" }, el("b", {}, "Your review"), el("span", { class: `st ${r.status}` }, REVIEW_STATUS[r.status])),
+    el("p", { class: "mr-body" }, r.body),
+    r.status === "rejected" ? el("p", { class: "mr-why" }, `A moderator didn't publish it because ${REJECT_TEXT[r.reason] || REJECT_TEXT.other}.`, r.note ? ` “${r.note}”` : "") : null,
+    el("button", { class: "linklike r-edit", onclick: () => openWrite(app) }, "Edit"));
+}
+function reviewCard(rv) {
+  const body = el("p", { class: "rv-body" }, rv.body);
+  return el("li", { class: "rv" },
+    el("div", { class: "rv-head" }, rv.stars ? el("span", { class: "rv-stars", "aria-label": plural(rv.stars, "star") }, "★".repeat(rv.stars), el("i", {}, "★".repeat(5 - rv.stars))) : null,
+      el("span", { class: "rv-date" }, fmtDate(rv.date))),
+    body,
+    el("div", { class: "rv-foot" }, el("span", { class: "rv-who" }, el("b", {}, rv.name), rv.handle ? el("span", {}, ` ${rv.handle}`) : null),
+      SERVICE && !Object.values(myReviews).some((r) => r.id === rv.id) ? el("button", { class: "rv-report", "aria-label": `Report review by ${rv.name}`, onclick: (e) => reportReview(rv, e.currentTarget) }, "Report") : null),
+    helpfulButton(rv));
+}
+// "Helpful": one per reader, sorts the reviews (the export orders by it)
+let myHelpful = new Set();
+function helpfulButton(rv) {
+  if (!SERVICE) return rv.helpful ? el("span", { class: "rv-helpful-n" }, `${plural(rv.helpful, "person", "people")} found this helpful`) : null;
+  const own = Object.values(myReviews).some((r) => r.id === rv.id);
+  const on = myHelpful.has(rv.id);
+  const n = (rv.helpful || 0) + (on && !rv._counted ? 1 : 0) - (!on && rv._counted ? 1 : 0);
+  const label = n ? `Helpful · ${n}` : "Helpful";
+  if (own) return n ? el("span", { class: "rv-helpful-n" }, `${plural(n, "person", "people")} found this helpful`) : null;
+  return el("button", { class: `rv-helpful${on ? " on" : ""}`, "aria-pressed": String(on), onclick: () => toggleHelpful(rv) },
+    el("span", { "aria-hidden": "true" }, "👍"), label);
+}
+async function toggleHelpful(rv) {
+  if (!me) return openSignIn("Sign in to mark reviews as helpful.");
+  const on = !myHelpful.has(rv.id);
+  try {
+    await svc(`/api/reviews/${rv.id}/helpful`, { method: "POST", body: { on } });
+    on ? myHelpful.add(rv.id) : myHelpful.delete(rv.id);
+    refreshRatings();
+  } catch (e) { note(`helpful: ${e.message}`); }
+}
+function reviewList(app) {
+  const list = appReviews[app.id];
+  if (!list) {
+    if (ratings[app.id]?.reviews) loadAppReviews(app);
+    return null;
+  }
+  if (!list.length) return null;
+  return el("div", { class: "rv-wrap" }, el("h4", {}, plural(list.length, "review")), el("ul", { class: "rv-list" }, ...list.map(reviewCard)));
+}
+async function loadAppReviews(app) {
+  appReviews[app.id] = [];
+  try {
+    const data = await (await fetch(`${PUBLIC}/reviews/${encodeURIComponent(app.id)}.json`, { cache: "no-cache" })).json();
+    appReviews[app.id] = (data.reviews || []).map((r) => ({ ...r, _counted: myHelpful.has(r.id) }));
+    if (nav.sheet === "detail" && findApp(nav.app)?.id === app.id) renderDetail(findApp(nav.app));
+  } catch (e) { note(`reviews: ${e}`); }
+}
+async function reportReview(rv, btn) {
+  if (!me) return openSignIn("Sign in to report a review.");
+  const reasons = [["spam", "Spam or advertising"], ["abusive", "Abusive or hateful"], ["off-topic", "Not about the app"], ["personal-data", "Personal data"], ["other", "Something else"]];
+  const pick = el("div", { class: "rv-reasons", role: "group", "aria-label": "Why?" },
+    el("span", {}, "Why?"), ...reasons.map(([k, label]) => el("button", { onclick: async () => {
+      try {
+        await svc(`/api/reviews/${rv.id}/report`, { method: "POST", body: { reason: k } });
+        pick.replaceWith(el("span", { class: "rv-reported", role: "status" }, "Thanks, a moderator will look at it."));
+      } catch (e) { pick.replaceWith(el("span", { class: "rv-reported" }, e.message)); }
+    } }, label)));
+  btn.closest(".rv").append(pick);
+  btn.remove();
+}
+let writing = null, writeStars = 0;
+function drawWriteStars() {
+  $("#w-stars").replaceChildren(...[1, 2, 3, 4, 5].map((n) => el("button", { type: "button", role: "radio", "aria-checked": String(n === writeStars),
+    "aria-label": plural(n, "star"), class: n <= writeStars ? "on" : "", onclick: () => { writeStars = n; drawWriteStars(); } }, "★")));
+}
+function openWrite(app) {
+  if (!me) {
+    try { sessionStorage.setItem("xs_pending_write", app.id); } catch {}
+    return openSignIn(`Sign in to review ${app.name}. No password and no email.`);
+  }
+  writing = app;
+  const mine = myReviews[app.id];
+  writeStars = mine?.stars || myRatings[app.id] || 0;
+  $("#w-app").replaceChildren(icon(app, 44), el("div", {}, el("b", {}, app.name), el("span", { class: "muted" }, subtitleOf(app))));
+  $("#write-title").textContent = mine ? "Edit your review" : "Write a review";
+  $("#w-body").value = mine?.body || "";
+  $("#w-count").textContent = `${$("#w-body").value.length} / 2000`;
+  $("#w-error").hidden = true;
+  $("#w-delete").hidden = !mine;
+  drawWriteStars();
+  showSheet("write");
+}
+$("#w-body").addEventListener("input", () => { $("#w-count").textContent = `${$("#w-body").value.length} / 2000`; });
+$("#w-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const err = (t) => { $("#w-error").textContent = t; $("#w-error").hidden = false; };
+  if (!writeStars) return err("Pick 1 to 5 stars.");
+  const body = $("#w-body").value.trim();
+  try {
+    await svc(`/api/reviews/${encodeURIComponent(writing.id)}`, { method: "PUT", body: { stars: writeStars, body } });
+    myRatings[writing.id] = writeStars;
+    myReviews[writing.id] = { body, stars: writeStars, status: "pending" };
+    back();
+    refreshRatings();
+  } catch (x) { err(x.message); }
+});
+$("#w-delete").addEventListener("click", async () => {
+  try {
+    await svc(`/api/reviews/${encodeURIComponent(writing.id)}`, { method: "DELETE" });
+    delete myReviews[writing.id];
+    back();
+    refreshRatings();
+  } catch (x) { $("#w-error").textContent = x.message; $("#w-error").hidden = false; }
+});
+function renderMyReviews() {
+  const list = Object.entries(myReviews).map(([id, r]) => [findApp(id), r]).filter(([a]) => a);
+  $("#p-reviews").hidden = !list.length;
+  const waiting = list.filter(([, r]) => r.status === "pending").length;
+  const declined = list.filter(([, r]) => r.status === "rejected").length;
+  $("#p-reviews-sum").textContent = [`${list.length} review${list.length === 1 ? "" : "s"}`,
+    waiting ? `${waiting} waiting` : "", declined ? `${declined} not published` : ""].filter(Boolean).join(" · ");
+  $("#p-mine").hidden = $("#p-ratings").hidden && $("#p-reviews").hidden;
+  $("#p-reviews-list").replaceChildren(...list.map(([a, r]) => el("li", {},
+    el("button", { onclick: () => openDetail(a.id) }, icon(a, 40),
+      el("span", {}, el("b", {}, a.name), el("span", { class: "muted" }, r.body)),
+      el("span", { class: `st ${r.status}` }, REVIEW_STATUS[r.status])))));
+}
+accountHooks.push(async () => {
+  try {
+    const { reviews } = await svc("/api/reviews/mine");
+    myReviews = Object.fromEntries(reviews.map((r) => [r.app_id, r]));
+    myHelpful = new Set((await svc("/api/helpful/mine")).reviews);
+    for (const list of Object.values(appReviews)) for (const r of list) r._counted = myHelpful.has(r.id);
+    refreshRatings();
+    const pending = sessionStorage.getItem("xs_pending_write");
+    sessionStorage.removeItem("xs_pending_write");
+    const app = pending && findApp(pending);
+    if (app) openWrite(app);
+  } catch (e) { note(`my reviews: ${e.message}`); }
+});
+
+$("#p-ratings-row").addEventListener("click", () => showSheet("myratings"));
+$("#p-reviews-row").addEventListener("click", () => showSheet("myreviews"));
 
 loadMe();
 
