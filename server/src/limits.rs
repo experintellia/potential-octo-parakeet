@@ -7,22 +7,24 @@ use axum::extract::{ConnectInfo, FromRequestParts};
 use axum::http::request::Parts;
 use std::collections::HashMap;
 use std::convert::Infallible;
+use std::hash::Hash;
 use std::net::{IpAddr, SocketAddr};
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
 /// Per-client event times, and all event times.
-type Events = (HashMap<IpAddr, Vec<Instant>>, Vec<Instant>);
+type Events<K> = (HashMap<K, Vec<Instant>>, Vec<Instant>);
 
-/// At most `per_client` events per client and `total` events overall in any `window`.
-pub struct Limiter {
+/// At most `per_client` events per client and `total` events overall in any `window`. A client is an
+/// IP address unless said otherwise (e.g. a domain).
+pub struct Limiter<K = IpAddr> {
     per_client: usize,
     total: usize,
     window: Duration,
-    events: Mutex<Events>,
+    events: Mutex<Events<K>>,
 }
 
-impl Limiter {
+impl<K: Hash + Eq> Limiter<K> {
     pub fn new(per_client: usize, total: usize, window: Duration) -> Self {
         Self {
             per_client,
@@ -32,7 +34,7 @@ impl Limiter {
         }
     }
 
-    fn prune(&self, now: Instant, ev: &mut Events) {
+    fn prune(&self, now: Instant, ev: &mut Events<K>) {
         let keep = |t: &Instant| now.duration_since(*t) < self.window;
         ev.1.retain(keep);
         ev.0.retain(|_, v| {
@@ -42,16 +44,16 @@ impl Limiter {
     }
 
     /// True if `client` may do one more thing now. Doesn't count anything.
-    pub fn allowed(&self, client: Option<IpAddr>) -> bool {
+    pub fn allowed(&self, client: Option<&K>) -> bool {
         let now = Instant::now();
         let mut ev = self.events.lock().unwrap();
         self.prune(now, &mut ev);
-        let mine = client.and_then(|c| ev.0.get(&c)).map_or(0, Vec::len);
+        let mine = client.and_then(|c| ev.0.get(c)).map_or(0, Vec::len);
         ev.1.len() < self.total && mine < self.per_client
     }
 
     /// Count one event for `client`.
-    pub fn record(&self, client: Option<IpAddr>) {
+    pub fn record(&self, client: Option<K>) {
         let now = Instant::now();
         let mut ev = self.events.lock().unwrap();
         ev.1.push(now);
@@ -61,8 +63,8 @@ impl Limiter {
     }
 
     /// `allowed`, then `record` if it was.
-    pub fn take(&self, client: Option<IpAddr>) -> bool {
-        let ok = self.allowed(client);
+    pub fn take(&self, client: Option<K>) -> bool {
+        let ok = self.allowed(client.as_ref());
         if ok {
             self.record(client);
         }
@@ -104,7 +106,7 @@ mod tests {
 
     #[test]
     fn per_client_and_total() {
-        let l = Limiter::new(2, 3, Duration::from_secs(60));
+        let l: Limiter = Limiter::new(2, 3, Duration::from_secs(60));
         let a = Some("10.0.0.1".parse().unwrap());
         let b = Some("10.0.0.2".parse().unwrap());
         assert!(l.take(a));
@@ -112,5 +114,13 @@ mod tests {
         assert!(!l.take(a), "third from the same client");
         assert!(l.take(b));
         assert!(!l.take(b), "overall cap reached");
+    }
+
+    #[test]
+    fn other_keys() {
+        let l: Limiter<String> = Limiter::new(1, 10, Duration::from_secs(60));
+        assert!(l.take(Some("evil.example".into())));
+        assert!(!l.allowed(Some(&"evil.example".to_string())));
+        assert!(l.allowed(Some(&"social.example".to_string())));
     }
 }

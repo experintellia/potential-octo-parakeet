@@ -20,5 +20,8 @@ http.createServer((req, res) => {
   if (!file.startsWith(site) && !file.startsWith(fixtures)) { res.writeHead(403); return res.end(); }
   if (!fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); return res.end(); }
   res.writeHead(200, { "content-type": TYPES[path.extname(file)] || "application/octet-stream" });
+  // XDCSTORE_SERVICE: the store talks to that service for signing in, rating and reviewing
+  if (process.env.XDCSTORE_SERVICE && file === path.join(site, "index.html"))
+    return res.end(fs.readFileSync(file, "utf8").replace('<meta name="xdcstore-service" content="">', `<meta name="xdcstore-service" content="${process.env.XDCSTORE_SERVICE}">`));
   fs.createReadStream(file).pipe(res);
 }).listen(port, "127.0.0.1", () => console.log(`test server on http://127.0.0.1:${port}`));

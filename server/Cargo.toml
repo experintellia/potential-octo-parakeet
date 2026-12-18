@@ -11,6 +11,7 @@ anyhow = "1"
 async-trait = "0.1"
 axum = { version = "0.8", features = ["macros", "multipart"] }
 base64 = "0.22"
+chrono = { version = "0.4", default-features = false, features = ["std"] }
 hmac = "0.12"
 jsonwebtoken = "9"
 rand = "0.8"

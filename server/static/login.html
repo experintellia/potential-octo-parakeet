@@ -3,19 +3,32 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sign in · xdc store review</title>
+<title>Sign in · xdc store</title>
 <link rel="stylesheet" href="/static/review.css">
 </head>
-<body>
+<body class="auth">
 <main class="narrow">
-  <h1>Sign in to review</h1>
-  <p class="muted">For now reviewers sign in with the reviewer token from the server's configuration.
-  Signing in with Delta Chat or a Fediverse account comes next.</p>
-  __NOTE__
-  <form method="post" action="/login" class="stack">
-    <label>Reviewer token <input name="token" type="password" autocomplete="current-password" required autofocus></label>
-    <button class="btn primary">Sign in</button>
-  </form>
+  <div class="auth-card">
+    <div class="auth-logo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9Zm0 2c-4.4 0-8 2.2-8 5v2h16v-2c0-2.8-3.6-5-8-5Z"/></svg></div>
+    <h1>Sign in</h1>
+    <p class="muted">No password and no email. You confirm who you are with Delta Chat or on your own Fediverse server.</p>
+    __NOTE__
+    <form method="get" action="/auth/deltachat" class="stack">
+      <input type="hidden" name="next" value="__NEXT__">
+      <button class="btn primary big dc"__DC__><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z"/></svg>Sign in with Delta Chat</button>
+    </form>
+    <p class="fine">Scan a QR code with Delta Chat, or tap the link on this phone. Works with profiles on any relay.</p>
+    <div class="or"__FEDI__><span>or</span></div>
+    <form method="get" action="/auth/fediverse" class="stack"__FEDI__>
+      <input type="hidden" name="next" value="__NEXT__">
+      <label>Your Fediverse server
+        <input name="instance" placeholder="social.example" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="url" required>
+      </label>
+      <button class="btn big">Continue</button>
+      <p class="fine">Mastodon, GoToSocial, Akkoma, Pleroma, Pixelfed, Misskey, Sharkey and others. Your server asks you to confirm; we only read your profile, never post.</p>
+    </form>
+  </div>
+  <p class="fine center">We keep your name, your handle, when your account was made and how many posts it has, so fake ratings are easier to spot. No IP addresses.</p>
 </main>
 </body>
 </html>

@@ -1,6 +1,7 @@
 //! Configuration, all from environment variables so the same binary runs anywhere (a VPS, a container).
 //! Nothing here assumes a domain: the public URL is whatever XDCSTORE_PUBLIC_URL says.
 
+use crate::db::Role;
 use crate::forge::{Forge, github, local};
 use anyhow::{Context, Result, bail};
 use std::path::PathBuf;
@@ -14,9 +15,19 @@ pub struct Config {
     pub public_url: Option<String>,
     /// SQLite database and cached review bundles live here.
     pub data_dir: PathBuf,
-    /// Temporary reviewer login until Fediverse and Delta Chat login exist: whoever knows this token
-    /// can sign in as reviewer. Unset = nobody can sign in.
-    pub reviewer_token: Option<String>,
+    /// Delta Chat login through a deltachat-loginbot instance (an OAuth2 provider). Unset = off.
+    pub deltachat: Option<DeltaChatLogin>,
+    /// Fediverse login (Mastodon-compatible servers and Misskey forks). On unless XDCSTORE_FEDIVERSE=0.
+    pub fediverse: bool,
+    /// Login identities that get the reviewer or moderator role when they sign in, e.g.
+    /// `dc:1234ABCD…` or `fedi:@simon@fediverse.example`. Roles can also be given in the moderation UI.
+    pub reviewers: Vec<String>,
+    pub moderators: Vec<String>,
+    /// Origins of the store pages a login may return to with a store token, e.g. https://apps.slothful.chat.
+    /// The store is static and usually on another origin than this service.
+    pub store_origins: Vec<String>,
+    /// Tests only: let Fediverse login talk plain http to loopback addresses (mock servers).
+    pub insecure_fediverse: bool,
     /// Serve the Monaco editor from this local directory (the package's min/vs folder) instead of the
     /// jsDelivr CDN, for instances that don't want a third-party CDN.
     pub monaco_dir: Option<PathBuf>,
@@ -28,8 +39,31 @@ pub struct Config {
     pub submit_origins: Vec<String>,
 }
 
+pub struct DeltaChatLogin {
+    /// Base URL of the loginbot, e.g. https://login.example.org (it serves /authorize and /token).
+    pub url: String,
+    pub client_id: String,
+    pub client_secret: String,
+}
+
 fn var(name: &str) -> Option<String> {
     std::env::var(name).ok().filter(|v| !v.trim().is_empty())
+}
+
+fn list(name: &str) -> Vec<String> {
+    var(name)
+        .unwrap_or_default()
+        .split(',')
+        .map(|o| o.trim().to_string())
+        .filter(|o| !o.is_empty())
+        .collect()
+}
+
+fn origins(name: &str) -> Vec<String> {
+    list(name)
+        .into_iter()
+        .map(|o| o.trim_end_matches('/').to_string())
+        .collect()
 }
 
 impl Config {
@@ -40,16 +74,51 @@ impl Config {
             data_dir: var("XDCSTORE_DATA")
                 .map(PathBuf::from)
                 .unwrap_or_else(|| "data".into()),
-            reviewer_token: var("XDCSTORE_REVIEWER_TOKEN"),
+            deltachat: match (
+                var("XDCSTORE_DELTACHAT_URL"),
+                var("XDCSTORE_DELTACHAT_CLIENT_ID"),
+                var("XDCSTORE_DELTACHAT_CLIENT_SECRET"),
+            ) {
+                (Some(url), Some(client_id), Some(client_secret)) => Some(DeltaChatLogin {
+                    url: url.trim_end_matches('/').to_string(),
+                    client_id,
+                    client_secret,
+                }),
+                (None, None, None) => None,
+                _ => bail!(
+                    "Delta Chat login needs all of XDCSTORE_DELTACHAT_URL, _CLIENT_ID and _CLIENT_SECRET"
+                ),
+            },
+            fediverse: var("XDCSTORE_FEDIVERSE").is_none_or(|v| v != "0"),
+            reviewers: list("XDCSTORE_REVIEWERS"),
+            moderators: list("XDCSTORE_MODERATORS"),
+            store_origins: origins("XDCSTORE_STORE_ORIGINS"),
+            insecure_fediverse: var("XDCSTORE_INSECURE_FEDIVERSE").is_some_and(|v| v == "1"),
             monaco_dir: var("XDCSTORE_MONACO_DIR").map(PathBuf::from),
             submit_enabled: var("XDCSTORE_SUBMIT").is_some_and(|v| v == "1"),
-            submit_origins: var("XDCSTORE_SUBMIT_ORIGINS")
-                .unwrap_or_default()
-                .split(',')
-                .map(|o| o.trim().trim_end_matches('/').to_string())
-                .filter(|o| !o.is_empty())
-                .collect(),
+            submit_origins: match origins("XDCSTORE_SUBMIT_ORIGINS") {
+                o if o.is_empty() => origins("XDCSTORE_STORE_ORIGINS"),
+                o => o,
+            },
         })
+    }
+
+    /// The public URL, or a guess from the listen address for local runs. Login callbacks go here.
+    pub fn base_url(&self) -> String {
+        self.public_url
+            .clone()
+            .unwrap_or_else(|| format!("http://{}", self.listen))
+    }
+
+    /// The role configuration gives `identity`, if any.
+    pub fn configured_role(&self, identity: &str) -> Option<Role> {
+        if self.reviewers.iter().any(|i| i == identity) {
+            Some(Role::Reviewer)
+        } else if self.moderators.iter().any(|i| i == identity) {
+            Some(Role::Moderator)
+        } else {
+            None
+        }
     }
 
     pub fn secure_cookies(&self) -> bool {

@@ -384,6 +384,30 @@ body { padding-bottom: calc(env(safe-area-inset-bottom) + 96px); }
 /* .about's side margin is for the Profile tab; in a sheet it would undo the centred column */
 .sheet-body.about { margin-left: auto; margin-right: auto; }
 
+/* ---------- account ---------- */
+.signin .signout { display: none; }
+.signin.signed-in .signout { display: block; color: var(--accent); text-decoration: none; font-size: 15px; grid-column: 1 / -1; justify-self: start; margin-top: 6px; }
+.signin.signed-in .signin-avatar { background: var(--accent); color: #fff; font-size: 24px; font-weight: 700; }
+.signin-sheet { max-width: 520px; margin: 0 auto; }
+.si-logo { width: 64px; height: 64px; border-radius: 50%; background: var(--get-bg); display: grid; place-items: center; margin: 6px 0 12px; }
+.si-logo svg { width: 34px; height: 34px; fill: var(--accent); }
+.signin-sheet .big { margin-bottom: 4px; }
+.signin-sheet > .muted { margin: 0 0 18px; }
+.si-btn { display: flex; align-items: center; justify-content: center; gap: 10px; border: 0; border-radius: 14px; padding: 13px 18px;
+  font: inherit; font-weight: 650; font-size: 16px; cursor: pointer; background: var(--get-bg); color: var(--get-fg); white-space: nowrap; }
+.si-btn.primary { width: 100%; background: var(--accent); color: #fff; }
+.si-btn svg { width: 20px; height: 20px; fill: currentColor; }
+.signin-sheet .fineprint { margin: 8px 2px 0; }
+.si-or { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 13px; margin: 22px 0 14px; }
+.si-or::before, .si-or::after { content: ""; flex: 1; border-top: 1px solid var(--line); }
+.si-fedi label { display: block; font-weight: 600; font-size: 14px; margin: 0 2px 6px; }
+.si-row { display: flex; gap: 8px; }
+.si-row input { flex: 1; min-width: 0; font: inherit; font-size: 16px; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--line);
+  background: var(--surface); color: var(--fg); }
+.si-error { background: color-mix(in srgb, #dc2626 14%, transparent); color: #dc2626; border-radius: 12px; padding: 10px 12px; margin: 0 0 14px; }
+.si-keep { margin-top: 26px; background: var(--surface); border-radius: 16px; padding: 14px 16px; }
+.si-keep h3 { font-size: 15px; margin: 0 0 6px; }
+.si-keep ul { margin: 0; padding-left: 18px; font-size: 14px; display: grid; gap: 4px; }
 /* real messenger icons in the "Other messengers" list */
 .menu .mi.logo { background: none; overflow: hidden; box-shadow: 0 0 0 .5px rgba(0, 0, 0, .14); } /* keeps white icons apart from white cards */
 .menu .mi.logo img { width: 100%; height: 100%; object-fit: contain; display: block; }

@@ -2,16 +2,18 @@
 // review bundle made by the real pipeline. Runs when XDCSTORE_BIN points at a built binary
 // (CI's server job does that); skipped otherwise.
 import { test, expect } from "@playwright/test";
-import { execFileSync, spawn } from "node:child_process";
+import { execFileSync } from "node:child_process";
 import crypto from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
-const BIN = process.env.XDCSTORE_BIN;
+import { BIN, startService } from "./service.mjs";
+
 const PORT = 8187;
 const BASE = `http://127.0.0.1:${PORT}`;
-let server, dir;
+const REVIEWER = { username: "rita", display_name: "Rita Reviewer" };
+let svc, dir;
 
 test.describe("reviewer UI", () => {
   test.skip(!BIN, "set XDCSTORE_BIN to the xdcstore binary");
@@ -46,15 +48,10 @@ test.describe("reviewer UI", () => {
     execFileSync("node", ["scripts/review/run.mjs", "--out", upd, "--xdc", "tests/fixtures/shared-list-v2.xdc", "--previous", path.join(prev, "shared-list.json"), updSub], { stdio: "inherit", env: { ...process.env, AI_API_KEY: "" } });
     const uix = JSON.parse(fs.readFileSync(path.join(upd, "index.json"), "utf8"));
     fs.writeFileSync(path.join(upd, "index.json"), JSON.stringify({ ...uix, title: "Update Shared List", author: "alice-dev", head_sha: "9999aaaa9999aaaa" }));
-    server = spawn(BIN, [], { stdio: "inherit", env: { ...process.env, XDCSTORE_FORGE: "local", XDCSTORE_LOCAL_DIR: path.join(dir, "forge"),
-      XDCSTORE_DATA: path.join(dir, "data"), XDCSTORE_REVIEWER_TOKEN: "t0ken", XDCSTORE_LISTEN: `127.0.0.1:${PORT}`, XDCSTORE_SUBMIT: "1", XDCSTORE_SUBMIT_ORIGINS: "https://apps.example.org" } });
-    for (let i = 0; i < 50; i++) {
-      if (await fetch(`${BASE}/healthz`).then((r) => r.ok, () => false)) return;
-      await new Promise((r) => setTimeout(r, 100));
-    }
-    throw new Error("server did not start");
+    svc = await startService({ port: PORT, dir, mockPorts: { mastodon: 8194, misskey: 8195, loginbot: 8196 }, env: {
+      XDCSTORE_REVIEWERS: "fedi:@rita@127.0.0.1:8194", XDCSTORE_SUBMIT: "1", XDCSTORE_STORE_ORIGINS: "https://apps.example.org" } });
   });
-  test.afterAll(() => server?.kill());
+  test.afterAll(() => svc?.stop());
 
   test("API needs a reviewer session", async ({ request }) => {
     expect((await request.get("/api/submissions")).status()).toBe(401);
@@ -62,8 +59,13 @@ test.describe("reviewer UI", () => {
 
   test("sign in, test with two members, approve and merge", async ({ page }) => {
     await page.goto("/review");
-    await page.fill('input[name="token"]', "t0ken");
-    await page.click("button.primary");
+    // not signed in: the page sends you to sign in, and back here afterwards
+    await expect(page).toHaveURL(/\/login\?next=%2Freview/);
+    await svc.mocks.asMastodon(REVIEWER);
+    await page.fill('input[name="instance"]', svc.mocks.mastodon);
+    await page.click("text=Continue");
+    await expect(page).toHaveURL(`${BASE}/review`);
+    await expect(page.locator("#me")).toContainText("Rita Reviewer");
     await page.click(".list a.card");
     await expect(page.locator("section.card .badge.ok")).toHaveText("checks passed");
 
@@ -125,9 +127,8 @@ test.describe("reviewer UI", () => {
   });
 
   test("an update shows what changed and keeps the store's screenshots", async ({ page, request }) => {
+    await signIn(page.request);
     await page.goto("/review");
-    await page.fill('input[name="token"]', "t0ken");
-    await page.click("button.primary");
     await page.click('.list a.card:has-text("Update Shared List")');
     await expect(page.locator(".badge.update")).toBeVisible();
     await expect(page.locator('button[data-key="changes"]')).toHaveAttribute("aria-selected", "true");
@@ -159,16 +160,31 @@ test.describe("reviewer UI", () => {
     expect(fs.readFileSync(path.join(files, "fresh-list.xdc")).equals(fs.readFileSync("tests/fixtures/shared-list.xdc"))).toBe(true);
   });
 
-  // last, because it locks this client out of signing in for 15 minutes
-  test("failed sign-ins are rate limited", async ({ request }) => {
-    const codes = [];
-    for (let i = 0; i < 11; i++)
-      codes.push((await request.post("/login", { form: { token: "wrong" }, maxRedirects: 0 })).status());
-    expect(codes.slice(0, 10).every((c) => c === 303)).toBe(true);
-    expect(codes[10]).toBe(429);
+  test("only reviewers, and only with the cookie, reach the review API", async ({ request, playwright }) => {
+    // a plain user
+    await svc.mocks.asMastodon({ username: "pat", display_name: "Pat" });
+    await request.get(`/auth/fediverse?instance=${svc.mocks.mastodon}&next=/account`);
+    expect((await request.get("/api/submissions")).status()).toBe(403);
+    // the reviewer's store token (what the static store holds) can't review either
+    await svc.mocks.asMastodon(REVIEWER);
+    const token = (await storeLogin(request, `/auth/fediverse?instance=${svc.mocks.mastodon}&return_to=https://apps.example.org/`)).match(/^https:\/\/apps\.example\.org\/#xs_token=(\w+)$/)?.[1];
+    expect(token).toBeTruthy();
+    const anon = await playwright.request.newContext({ baseURL: BASE });
+    expect((await anon.get("/api/me", { headers: { authorization: `Bearer ${token}` } })).status()).toBe(200);
+    expect((await anon.get("/api/submissions", { headers: { authorization: `Bearer ${token}` } })).status()).toBe(401);
+    await anon.dispose();
   });
 });
 
+// follow a login's redirects up to the last hop, which goes back to the store with the token in the fragment
+async function storeLogin(request, url) {
+  for (let i = 0; i < 5; i++) {
+    const loc = (await request.get(url, { maxRedirects: 0 })).headers().location || "";
+    if (!loc.startsWith("http://127.0.0.1")) return loc;
+    url = loc;
+  }
+  return "";
+}
 function actions() {
   return fs.readFileSync(path.join(dir, "forge", "actions.jsonl"), "utf8").trim().split("\n").map((l) => JSON.parse(l));
 }
@@ -176,5 +192,7 @@ function sha256(file) {
   return crypto.createHash("sha256").update(fs.readFileSync(file)).digest("hex");
 }
 async function signIn(request) {
-  expect((await request.post("/login", { form: { token: "t0ken" }, maxRedirects: 0 })).status()).toBe(303);
+  await svc.mocks.asMastodon(REVIEWER);
+  const res = await request.get(`/auth/fediverse?instance=${svc.mocks.mastodon}&next=/review`);
+  expect(res.ok()).toBe(true);
 }

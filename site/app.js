@@ -550,7 +550,7 @@ for (const sh of document.querySelectorAll(".sheet")) {
   sh.append(scroll);
 }
 const scrollBox = (id) => $(`#${id} .sheet-scroll`);
-const SHEET_HASH = { setup: "#setup", test: "#test", allapps: "#all", webxdc: "#webxdc" };
+const SHEET_HASH = { setup: "#setup", test: "#test", allapps: "#all", webxdc: "#webxdc", signin: "#signin" };
 let nav = { tab: "discover", cat: null, sheet: null, d: 0 };
 let openSheet = null;
 function hashOf(s) {
@@ -800,6 +800,120 @@ $("#search").addEventListener("keydown", (e) => { if (e.key === "Escape") { e.pr
 $(".tabbar").addEventListener("click", (e) => {
   if ($("#dock").classList.contains("searching")) { e.stopPropagation(); closeSearch(); }
 }, true);
+// ---------- account: sign in with Delta Chat or a Fediverse account ----------
+// The service (server/) does the signing in; this static page only keeps the store token it hands back
+// and sends it as a header. Without a service configured, sign-in stays switched off.
+const SERVICE = (document.querySelector('meta[name="xdcstore-service"]')?.content || "").replace(/\/+$/, "");
+const TOKEN_KEY = "xs_token";
+let me = null; // { name, handle, instance, role } once signed in
+let loginError = null;
+let signinFrom = "";
+function storeToken() { try { return localStorage.getItem(TOKEN_KEY); } catch { return null; } }
+function setStoreToken(t) {
+  try { t ? localStorage.setItem(TOKEN_KEY, t) : localStorage.removeItem(TOKEN_KEY); } catch {}
+  if (!t) { me = null; renderAccount(); }
+}
+async function svc(path, { method = "GET", body } = {}) {
+  const t = storeToken();
+  const headers = {};
+  if (t) headers.authorization = `Bearer ${t}`;
+  if (body !== undefined) headers["content-type"] = "application/json";
+  const res = await fetch(SERVICE + path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
+  if (res.status === 401) { setStoreToken(null); const e = new Error("Please sign in again."); e.status = 401; throw e; }
+  const data = res.status === 204 ? {} : await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+  return data;
+}
+// Coming back from a login: the token (or an error) is in the fragment, which no server ever sees.
+// Put the address back to the screen the person was on.
+(function takeLoginFragment() {
+  const m = location.hash.match(/^#xs_(token|error)=(.*)$/);
+  if (!m) return;
+  let back = "";
+  try { back = sessionStorage.getItem("xs_back") || ""; sessionStorage.removeItem("xs_back"); } catch {}
+  history.replaceState(null, "", location.pathname + location.search + back);
+  if (m[1] === "token") setStoreToken(m[2]);
+  else loginError = decodeURIComponent(m[2]);
+})();
+function openSignIn(why) {
+  if (!SERVICE) return;
+  signinFrom = location.hash.startsWith("#signin") ? signinFrom : location.hash;
+  $("#signin-why").textContent = why || "To rate and review apps. No password and no email.";
+  $("#signin-error").hidden = !loginError;
+  $("#signin-error").textContent = loginError || "";
+  loginError = null;
+  try { $("#si-instance").value = localStorage.getItem("xs_instance") || ""; } catch {}
+  showSheet("signin");
+}
+function startLogin(kind, instance) {
+  try {
+    sessionStorage.setItem("xs_back", signinFrom);
+    if (instance) localStorage.setItem("xs_instance", instance);
+  } catch {}
+  const q = new URLSearchParams({ return_to: location.origin + location.pathname });
+  if (instance) q.set("instance", instance);
+  location.href = `${SERVICE}/auth/${kind}?${q}`;
+}
+$("#si-dc").addEventListener("click", () => startLogin("deltachat"));
+$("#si-fedi").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const v = $("#si-instance").value.trim();
+  if (v) startLogin("fediverse", v);
+});
+async function signOut() {
+  try { await svc("/api/logout", { method: "POST" }); } catch {}
+  setStoreToken(null);
+}
+function renderAccount() {
+  const card = $("#signin-card");
+  const on = !!SERVICE;
+  $("#p-signin-dc").disabled = !on;
+  $("#p-signin-fedi").disabled = !on;
+  $("#p-signin-soon").hidden = on;
+  card.classList.toggle("signed-in", !!me);
+  const avatar = card.querySelector(".signin-avatar");
+  const text = card.querySelector(".signin-text");
+  const buttons = card.querySelector(".signin-buttons");
+  if (!me) {
+    avatar.textContent = "";
+    avatar.innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9Zm0 2c-4.4 0-8 2.2-8 5v2h16v-2c0-2.8-3.6-5-8-5Z"/></svg>';
+    text.replaceChildren(el("b", {}, "Sign in to rate and review"),
+      el("span", { class: "muted" }, "With Delta Chat or your Fediverse account. No password, no email."));
+    buttons.hidden = false;
+    $("#p-staff").hidden = true;
+    return;
+  }
+  avatar.textContent = (me.name.trim()[0] || "?").toUpperCase();
+  text.replaceChildren(el("b", {}, me.name), el("span", { class: "muted" }, me.handle || "Signed in with Delta Chat"));
+  buttons.hidden = true;
+  const staff = me.role === "reviewer" || me.role === "moderator";
+  $("#p-staff").hidden = !staff;
+  if (staff) {
+    $("#p-staff-list").replaceChildren(
+      me.role === "reviewer" ? el("li", {}, el("a", { href: `${SERVICE}/review` }, el("span", { class: "mi" }, "✓"),
+        el("span", {}, el("b", {}, "Review submissions"), el("span", { class: "muted" }, "New apps and updates waiting for a reviewer")), el("span", { class: "chev" }, "›"))) : null,
+      el("li", {}, el("a", { href: `${SERVICE}/moderate` }, el("span", { class: "mi" }, "⚑"),
+        el("span", {}, el("b", {}, "Moderate reviews"), el("span", { class: "muted" }, "Written reviews waiting to be checked")), el("span", { class: "chev" }, "›"))));
+  }
+}
+$("#p-signin-dc").addEventListener("click", () => openSignIn());
+$("#p-signin-fedi").addEventListener("click", () => { openSignIn(); setTimeout(() => $("#si-instance").focus(), 50); });
+$("#p-signout").addEventListener("click", signOut);
+async function loadMe() {
+  renderAccount();
+  if (!SERVICE || !storeToken()) return;
+  try {
+    me = await svc("/api/me");
+    renderAccount();
+    accountChanged();
+  } catch (e) { note(`account: ${e.message}`); }
+}
+// other parts (ratings, reviews) hook in here
+const accountHooks = [];
+function accountChanged() { for (const f of accountHooks) f(); }
+if (loginError) setTimeout(() => openSignIn(), 0);
+loadMe();
+
 // iOS (and Android Chrome) draw the keyboard over the page without shrinking it, so the fixed dock
 // with the search field would sit under the keyboard. The visual viewport is the part still visible:
 // lift the dock by the height the keyboard covers.
