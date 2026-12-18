@@ -3,9 +3,12 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "playwright test"
+    "test": "playwright test",
+    "test:unit": "node --test tests/review-check.test.mjs",
+    "review": "node scripts/review/run.mjs"
   },
   "devDependencies": {
+    "@anthropic-ai/sdk": "^1.22.0",
     "@playwright/test": "1.63.0"
   }
 }

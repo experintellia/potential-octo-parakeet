@@ -169,6 +169,12 @@ Counterpoints raised there, worth keeping in mind:
 - **Signed, reproducible builds**: link each app version to its source repo and tag, rebuild in
   CI and compare the hash. The store signs its catalog so mirrors and self-hosters can verify it.
 
+## Current plan
+
+The architecture decided in December 2026 (static-first, one Rust service, forge adapters, login,
+ratings, the submission pipeline) and the build order are in issue #24. The first part, submissions and
+review, is described in [SUBMISSIONS.md](SUBMISSIONS.md) and [SERVER.md](SERVER.md).
+
 ## Rough phases
 
 1. **Install path prototype** (this PR). Static PWA on GitHub Pages with test apps. Find out

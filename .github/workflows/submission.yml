@@ -1,0 +1,151 @@
+name: Submission checks
+
+# Runs for pull requests that add or change an app in catalog/, in two jobs:
+#
+#   check  no secrets. Validates, unpacks and inspects the app, takes a first screenshot, uploads the
+#          review bundle.
+#   ai     the AI suspiciousness report and AI screenshots, posted as a PR comment. Not repeated for
+#          every commit: an app whose .xdc, listing text and model didn't change keeps the AI results of
+#          the pull request's last AI run (a manual run with fresh: true redoes them). It gets the AI token,
+#          so it only runs when the pull request is trusted: opened by someone with write access, from a
+#          branch in this repository other than the submission service's anonymous uploads (submission/*),
+#          or a maintainer added the `ai-review` label to a fork's or an upload's pull request (that run
+#          covers the commit it was labelled at; if the pull request moved on since, the run stops).
+#
+# pull_request_target is used so that the ai job can have the token for trusted pull requests. Neither
+# job checks out or runs code from the pull request: they run our scripts from the base branch and read
+# the submission files through the API as data. The submitted app runs only in headless Chromium without
+# network, and in the ai job inside a separate driver process that is started without the token.
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened, labeled]
+    paths: ["catalog/**"]
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: Pull request number (a manual run counts as trusted)
+        required: true
+      fresh:
+        description: Redo the AI report and screenshots even if nothing changed
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  # an unrelated label must not cancel a running check
+  group: submission-${{ github.event.pull_request.number || inputs.pr }}-${{ (github.event.action == 'labeled' && github.event.label.name != 'ai-review') && github.run_id || 'run' }}
+  cancel-in-progress: true
+
+env:
+  PR: ${{ github.event.pull_request.number || inputs.pr }}
+  # the commit the event is about (for a label: the one it was labelled at); empty for manual runs
+  HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+
+jobs:
+  check:
+    if: github.event.action != 'labeled' || github.event.label.name == 'ai-review'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      bundle: ${{ steps.name.outputs.name }}
+    steps:
+      - uses: actions/checkout@v7 # the base branch, never the pull request's code
+        with:
+          persist-credentials: false
+      - name: Install (Playwright for screenshots)
+        run: |
+          npm ci --no-audit --no-fund
+          npx playwright install --with-deps chromium
+      - name: Check, unpack, first screenshot
+        id: run
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/review/run.mjs --out review-out --pr "$PR" --repo "$GITHUB_REPOSITORY" ${HEAD_SHA:+--sha "$HEAD_SHA"}
+        continue-on-error: true
+      - name: Name the review bundle after the pull request and its head commit
+        id: name
+        run: echo "name=review-pr-$PR-$(jq -r '.head_sha[0:12]' review-out/index.json)" >> "$GITHUB_OUTPUT"
+      # The review UI finds this artifact by name; it is stale once the PR gets new commits.
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ steps.name.outputs.name }}
+          path: review-out
+          retention-days: 30
+      - name: Fail when a check failed
+        if: steps.run.outcome == 'failure'
+        run: |
+          cat review-out/summary.md
+          exit 1
+
+  ai:
+    needs: check
+    # trusted: write access, a branch in this repository that isn't an anonymous upload (submission/*),
+    # the ai-review label just added, or a manual run
+    if: >-
+      always() && needs.check.outputs.bundle != '' && (
+        github.event_name == 'workflow_dispatch' ||
+        contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.pull_request.author_association) ||
+        (github.event.pull_request.head.repo.full_name == github.repository &&
+          !startsWith(github.event.pull_request.head.ref, 'submission/')) ||
+        (github.event.action == 'labeled' && github.event.label.name == 'ai-review'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      pull-requests: write
+      actions: read # to find the last AI bundle of this pull request
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Install (Playwright, the AI SDK)
+        run: |
+          npm ci --no-audit --no-fund
+          npx playwright install --with-deps chromium
+      - uses: actions/download-artifact@v8
+        with:
+          name: ${{ needs.check.outputs.bundle }}
+          path: review-out
+      - name: Fetch the last AI bundle of this pull request, to reuse what didn't change
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_TOKEN: ${{ github.token }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          # only bundles that a submission.yml run made count, not just any artifact with the name
+          id=$(node scripts/review/prev-bundle.mjs --repo "$GITHUB_REPOSITORY" --pr "$PR" --branch "$DEFAULT_BRANCH") || id=""
+          mkdir -p review-prev
+          if [ -n "$id" ]; then
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > prev.zip && unzip -q prev.zip -d review-prev || true
+          fi
+      - name: AI report and AI screenshots
+        # AI_PROVIDER / AI_MODEL / AI_BASE_URL are repository variables, so any provider works
+        env:
+          AI_PROVIDER: ${{ vars.AI_PROVIDER }}
+          AI_MODEL: ${{ vars.AI_MODEL }}
+          AI_BASE_URL: ${{ vars.AI_BASE_URL }}
+          AI_API_KEY: ${{ secrets.AI_API_KEY }}
+          AI_FRESH: ${{ inputs.fresh && '1' || '' }}
+        run: node scripts/review/ai-run.mjs --bundle review-out --previous review-prev
+      # The review UI prefers this bundle (with the AI parts) over the one from the check job.
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ needs.check.outputs.bundle }}-ai
+          path: review-out
+          retention-days: 30
+      - name: Post the AI report on the pull request (one comment, updated on each run)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          id=$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments?per_page=100" \
+            --jq '[.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- xdcstore-ai-report -->")))][0].id // empty')
+          if [ -n "$id" ]; then
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$id" -F body=@review-out/ai-comment.md > /dev/null
+          else
+            gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" -F body=@review-out/ai-comment.md > /dev/null
+          fi

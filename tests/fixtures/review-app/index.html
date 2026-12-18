@@ -1,0 +1,30 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Shared List</title><script src="webxdc.js"></script>
+<style>body{font:16px system-ui;margin:16px}li{margin:4px 0}#live{color:#888}</style></head>
+<body>
+<h1>Shared list</h1>
+<form id="f"><input id="item" placeholder="Add an item"><button>Add</button></form>
+<ul id="list"></ul>
+<p id="live">nobody live</p>
+<button id="ping">Ping live</button>
+<script>
+const list = document.getElementById("list");
+window.webxdc.setUpdateListener((u) => {
+  const li = document.createElement("li");
+  li.textContent = u.payload.item + " (" + u.payload.by + ")";
+  list.append(li);
+});
+document.getElementById("f").onsubmit = (e) => {
+  e.preventDefault();
+  const v = document.getElementById("item").value.trim();
+  if (!v) return;
+  window.webxdc.sendUpdate({ payload: { item: v, by: window.webxdc.selfName } }, "added " + v);
+  document.getElementById("item").value = "";
+};
+const rt = window.webxdc.joinRealtimeChannel();
+rt.setListener((data) => { document.getElementById("live").textContent = "live: " + new TextDecoder().decode(data); });
+document.getElementById("ping").onclick = () => rt.send(new TextEncoder().encode("ping from " + window.webxdc.selfName));
+try { localStorage.setItem("opened", "1"); } catch (e) {}
+</script>
+</body></html>

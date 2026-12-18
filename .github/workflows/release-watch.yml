@@ -1,0 +1,36 @@
+name: Release watcher
+
+# Apps that come from GitHub or Codeberg releases update by themselves: once a day this looks for new
+# releases of every approved app and opens an update pull request for each, which then goes through the
+# submission checks and the (quick) update review like any other submission. See
+# scripts/review/watch-releases.mjs. Needs Settings → Actions → General → "Allow GitHub Actions to create
+# and approve pull requests".
+on:
+  schedule:
+    - cron: "17 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write       # the update branch
+  pull-requests: write  # the pull request
+  actions: write        # start the submission checks on it
+
+concurrency:
+  group: release-watch
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Open update pull requests for new releases
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/review/watch-releases.mjs --repo "$GITHUB_REPOSITORY"

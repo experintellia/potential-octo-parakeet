@@ -17,7 +17,36 @@ jobs:
         run: |
           npm ci --no-audit --no-fund
           npx playwright install --with-deps chromium
+      - name: Unit tests of the submission checks
+        run: node --test tests/review-check.test.mjs
       - name: End-to-end tests (Playwright, against site/ with tests/fixtures/apps.json)
         run: npx playwright test
         env:
           CI: "1"
+
+  server:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: server
+      - name: Format, lint, unit tests
+        working-directory: server
+        run: |
+          cargo fmt --check
+          cargo clippy --all-targets -- -D warnings
+          cargo test
+          cargo build
+      - name: Install test dependencies
+        run: |
+          npm ci --no-audit --no-fund
+          npx playwright install --with-deps chromium
+      - name: Reviewer UI end to end (local forge, real pipeline bundle)
+        run: npx playwright test tests/review-ui.spec.mjs
+        env:
+          CI: "1"
+          XDCSTORE_BIN: ${{ github.workspace }}/server/target/debug/xdcstore

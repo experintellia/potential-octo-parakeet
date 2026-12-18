@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Review submissions · xdc store</title>
+<link rel="stylesheet" href="/static/review.css">
+</head>
+<body data-monaco="__MONACO__">
+<header class="top">
+  <a href="#/" class="brand">xdc store <span>review</span></a>
+  <span id="me" class="muted"></span>
+  <form method="post" action="/logout"><button class="link">Sign out</button></form>
+</header>
+<main id="main"><p class="muted">Loading…</p></main>
+<dialog id="dlg">
+  <form method="dialog">
+    <h3 id="dlg-title"></h3>
+    <p id="dlg-text" class="muted"></p>
+    <textarea id="dlg-note" rows="5" placeholder="Note"></textarea>
+    <div class="row end"><button value="cancel" class="btn">Cancel</button><button value="ok" id="dlg-ok" class="btn primary">OK</button></div>
+  </form>
+</dialog>
+<script src="/static/review.js"></script>
+</body>
+</html>

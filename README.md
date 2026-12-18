@@ -37,6 +37,15 @@ dragging them in from a file browser mostly works, except in the Flatpak build.)
 - `.github/workflows/pages.yml`: builds and deploys `site/` to GitHub Pages on push to `main`
   and once a day, so new app releases show up.
 
+- `catalog/` + `site/submit/`: app submissions. Developers fill in the guided
+  [submit page](site/submit/), which opens a pull request with `catalog/<id>.json`.
+- `scripts/review/` + `.github/workflows/submission.yml`: checks every submission pull request
+  (unpack, validate, webxdc API use, AI suspiciousness report, AI screenshots) and uploads a review bundle.
+  See [docs/SUBMISSIONS.md](docs/SUBMISSIONS.md).
+- `server/`: the one small service (Rust + SQLite). Today the review UI: test the app with several chat
+  members side by side, read the code, pick screenshots, approve and merge. Login, ratings and reviews
+  come next. See [docs/SERVER.md](docs/SERVER.md) and the plan in issue #24.
+
 What works where, what we found in the Delta Chat sources and what still needs testing on
 real phones: [docs/delta-chat-xdc-handling.md](docs/delta-chat-xdc-handling.md).
 
@@ -74,5 +83,8 @@ npm ci
 npx playwright install chromium
 npm test
 ```
+
+Unit tests for the submission checks: `npm run test:unit`. The service: `cd server && cargo test`; the
+review UI end to end: `XDCSTORE_BIN=server/target/debug/xdcstore npx playwright test tests/review-ui.spec.mjs`.
 
 CI runs them on every pull request and on pushes to `main`.

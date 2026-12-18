@@ -2,6 +2,7 @@ import { defineConfig, devices } from "@playwright/test";
 
 export default defineConfig({
   testDir: "tests",
+  testMatch: "*.spec.mjs", // *.test.mjs are node --test unit tests
   timeout: 20_000,
   fullyParallel: true,
   reporter: process.env.CI ? [["list"], ["github"]] : "list",
