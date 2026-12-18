@@ -550,7 +550,7 @@ for (const sh of document.querySelectorAll(".sheet")) {
   sh.append(scroll);
 }
 const scrollBox = (id) => $(`#${id} .sheet-scroll`);
-const SHEET_HASH = { setup: "#setup", test: "#test", allapps: "#all", webxdc: "#webxdc" };
+const SHEET_HASH = { setup: "#setup", test: "#test", allapps: "#all", webxdc: "#webxdc", privacy: "#privacy", submit: "#submit" };
 let nav = { tab: "discover", cat: null, sheet: null, d: 0 };
 let openSheet = null;
 function hashOf(s) {
@@ -761,11 +761,34 @@ function setupSetup() {
   $("#p-test").addEventListener("click", () => showSheet("test", { sheet: "test", hash: "#test" }));
   $("#show-all").addEventListener("click", () => showSheet("allapps"));
   $("#p-webxdc").addEventListener("click", () => showSheet("webxdc", { sheet: "webxdc", hash: "#webxdc" }));
+  for (const id of ["#p-privacy", "#open-privacy", "#p-signin-privacy", "#submit-privacy"]) $(id).addEventListener("click", () => showSheet("privacy"));
+  $("#p-submit").addEventListener("click", () => showSheet("submit"));
   if (env.probablyDeltaChatPicker) {
     $("#p-setup").closest("li").hidden = true;
     $("#p-setup-end").hidden = true;
   }
   if (env.probablyDeltaChatPicker) $("#open-setup").hidden = true;
+}
+
+// ---------- operator details for the privacy policy ----------
+// operator.json is written at deploy time from repository variables (scripts/write_operator.py),
+// so no name or address is in the code and a fork shows none until its owner sets their own.
+async function loadOperator() {
+  let op = {};
+  try { const r = await fetch("operator.json", { cache: "no-cache" }); if (r.ok) op = await r.json(); } catch {}
+  if (op.repository && /^[\w.-]+\/[\w.-]+$/.test(op.repository))
+    $("#policy-history").href = `https://github.com/${op.repository}/commits/main/site/index.html`;
+  if (!op.name) {
+    $("#operator-contact").hidden = true;
+    return;
+  }
+  const email = op.email && /^[^\s@<>]+@[^\s@<>]+$/.test(op.email) ? op.email : null;
+  $("#operator").replaceChildren(
+    el("span", {}, "This store is run by"),
+    el("b", {}, op.name),
+    op.address ? el("span", { class: "address" }, op.address) : null,
+    email ? el("a", { href: `mailto:${email}` }, email) : null);
+  if (!email) $("#operator-contact").textContent = "For questions about this policy or your data, write to the address above.";
 }
 
 // ---------- init ----------
@@ -824,3 +847,4 @@ if ("serviceWorker" in navigator && !env.probablyDeltaChatPicker) {
 
 renderReport();
 loadApps();
+loadOperator();

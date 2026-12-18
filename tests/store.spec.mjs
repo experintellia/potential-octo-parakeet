@@ -276,6 +276,59 @@ test.describe("Get link", () => {
   });
 });
 
+test.describe("Privacy and submissions", () => {
+  test("the privacy policy opens from Profile, the footer and the sign-in box", async ({ page }) => {
+    await open(page);
+    await page.click("#open-privacy");
+    await expect(page.locator("#privacy")).toBeVisible();
+    await expect(page).toHaveURL(/#privacy$/);
+    await page.keyboard.press("Escape");
+    await expect(page.locator("#privacy")).toBeHidden();
+    await page.click('.tabbar [data-tab="profile"]');
+    await page.click("#p-signin-privacy");
+    await expect(page.locator("#privacy")).toBeVisible();
+    await page.click("#privacy [data-close]");
+    await page.click("#p-privacy");
+    await expect(page.locator("#privacy-submissions")).toBeAttached();
+  });
+
+  test("submitting says up front that it becomes a public pull request", async ({ page }) => {
+    await open(page, "#profile");
+    await page.click("#p-submit");
+    await expect(page.locator("#submit")).toBeVisible();
+    await expect(page).toHaveURL(/#submit$/);
+    await expect(page.locator("#submit .notice")).toContainText("public");
+    await expect(page.locator("#submit .notice")).toContainText("pull request on GitHub");
+    await page.click("#submit-privacy");
+    await expect(page.locator("#privacy")).toBeVisible();
+    await page.goBack();
+    await expect(page.locator("#submit")).toBeVisible();
+  });
+
+  test("without operator details the policy names no one", async ({ page }) => {
+    await open(page, "#privacy");
+    await expect(page.locator("#operator")).toContainText("hasn't named who runs it");
+    await expect(page.locator("#operator-contact")).toBeHidden();
+  });
+
+  test("operator details come from operator.json at deploy time", async ({ page }) => {
+    await page.route("**/operator.json", (r) => r.fulfill({ json: {
+      name: "Jane Example", address: "Example Street 1\n12345 Example City", email: "privacy@example.org", repository: "someone/store" } }));
+    await open(page, "#privacy");
+    await expect(page.locator("#operator b")).toHaveText("Jane Example");
+    await expect(page.locator("#operator .address")).toContainText("12345 Example City");
+    await expect(page.locator('#operator a[href="mailto:privacy@example.org"]')).toBeVisible();
+    await expect(page.locator("#policy-history")).toHaveAttribute("href", /github\.com\/someone\/store\//);
+  });
+
+  test("deep links open the sheets", async ({ page }) => {
+    await open(page, "#privacy");
+    await expect(page.locator("#privacy")).toBeVisible();
+    await open(page, "#submit");
+    await expect(page.locator("#submit")).toBeVisible();
+  });
+});
+
 test("search field stays above the on-screen keyboard", async ({ page }) => {
   // fake a keyboard covering the bottom 300 px of the screen via the visual viewport
   await page.addInitScript(() => {

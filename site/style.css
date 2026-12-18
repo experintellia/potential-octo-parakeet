@@ -384,6 +384,31 @@ body { padding-bottom: calc(env(safe-area-inset-bottom) + 96px); }
 /* .about's side margin is for the Profile tab; in a sheet it would undo the centred column */
 .sheet-body.about { margin-left: auto; margin-right: auto; }
 
+/* privacy policy and submit sheets */
+.policy h3 { font-size: 18px; margin: 24px 0 6px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.policy p, .policy li { font-size: 15px; line-height: 1.45; }
+.policy p { margin: 0 0 10px; }
+.policy ul, .policy ol { margin: 0 0 12px; padding-left: 22px; }
+.policy li + li { margin-top: 4px; }
+.policy .small { font-size: 13px; }
+.policy .menu { margin-top: 20px; }
+.tag-planned { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--accent);
+  background: var(--get-bg); border-radius: 6px; padding: 2px 6px; vertical-align: middle; }
+.notice { background: var(--surface); border-radius: 14px; padding: 14px 16px; margin: 14px 0; }
+.notice > b { display: block; font-size: 16px; margin-bottom: 4px; }
+.notice span { display: block; color: var(--muted); font-size: 14px; line-height: 1.4; }
+.notice ul { margin: 6px 0 0; }
+.notice.warn { box-shadow: inset 4px 0 0 #e8a100; }
+.steps li { margin-bottom: 6px; }
+.consent { display: flex; gap: 10px; align-items: flex-start; margin: 16px 0 12px; font-size: 15px; color: var(--muted); }
+.consent input { margin-top: 3px; }
+.policy > .get:disabled { opacity: .55; cursor: default; }
+.signin-privacy { grid-column: 1 / -1; justify-self: start; margin-top: 6px; font-size: 13px; }
+.block .menu + .menu { margin-top: 12px; }
+.notice.operator > b { margin: 2px 0; }
+.notice.operator .address { white-space: pre-line; color: var(--fg); }
+.notice.operator a { display: block; margin-top: 4px; }
+
 /* real messenger icons in the "Other messengers" list */
 .menu .mi.logo { background: none; overflow: hidden; box-shadow: 0 0 0 .5px rgba(0, 0, 0, .14); } /* keeps white icons apart from white cards */
 .menu .mi.logo img { width: 100%; height: 100%; object-fit: contain; display: block; }

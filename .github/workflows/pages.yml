@@ -33,6 +33,12 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
           STORE_BASE_URL: ${{ steps.pages.outputs.base_url }}
+      - name: Operator details for the privacy policy (from repository variables, not the repo)
+        run: python3 scripts/write_operator.py
+        env:
+          STORE_OPERATOR_NAME: ${{ vars.STORE_OPERATOR_NAME }}
+          STORE_OPERATOR_ADDRESS: ${{ vars.STORE_OPERATOR_ADDRESS }}
+          STORE_OPERATOR_EMAIL: ${{ vars.STORE_OPERATOR_EMAIL }}
       - name: Screenshots for apps that have none (headless Chromium, no network)
         run: |
           npm ci --no-audit --no-fund

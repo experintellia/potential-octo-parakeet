@@ -3,6 +3,7 @@ site/apps/
 site/apps.json
 __pycache__/
 site/xdcget-lock.json
+site/operator.json
 site/screenshots/auto/
 node_modules/
 site/screenshots/readme/
